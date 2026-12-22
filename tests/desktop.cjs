@@ -68,6 +68,28 @@ async function check(browser, width, height) {
   const moved = await bounds();
   assert.equal(moved.x, start.x + 12);
   assert.equal(moved.y, start.y + 71);
+
+  if (!touch) {
+    // The titlebar may capture the pointer, but its controls and the body must not.
+    for (const selector of ['.greeting p', '.minimize', '.close']) {
+      const target = await win.locator(selector).boundingBox();
+      await page.mouse.move(target.x + 10, target.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(target.x - 100, target.y + 90);
+      await page.mouse.up();
+      assert.deepEqual(await bounds(), moved);
+    }
+
+    await page.mouse.move(x + 12, y + 71);
+    await page.mouse.down();
+    await page.mouse.move(width + 300, height + 300);
+    const edge = await bounds();
+    assert(desk.height - edge.y - edge.height < 1);
+    assert(desk.width - edge.x - edge.width < 1);
+    await page.mouse.move(x + 12, y + 71);
+    await page.mouse.up();
+    assert.deepEqual(await bounds(), moved);
+  }
   await action(win.locator('.minimize'));
   await win.waitFor({ state: 'hidden' });
   assert.equal(await task.getAttribute('aria-pressed'), 'false');
