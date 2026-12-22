@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="cs" style="background:#000">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <title>Tereza Velikovská | Portfolio</title>
+    <link rel="icon" href="./assets/info.svg">
+    <link rel="preload" href="./assets/desktop.webp" as="image" fetchpriority="high">
+    <link rel="preload" href="./assets/world.woff" as="font" type="font/woff" crossorigin>
+    <link rel="stylesheet" href="./css/desktop.css">
+    <link rel="stylesheet" href="./css/windows.css">
+    <link rel="stylesheet" href="./css/crt.css">
+    <script defer src="./js/window-manager.js"></script>
+    <script defer src="./js/main.js"></script>
+  </head>
+  <body>
+    <div class="screen" inert>
+      <img class="wallpaper" src="./assets/desktop.webp" width="1170" height="832"
+           fetchpriority="high" draggable="false" alt="">
+      <main class="desktop" aria-label="Pracovní plocha">
+        <section class="window" id="welcome" role="dialog" aria-labelledby="welcome-title"
+                 data-task="Hello World">
+          <header class="titlebar" tabindex="0" role="group" aria-label="Přesunout okno šipkami">
+            <h1 id="welcome-title" lang="en">World</h1>
+            <button type="button" class="minimize" data-action="minimize" aria-label="Minimalizovat"></button>
+            <button type="button" class="close" data-action="close" aria-label="Zavřít"></button>
+          </header>
+          <div class="window-body greeting" lang="en">
+            <img src="./assets/info.svg" alt="" draggable="false" width="96" height="96">
+            <p>Hello World</p>
+            <button type="button" data-action="close">Hello</button>
+          </div>
+        </section>
+      </main>
+      <footer class="taskbar" aria-label="Systémová lišta">
+        <div class="start-mark" aria-hidden="true"></div>
+        <div class="tasks" role="group" aria-label="Spuštěná okna"></div>
+      </footer>
+      <div class="crt" aria-hidden="true"></div>
+    </div>
+    <div class="power" aria-hidden="true"></div>
+  </body>
+</html>

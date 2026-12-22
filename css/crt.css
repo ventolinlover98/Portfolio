@@ -1,0 +1,102 @@
+:root {
+  --scanline: .065;
+  --phosphor: .035;
+  --vignette: .27;
+  --glass-light: .065;
+  --bloom-size: 4px;
+  --flicker: .009;
+  --rgb-shift: .65px;
+  --fringe: calc(-1 * var(--rgb-shift)) 0 #f2274c52, var(--rgb-shift) 0 #0bc8f263;
+  --power-time: 900ms;
+}
+
+.crt, .crt::before, .crt::after, .power {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Static shadow mask. The source wallpaper already contains scanlines. */
+.crt {
+  background:
+    repeating-linear-gradient(0deg, rgb(9 5 31 / var(--scanline)) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 42% 27%, rgb(255 252 241 / var(--glass-light)), transparent 54%),
+    radial-gradient(ellipse 75% 78% at center, transparent 56%, rgb(9 6 31 / var(--vignette)));
+  box-shadow: inset 0 0 4vmin rgb(5 8 33 / calc(var(--vignette) * .48));
+}
+
+.crt::before {
+  content: "";
+  background: linear-gradient(90deg, #f64 0 33.333%, #7f8 33.333% 66.667%, #59f 66.667%) 0 0 / 3px 100%;
+  opacity: var(--phosphor);
+}
+
+.crt::after {
+  content: "";
+  background: #e6f5ff;
+  opacity: 0;
+  animation: drift 5s steps(6) infinite;
+}
+
+@keyframes drift {
+  0%, 49%, 100% { opacity: 0; }
+  21%, 82% { opacity: var(--flicker); }
+}
+
+/* Each half has a 40px phosphor glow at its moving edge.
+   The desktop itself stays still throughout the animation. */
+.power {
+  overflow: hidden;
+  background: #000;
+}
+
+.ready .power {
+  background: transparent;
+  animation: settle var(--power-time) linear both;
+}
+
+.ready .power::before, .ready .power::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  --direction: -1;
+  --inside: left;
+  --beam: linear-gradient(to var(--inside), white, #adf1ff 1px, #438aa6 4px, #112437 13px, black 40px);
+  background: black var(--beam);
+  animation: sweep var(--power-time) both;
+}
+
+.ready .power::after {
+  left: auto;
+  right: 0;
+  --inside: right;
+  --direction: 1;
+}
+
+@keyframes sweep {
+  0%, 11% { transform: none; background-image: none; }
+  11.1% { transform: none; background-image: var(--beam); }
+  15%, 27.78% {
+    transform: translateX(calc(var(--direction) * 1.5px));
+    animation-timing-function: cubic-bezier(.36, 0, .18, 1);
+  }
+  61.1%, 100% { transform: translateX(calc(var(--direction) * 100%)); }
+}
+
+@keyframes settle {
+  0%, 11% { background-color: #000; }
+  11.1%, 28% { background-color: #efffff; }
+  45% { background-color: #e5faff70; }
+  61% { background-color: #e2fbff2d; }
+  75% { background-color: #0003180a; }
+  86% { background-color: #f0ffff08; }
+  100% { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt::after, .ready .power { display: none; }
+}

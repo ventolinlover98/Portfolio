@@ -1,0 +1,150 @@
+:root {
+  --ink: #121212;
+  --bar: #c1d9e3;
+  --bar-light: #ebf9ff;
+  --bar-shadow: #8da8b3;
+  --bar-dark: #2d2644;
+  --bar-height: clamp(38px, 3vw, 46px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --arrow: url("../assets/cursors/mouse_pointer.png") 0 0, default;
+  --hand: url("../assets/cursors/hand_pointer.png") 11 1, pointer;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  color: var(--ink);
+  font: 16px Tahoma, Verdana, sans-serif;
+  cursor: var(--arrow);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body:has(.power) { cursor: none; }
+body.dragging, body.dragging * {
+  cursor: var(--arrow);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #68b7ed;
+  isolation: isolate;
+}
+
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Keep the horizon above the taskbar on wide monitors. */
+  object-position: 50% 95%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.desktop {
+  position: absolute;
+  inset: var(--safe-top) var(--safe-right) calc(var(--bar-height) + var(--safe-bottom)) var(--safe-left);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+button {
+  appearance: none;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  cursor: var(--hand);
+  touch-action: manipulation;
+  user-select: none;
+}
+
+[aria-busy="true"] { cursor: url("../assets/cursors/loading.png") 11 18, wait; }
+
+button:focus-visible, .titlebar:focus-visible {
+  outline: 2px dotted #131029;
+  outline-offset: -5px;
+}
+
+.taskbar {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--bar-height) + var(--safe-bottom));
+  padding: 3px calc(5px + var(--safe-right)) calc(3px + var(--safe-bottom)) calc(6px + var(--safe-left));
+  border-top: 3px solid var(--bar-light);
+  display: flex;
+  gap: 8px;
+  color: var(--bar-dark);
+  background: var(--bar);
+  box-shadow: inset 2px 0 var(--bar-shadow), 0 -1px var(--bloom-size) #ebf9ff88;
+  user-select: none;
+}
+
+.tasks {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.start-mark, .tasks button {
+  background: var(--bar);
+  border: 2px solid;
+  border-color: var(--bar-light) var(--bar-dark) var(--bar-dark) var(--bar-light);
+  box-shadow: inset -1px -1px var(--bar-shadow);
+}
+
+/* Artwork from Desktop.svg. There is no Start menu in this version. */
+.start-mark {
+  width: 93px;
+  background: var(--bar) url("../assets/start.svg") center / 80% auto no-repeat;
+}
+
+.tasks button {
+  flex: 0 1 176px;
+  min-width: min(112px, 100%);
+  padding: 0 9px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: bold;
+  text-align: left;
+}
+
+.tasks button[aria-pressed="true"], .tasks button:active {
+  border-color: var(--bar-dark) var(--bar-light) var(--bar-light) var(--bar-dark);
+  box-shadow: inset 1px 1px var(--bar-shadow);
+  background-color: #e2eff5;
+  padding: 2px 7px 0 11px;
+}
+
+@media (any-hover: hover) {
+  .tasks button:hover { background-color: #f0faff; }
+}
+
+.tasks button:active { background-color: #a4c3d2; }
+
+@media (pointer: coarse), (max-width: 600px) {
+  :root { --bar-height: 53px; }
+  .start-mark { width: 84px; }
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .wallpaper { object-position: 43% bottom; }
+}

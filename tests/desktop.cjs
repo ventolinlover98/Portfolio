@@ -1,0 +1,111 @@
+// Run against the local server or the published Pages subdirectory. No test code ships.
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright-core');
+
+const url = process.argv[2] || 'http://127.0.0.1:4173/';
+const sizes = [[1920, 1080], [1366, 768], [1024, 768], [768, 1024], [390, 844], [360, 800]];
+
+async function check(browser, width, height) {
+  const touch = width <= 1024;
+  const page = await browser.newPage({
+    viewport: { width, height }, hasTouch: touch, isMobile: touch,
+    reducedMotion: width === 360 ? 'reduce' : 'no-preference'
+  });
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.setDefaultTimeout(7000);
+  const win = page.locator('#welcome');
+  const bar = win.locator('.titlebar');
+  const task = page.locator('.tasks button');
+  const action = locator => touch ? locator.tap() : locator.click();
+  const ready = () => page.waitForSelector('.screen:not([inert])');
+  const bounds = async () => {
+    const w = await win.boundingBox();
+    const d = await page.locator('.desktop').boundingBox();
+    const t = await page.locator('.taskbar').boundingBox();
+    assert(w.x >= d.x && w.y >= d.y && w.x + w.width <= d.x + d.width);
+    assert(w.y + w.height <= t.y && t.y + t.height <= page.viewportSize().height);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+      document.documentElement.scrollHeight <= innerHeight));
+    return w;
+  };
+
+  const res = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+  assert.equal(res.status(), 200);
+  await ready();
+  assert(await page.evaluate(() => document.fonts.check('30px "World Pixel"') &&
+    [...document.images].every(img => img.complete && img.naturalWidth > 0)));
+  const start = await bounds();
+  const desk = await page.locator('.desktop').boundingBox();
+  assert(Math.abs(start.x * 2 + start.width - desk.width) <= 1);
+  assert(Math.abs(start.y * 2 + start.height - desk.height) <= 1);
+  assert.equal(await task.getAttribute('aria-pressed'), 'true');
+  if (width === 360) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+
+  const handle = await bar.boundingBox();
+  const x = Math.round(handle.x + 29), y = Math.round(handle.y + 14);
+  if (touch) {
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await send('touchStart', { x, y });
+    await page.waitForTimeout(100);
+    for (let step = 1; step <= 4; step++) {
+      await send('touchMove', { x: x + 2 * step, y: y + 14 * step });
+    }
+    await send('touchMove', { x: x + 12, y: y + 71 });
+    await page.waitForTimeout(120);
+    await send('touchEnd');
+    await cdp.detach();
+  } else {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    assert.deepEqual(await win.boundingBox(), start);
+    await page.mouse.move(x + 12, y + 71);
+    await page.mouse.up();
+  }
+  const moved = await bounds();
+  assert.equal(moved.x, start.x + 12);
+  assert.equal(moved.y, start.y + 71);
+  await action(win.locator('.minimize'));
+  await win.waitFor({ state: 'hidden' });
+  assert.equal(await task.getAttribute('aria-pressed'), 'false');
+  await action(task);
+  await win.waitFor({ state: 'visible' });
+  assert.deepEqual(await bounds(), moved);
+
+  await page.setViewportSize({ width: height, height: width });
+  await page.waitForFunction(() => {
+    const w = document.querySelector('#welcome').getBoundingClientRect();
+    return w.right <= innerWidth && w.bottom <= document.querySelector('.taskbar').getBoundingClientRect().top;
+  });
+  await bounds();
+  await action(win.locator('.close'));
+  await win.waitFor({ state: 'hidden' });
+  assert.equal(await task.count(), 0);
+
+  await page.reload();
+  await ready();
+  await action(win.locator('.greeting button'));
+  await win.waitFor({ state: 'hidden' });
+  assert.equal(await task.count(), 0);
+  assert.deepEqual(errors, []);
+  console.log('Passed', width, height, touch ? 'touch' : 'mouse');
+  await page.close();
+}
+
+async function run() {
+  const browser = await chromium.launch(process.env.CHROME_BIN ?
+    { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' });
+  try {
+    for (const [width, height] of sizes) await check(browser, width, height);
+  } finally {
+    await browser.close();
+  }
+}
+
+run().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
