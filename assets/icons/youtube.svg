@@ -3,9 +3,8 @@
 <path fill="#673ab0" d="M2 3H18V4H19V16H18V17H2V16H1V4H2Z"/>
 <path fill="#4b3c8f" d="M18 3H19V4H18ZM1 16H2V17H1Z"/>
 <path fill="#3d3073" d="M19 4H20V16H19ZM18 16H19V17H18ZM2 17H18V18H2Z"/>
-<g fill="#fff4db"><path class="play row-0" d="M7 5h3v1H7Z M7 14h3v1H7Z"/>
-<path class="play row-1" d="M7 6h4v1H7Z M7 13h4v1H7Z"/>
-<path class="play row-2" d="M7 7h5v1H7Z M7 12h5v1H7Z"/>
-<path class="play row-3" d="M7 8h6v1H7Z M7 11h6v1H7Z"/>
-<path class="play row-4" d="M7 9h7v1H7Z M7 10h7v1H7Z"/></g>
+<g class="video-key" fill="#fff4db">
+<path class="play" d="M7 5h3v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1H7Z"/>
+<path class="stop" visibility="hidden" d="M6 6h8v8H6Z"/>
+</g>
 </svg>

@@ -30,6 +30,7 @@
 }
 
 .window[hidden] { display: none; }
+.window[data-maximized] { width: 100%; height: 100%; }
 .window[data-dragging] { will-change: transform; }
 
 .titlebar {

@@ -8,11 +8,15 @@ Pro místní náhled spusť v kořeni projektu `python3 -m http.server 4173` a o
 
 ## Ovládání
 
-Na ploše je po zapnutí sedm ikon. Glóbus **Hello World** otevře okno
-jedním kliknutím, klepnutím nebo klávesou Enter. Stejně ho obnovíš po minimalizaci.
+Na ploše je po zapnutí sedm ikon. **Hello World** a **Video** otevřou svá okna
+jedním kliknutím, klepnutím nebo klávesou Enter. Stejně je obnovíš po minimalizaci.
 Ostatní ikony zatím slouží jako animované ukázky. Animaci spustíš najetím myší,
 přidržením prstu nebo přechodem tabulátorem. Při omezení pohybu v systému
-se zvýrazní jen obrázek a popisek.
+se zvýrazní jen obrázek. Popisek se při najetí nemění.
+
+Ikonu přesuň tažením myší nebo prstem. Pokud ji pustíš na obsazeném místě,
+přesune se na nejbližší volné místo. Rozložení se přizpůsobí velikosti plochy.
+Po obnovení stránky se ikony vrátí na původní místa.
 
 Okno se přesouvá myší nebo prstem za modrou lištu. Z klávesnice přejdi
 tabulátorem na lištu a použij šipky. Se Shiftem se okno posune po jednom pixelu.
@@ -24,6 +28,21 @@ původní grafiky plochy. V této verzi nemá nabídku.
 Ikona reproduktoru vlevo nahoře vypíná a zapíná zvuk kliknutí.
 Při první návštěvě je zvuk zapnutý. Prohlížeč si volbu zapamatuje,
 pokud má web povolené místní úložiště.
+
+## Video
+
+Přehrávání spustíš tlačítkem Play. Kliknutím na obraz přepínáš přehrávání
+a pauzu. Stop vrátí čas na nulu. Šipky posouvají čas o 5 sekund nebo na začátek
+a konec. Horní jezdec ovládá čas, spodní hlasitost videa. Při minimalizaci
+přehrávání pokračuje. Dvojklikem na modrou lištu nebo tlačítkem se čtverečkem
+okno zvětšíš na celou plochu a stejným způsobem ho zase zmenšíš.
+
+Dokud v `index.html` nemá prvek `<video>` zdroj, běží jen časová osa
+o délce `data-preview-duration` v sekundách. Po přidání souboru stačí do
+stejného prvku vložit atribut `src="./assets/video.mp4"` s odpovídající cestou.
+Skript `js/player.js` pak používá skutečnou délku, čas i zvuk nahrávky.
+Původní návrh je v `sources/video_me.svg`, samostatná tlačítka a nadpis
+v `assets/player.svg`. Rozložení přehrávače uprav v `css/player.css`.
 
 ## Kde co upravit
 
@@ -57,13 +76,15 @@ pokud má web povolené místní úložiště.
   U štětce měň čas tahu současně v `ink` i `stroke`.
 - V `css/desktop-icons.css` se nastavují rozměry mřížky (`--slot`) a obrázků
   (`--size`). Popisky v HTML používají místní písmo Pixelify Sans 600
-  z balíčku @fontsource/pixelify-sans 5.3.1. Licence je v `assets/Pixelify-Sans-OFL.txt`.
+  z balíčku @fontsource/pixelify-sans 5.3.1 s českými znaky ze sady latin-ext.
+  Licence je v `assets/Pixelify-Sans-OFL.txt`.
 - Původní SVG v `sources/icons/` uchovávej beze změny. Na web se posílají
   jen kopie z `assets/icons/`. Sousední políčka stejné barvy jsou v nich spojená
   do cest. Pohyblivé skupiny mají vlastní třídy. Jedna jednotka v SVG odpovídá
   jednomu políčku kresby. Bod uchycení se nastavuje přes `transform-origin`.
 - `js/desktop-icons.js` vkládá SVG do stránky, obsluhuje vstupy a vrací kresby
-  do klidové polohy pomocí Web Animations API. Glóbus používá dvojici polokoulí
+  do klidové polohy pomocí Web Animations API. Funkce `enableIconDrag` zajišťuje
+  tažení ikon a odděluje ho od kliknutí. Glóbus používá dvojici polokoulí
   vedle sebe v jednom bezeztrátovém PNG. Vlevo je původní mapa po odstranění
   průhledných okrajů, vpravo dokreslená odvrácená strana. Canvas přepočítává
   zeměpisnou délku podle šířky každého řádku pouze během otáčení.
@@ -83,8 +104,9 @@ do `.window-body` a nahraď třídu `greeting` vlastní třídou. Případné da
 prvky v záhlaví mohou vyloučit tažení atributem `data-no-drag`.
 
 Při načtení se automaticky zaregistrují jen viditelná okna.
-Okno, které má čekat na kliknutí, opatři atributem `hidden` a v `js/main.js`
-propoj s ikonou podle vzoru Hello World.
+Okno, které má čekat na kliknutí, opatři atributem `hidden` a tlačítku
+ikony dej do `aria-controls` hodnotu `id` tohoto okna. Pro možnost zvětšení
+přidej do titulku tlačítko s `data-action="maximize"` podle přehrávače.
 Nově vložené nebo zavřené okno otevřeš voláním `manager.open(element)`.
 Pro změnu šířky konkrétního okna nastav jeho CSS proměnnou `--window-width`.
 

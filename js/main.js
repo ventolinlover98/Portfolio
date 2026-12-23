@@ -5,11 +5,13 @@ const manager = new WindowManager(
   document.querySelector('.tasks')
 );
 
-document.querySelector('.shortcut[aria-controls="welcome"]').addEventListener('click', () => {
-  const welcome = document.getElementById('welcome');
-  manager.open(welcome);
-  welcome.querySelector('.titlebar').focus({ preventScroll: true });
-});
+for (const shortcut of document.querySelectorAll('.shortcut[aria-controls]')) {
+  const win = document.getElementById(shortcut.getAttribute('aria-controls'));
+  shortcut.addEventListener('click', () => {
+    manager.open(win);
+    win.querySelector('.titlebar').focus({ preventScroll: true });
+  });
+}
 
 function enableDesktop() {
   power.remove();

@@ -1,6 +1,7 @@
 // Run against the local server or the published Pages subdirectory. No test code ships.
 const assert = require('node:assert/strict');
 const checkIcons = require('./icons.cjs');
+const checkPlayer = require('./player.cjs');
 const { chromium } = require('playwright-core');
 
 const url = process.argv[2] || 'http://127.0.0.1:4173/';
@@ -151,6 +152,7 @@ async function check(browser, width, height) {
   await action(win.locator('.greeting button'));
   await win.waitFor({ state: 'hidden' });
   assert.equal(await task.count(), 0);
+  await checkPlayer(page, action);
   assert.deepEqual(errors, []);
   console.log('Passed', width, height, touch ? 'touch' : 'mouse');
   await page.close();

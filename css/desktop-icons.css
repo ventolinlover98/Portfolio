@@ -10,11 +10,13 @@
   --slot: clamp(86px, min(12dvh, (100dvh - var(--bar-height) - 78px) / 7), 132px);
   --size: clamp(50px, 7.2dvh, 84px);
   position: absolute;
+  isolation: isolate;
   inset: 72px 0 6px clamp(4px, .7vw, 14px);
   display: grid;
+  font-size: clamp(17px, 1.28vw, 21px);
   grid-auto-flow: column;
   grid-template-rows: repeat(auto-fill, var(--slot));
-  grid-auto-columns: clamp(108px, 8.5vw, 134px);
+  grid-auto-columns: 8.35em;
   place-content: start;
   pointer-events: none;
   user-select: none;
@@ -23,6 +25,7 @@
 
 .shortcut {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: center;
   gap: 5px;
@@ -31,11 +34,12 @@
   border: none;
   pointer-events: auto;
   -webkit-touch-callout: none;
-  touch-action: manipulation;
+  touch-action: none;
   color: white;
-  font: 600 clamp(17px, 1.28vw, 21px)/1.1 "Pixelify Sans", Tahoma, sans-serif;
+  font: 600 1em/1.1 "Pixelify Sans", Tahoma, sans-serif;
 }
 
+.shortcut[data-dragging] { z-index: 1; will-change: translate; }
 /* Animated artwork can leave the hit box without enlarging it. */
 .shortcut > * { pointer-events: none; }
 .shortcut .art {
@@ -71,41 +75,42 @@
 }
 .running .sphere canvas { opacity: 1; transition-duration: 120ms; }
 .caption {
-  white-space: nowrap;
+  text-wrap: balance;
   text-shadow: 1px 2px 0 #131732, 0 0 3px #10102e, 0 0 5px #142441;
 }
-.shortcut:is([data-active], :focus-visible) .caption {
-  background: #193886;
-  box-shadow: 0 0 0 2px #193886;
-  text-shadow: var(--fringe);
-}
 .shortcut:focus-visible { outline: none; }
-.shortcut:focus-visible .caption { outline: 1px dotted white; outline-offset: 1px; }
+.shortcut:focus-visible .art { outline: 1px dotted white; outline-offset: 2px; }
 
 @media (max-width: 700px), (max-height: 580px) {
   .shortcuts {
     --slot: clamp(78px, 16dvh, 108px);
     --size: clamp(45px, 9.5dvh, 63px);
-    grid-auto-columns: min(105px, 32vw);
+    font-size: 16px;
+    grid-auto-columns: min(8.35em, 32vw);
     top: 64px;
   }
-  .shortcut { font-size: 16px; }
 }
 @media (max-width: 700px) and (orientation: portrait) and (min-height: 500px) {
-  .shortcuts { grid-template-rows: repeat(4, min(var(--slot), 25%)); }
+  .shortcuts {
+    grid-template-rows: repeat(4, min(var(--slot), 25%));
+    grid-auto-columns: min(8.35em, 49%);
+  }
 }
 @media (max-height: 445px) {
   .shortcuts {
     --slot: clamp(65px, 20dvh, 83px);
     --size: clamp(40px, 12.5dvh, 51px);
-    grid-auto-columns: min(100px, 24vw);
+    grid-auto-columns: min(8.35em, 24vw);
+    font-size: 14px;
     top: 62px;
   }
-  .shortcut { font-size: 14px; gap: 3px; }
+  .shortcut { gap: 3px; }
+}
+@media (max-height: 499px) and (max-width: 510px) {
+  .shortcuts { --size: min(40px, var(--slot) - 36px); font-size: 13px; }
 }
 @media (max-height: 320px) {
-  .shortcuts { top: 4px; left: 64px; grid-auto-columns: min(86px, 25%); }
-  .shortcut { font-size: clamp(12px, 3.5vw, 14px); }
+  .shortcuts { top: 4px; left: 64px; grid-auto-columns: min(8.35em, 25%); font-size: clamp(12px, 3.5vw, 14px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .shortcut[data-active] .art { filter: brightness(1.2) drop-shadow(0 0 3px white); }

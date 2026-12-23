@@ -53,12 +53,16 @@ class WindowManager {
     el.addEventListener('click', event => {
       const action = event.target.closest('[data-action]')?.dataset.action;
       if (action === 'minimize' || action === 'close') this.#hide(win, action === 'close');
+      if (action === 'maximize') this.#maximize(win);
+    }, options);
+    bar.addEventListener('dblclick', event => {
+      if (!event.target.closest('button')) this.#maximize(win);
     }, options);
     el.addEventListener('pointerdown', () => this.#activate(win), { ...options, capture: true });
     el.addEventListener('focusin', () => this.#activate(win), options);
 
     bar.addEventListener('keydown', event => {
-      if (event.target !== bar) return;
+      if (event.target !== bar || win.maximized) return;
       const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
       if (!delta) return;
       event.preventDefault();
@@ -77,6 +81,15 @@ class WindowManager {
         if (event.pointerId === this.#drag?.id) this.#stopDrag();
       }, options);
     }
+  }
+
+  #maximize(win) {
+    const button = win.bar.querySelector('[data-action="maximize"]');
+    if (!button || win.motion) return;
+    win.maximized = !win.maximized;
+    win.el.toggleAttribute('data-maximized', win.maximized);
+    button.setAttribute('aria-label', win.maximized ? 'Obnovit velikost' : 'Maximalizovat');
+    this.#layout(win);
   }
 
   #activate(win) {
@@ -102,6 +115,8 @@ class WindowManager {
     if (win === this.#drag?.win) this.#stopDrag();
     if (close) {
       win.el.hidden = true;
+      if (win.maximized) this.#maximize(win);
+      win.el.dispatchEvent(new Event('windowclose'));
       win.listeners.abort();
       this.#sizes.unobserve(win.el);
       this.#windows.delete(win.el);
@@ -168,6 +183,7 @@ class WindowManager {
     const box = win.el.getBoundingClientRect();
     win.maxX = Math.max(0, Math.floor(desk.width - box.width));
     win.maxY = Math.max(0, Math.floor(desk.height - box.height));
+    if (win.maximized) return this.#place(win, 0, 0, false);
     const pos = win.position;
     this.#place(win, pos?.x ?? win.maxX / 2, pos?.y ?? win.maxY / 2, !!pos);
   }
@@ -181,7 +197,7 @@ class WindowManager {
   }
 
   #startDrag(event, win) {
-    if (this.#drag || !event.isPrimary || event.button !== 0 ||
+    if (win.maximized || this.#drag || !event.isPrimary || event.button !== 0 ||
         event.target.closest('button, a, input, select, textarea, [data-no-drag]')) return;
 
     const { pointerId, clientX, clientY } = event;

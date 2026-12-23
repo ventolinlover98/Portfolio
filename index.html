@@ -10,12 +10,14 @@
     <link rel="preload" href="./assets/world.woff" as="font" type="font/woff" crossorigin>
     <link rel="stylesheet" href="./css/desktop.css">
     <link rel="stylesheet" href="./css/windows.css">
+    <link rel="stylesheet" href="./css/player.css">
     <link rel="stylesheet" href="./css/desktop-icons.css">
     <link rel="stylesheet" href="./css/icon-animations.css">
     <link rel="stylesheet" href="./css/crt.css">
     <script defer src="./js/window-manager.js"></script>
     <script defer src="./js/sound.js"></script>
     <script defer src="./js/desktop-icons.js"></script>
+    <script defer src="./js/player.js"></script>
     <script defer src="./js/main.js"></script>
   </head>
   <body>
@@ -30,19 +32,19 @@
         <div class="shortcuts" role="group" aria-label="Ikony na ploše">
           <button type="button" class="shortcut" data-icon="brush">
             <span class="art" aria-hidden="true"></span>
-            <span class="caption">Grafika</span>
+            <span class="caption">Ilustrace</span>
           </button>
           <button type="button" class="shortcut" data-icon="school_hat">
             <span class="art" aria-hidden="true"></span>
-            <span class="caption">Studium</span>
+            <span class="caption">Školní projekty</span>
           </button>
           <button type="button" class="shortcut" data-icon="coding">
             <span class="art" aria-hidden="true"></span>
             <span class="caption">Kódování</span>
           </button>
-          <button type="button" class="shortcut" data-icon="youtube">
+          <button type="button" class="shortcut" data-icon="youtube" aria-controls="video">
             <span class="art" aria-hidden="true"></span>
-            <span class="caption">YouTube</span>
+            <span class="caption">Video</span>
           </button>
           <button type="button" class="shortcut" data-icon="globe" aria-controls="welcome">
             <span class="art" aria-hidden="true"><span class="sphere"><img src="./assets/icons/globe.png" alt="" draggable="false"></span></span>
@@ -54,7 +56,7 @@
           </button>
           <button type="button" class="shortcut" data-icon="paper_picture">
             <span class="art" aria-hidden="true"></span>
-            <span class="caption">Ilustrace</span>
+            <span class="caption">Grafika</span>
           </button>
         </div>
         <section class="window" hidden id="welcome" role="dialog" aria-labelledby="welcome-title"
@@ -68,6 +70,55 @@
             <img src="./assets/info.svg" alt="" draggable="false" width="96" height="96">
             <p>Hello world!</p>
             <button type="button" data-action="close">Hello!</button>
+          </div>
+        </section>
+        <section class="window player" hidden id="video" role="dialog" aria-labelledby="video-title" data-task="Video">
+          <header class="titlebar" tabindex="0" role="group" aria-label="Přesunout okno šipkami">
+            <h1 id="video-title" lang="en" aria-label="Hey, it's me:)">
+              <svg aria-hidden="true"><use href="./assets/player.svg#title"/></svg>
+            </h1>
+            <button type="button" data-action="minimize" aria-label="Minimalizovat">
+              <svg aria-hidden="true"><use href="./assets/player.svg#minimize"/></svg>
+            </button>
+            <button type="button" data-action="maximize" aria-label="Maximalizovat">
+              <svg aria-hidden="true"><use href="./assets/player.svg#maximize"/></svg>
+            </button>
+            <button type="button" data-action="close" aria-label="Zavřít">
+              <svg aria-hidden="true"><use href="./assets/player.svg#close"/></svg>
+            </button>
+          </header>
+          <video playsinline preload="metadata" data-preview-duration="30" aria-label="Hey, it's me:)"></video>
+          <div class="timeline">
+            <input type="range" min="0" value="0" step="0.01" aria-label="Čas přehrávání">
+            <output aria-hidden="true"></output>
+          </div>
+          <div class="transport">
+            <div class="playback">
+              <button type="button" data-media="play" aria-label="Přehrát">
+                <svg aria-hidden="true"><use href="./assets/player.svg#play"/></svg>
+              </button>
+              <button type="button" data-media="pause" aria-label="Pozastavit">
+                <svg aria-hidden="true"><use href="./assets/player.svg#pause"/></svg>
+              </button>
+              <button type="button" data-media="stop" aria-label="Zastavit">
+                <svg aria-hidden="true"><use href="./assets/player.svg#stop"/></svg>
+              </button>
+            </div>
+            <div class="seek">
+              <button type="button" data-media="first" aria-label="Na začátek">
+                <svg aria-hidden="true"><use href="./assets/player.svg#first"/></svg>
+              </button>
+              <button type="button" data-media="rewind" aria-label="O 5 sekund zpět">
+                <svg aria-hidden="true"><use href="./assets/player.svg#rewind"/></svg>
+              </button>
+              <button type="button" data-media="forward" aria-label="O 5 sekund vpřed">
+                <svg aria-hidden="true"><use href="./assets/player.svg#forward"/></svg>
+              </button>
+              <button type="button" data-media="last" aria-label="Na konec">
+                <svg aria-hidden="true"><use href="./assets/player.svg#last"/></svg>
+              </button>
+            </div>
+            <input class="volume" type="range" min="0" max="100" value="50" aria-label="Hlasitost">
           </div>
         </section>
       </main>
