@@ -137,7 +137,6 @@ button:focus-visible, .titlebar:focus-visible {
   box-shadow: inset -1px -1px var(--bar-shadow);
 }
 
-/* Artwork from Desktop.svg. There is no Start menu in this version. */
 .start-mark {
   width: 93px;
   background: var(--bar) url("../assets/start.svg") center / 80% auto no-repeat;
@@ -175,3 +174,28 @@ button:focus-visible, .titlebar:focus-visible {
 @media (max-aspect-ratio: 3/4) {
   .wallpaper { object-position: 43% bottom; }
 }
+
+/* The Start menu proportions and lettering come directly from nabidka.svg. */
+.taskbar { z-index: 500; }
+.start-mark[aria-expanded="true"], .start-mark:active {
+  border-color: var(--bar-dark) var(--bar-light) var(--bar-light) var(--bar-dark);
+  background-position: 55% 60%;
+}
+#start-menu {
+  position: absolute;
+  left: calc(6px + var(--safe-left));
+  bottom: calc(100% + 1px);
+  width: min(clamp(262px, 22vw, 345px), 95vw, 143dvh);
+  aspect-ratio: 379 / 193;
+  background: url("../assets/nabidka.svg") center / 100% 100% no-repeat;
+  box-shadow: 2px 3px 0 #1613334a, 0 0 0 1px #23212945;
+}
+#start-menu:not([hidden]) {
+  display: grid;
+  grid-template-rows: 33.6% 32.2% 34.2%;
+}
+#start-menu button { border: 0; background: none; }
+#start-menu button:is(:hover, :focus-visible) { background: #347ac34a; }
+#start-menu button:active { background: #347ac37a; }
+body[data-switching] .projection { background: black; }
+body[data-switching] { cursor: none; }

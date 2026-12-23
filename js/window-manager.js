@@ -22,6 +22,19 @@ class WindowManager {
     window.addEventListener('desktop-leave', () => this.#stopDrag());
   }
 
+  closeAll() {
+    this.#stopDrag();
+    for (const win of [...this.#windows.values()]) {
+      if (win.motion) {
+        win.motion.onfinish = null;
+        win.motion.cancel();
+        win.motion = null;
+        win.el.inert = false;
+      }
+      this.#hide(win, true);
+    }
+  }
+
   open(el) {
     if (this.#windows.has(el)) {
       this.#activate(this.#windows.get(el));

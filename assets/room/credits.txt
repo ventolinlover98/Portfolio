@@ -1,19 +1,60 @@
-3D pokoj • Autoři a licence
+3D pokoj • Autoři modelů a licence
 
-Bedroom (Empty)  ----> WIP
-Yao Zhong (https://sketchfab.com/yaoz2)
+Všechny uvedené modely mají licenci CC BY 4.0. Pro web jsem upravila měřítko, osvětlení a optimalizovala geometrii a textury.
+https://creativecommons.org/licenses/by/4.0/
+
+Pokoj — Bedroom (Empty)  ----> WIP
+Yao Zhong • https://sketchfab.com/yaoz2
 https://sketchfab.com/3d-models/bedroom-empty-wip-56d51ffc593e4c74bc0e4f910bf23568
-CC BY 4.0   https://creativecommons.org/licenses/by/4.0/
-Změny zahrnují odstranění okna a jeho příslušenství, úpravu
-stěn, lišt a podlahy, nové UV a materiály.
+Odstranění okna, nové stěny, podlaha a povrchy.
 
-3d computer  - Sketchfab Weekly - 11 Mar'23
-BrushDip (https://sketchfab.com/BrushDip)
+Počítač — 3d computer  - Sketchfab Weekly - 11 Mar'23
+BrushDip • https://sketchfab.com/BrushDip
 https://sketchfab.com/3d-models/3d-computer-sketchfab-weekly-11-mar23-d9931a9aba7c4ea1bc12b2a59dcef16e
-CC BY 4.0   https://creativecommons.org/licenses/by/4.0/
-Změny zahrnují odstranění původní animace a podstavce, úpravu UV,
-barev a textur, zjednodušení kabeláže a novou organizaci modelu.
+Úprava barev, klávesnice, kabelů a obrazovky. Odstranění podstavce a animace.
 
-Černý stůl je nově modelovaná dočasná aproximace UTESPELARE.
-Neobsahuje geometrii ani textury nedostupného zdrojového souboru.
-Pro web jsou modely dále optimalizované, s předpočítanými světly a stíny.
+Police — Shelf
+lianhaggis • https://sketchfab.com/lianhaggis
+https://sketchfab.com/3d-models/shelf-2ace7dd7c0394448944626773a99953d
+Matný černý povrch a úprava rozměrů.
+
+Myš — PS1 Style Old Mouse
+Har V Studio • https://sketchfab.com/harshvardhan.kr.dwivedi2005
+https://sketchfab.com/3d-models/ps1-style-old-mouse-4982ecb111c04ed293a441fdbf0dfc60
+Černý povrch, úprava tvaru a kabelu.
+
+Sluchátka — Marshall Headphones
+a.aazhgirevich • https://sketchfab.com/a.aazhgirevich
+https://sketchfab.com/3d-models/marshall-headphones-9c1a2bfb948f4a109f75c288fd8896c9
+Nové materiály a poloha na stole.
+
+Rámeček na šířku — Photo Frame
+PedroFlorencio (pedrohfds) • https://sketchfab.com/pedrohfds
+https://sketchfab.com/3d-models/photo-frame-7c248d87fc644bcda9a061b64daea3ea
+Nový povrch a vlastní fotka.
+
+Rámeček na výšku — Photo Frame of Dog
+Livia Chandra • https://sketchfab.com/VeritasCH
+https://sketchfab.com/3d-models/photo-frame-of-dog-43ae709575004f36b6f622c5a439c998
+Nový povrch a vlastní fotka.
+
+Papír — Folded Wrinkled Paper
+pozo3d • https://sketchfab.com/pozo3d
+https://sketchfab.com/3d-models/folded-wrinkled-paper-9a1d10ebb9a241ffa37b6f6df4adc1f0
+Nová textura s náznakem rukopisu.
+
+Gramofon — Yamaha TT-300 Record Player
+AleixoAlonso • https://sketchfab.com/AleixoAlonso
+https://sketchfab.com/3d-models/yamaha-tt-300-record-player-3577a2a1a0c24218bd5d768beccf218e
+Úprava krytu a přidání desky.
+
+Fotoaparát — Sony A6100 Camera Game Props
+Paul (antoineallardchoquette) • https://sketchfab.com/antoineallardchoquette
+https://sketchfab.com/3d-models/sony-a6100-camera-game-props-485a9d31df964df4b3ddf75c8513eead
+Zarovnání spodní části a úprava objektivu.
+
+Stůl podle rozměrů UTESPELARE a bedýnka s deskami vznikly přímo pro tento pokoj.
+
+Další reference pro vinyly • Scan of Vinyl records in box crate
+Ellipsoid • https://skfb.ly/oIZTS
+CC BY 4.0 • https://creativecommons.org/licenses/by/4.0/

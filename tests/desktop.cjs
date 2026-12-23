@@ -45,6 +45,14 @@ async function check(browser, width, height) {
   assert.equal(res.status(), 200);
   assert(await page.locator('.screen').isHidden());
   assert(await monitor.isVisible());
+  if (width === 360 || width === 1366) {
+    await action(page.locator('.paper'));
+    await page.waitForSelector('[data-view="paper"] #about', { timeout: 15000 });
+    assert.equal(await page.locator('#about').textContent(), '');
+    if (touch) await action(page.locator('#about'));
+    else await page.keyboard.press('Escape');
+    await page.waitForSelector('[data-view="room"] .monitor', { timeout: 15000 });
+  }
   assert.match(await monitor.evaluate(el => getComputedStyle(el).cursor), /dot\.svg/);
   if (!touch) {
     await monitor.hover();
@@ -176,6 +184,25 @@ async function check(browser, width, height) {
   await win.waitFor({ state: 'hidden' });
   assert.equal(await task.count(), 0);
   await checkPlayer(page, action);
+  const startButton = page.locator('.start-mark');
+  const command = async name => {
+    await action(startButton);
+    await action(page.locator('[data-command="' + name + '"]'));
+  };
+  await action(startButton);
+  await page.keyboard.press('Escape');
+  assert(await page.locator('#start-menu').isHidden());
+  await command('credits');
+  assert(await page.locator('#credits').isVisible());
+  assert.equal(await page.locator('#credits li .source').count(), 10);
+  if (width === 360 || width === 1366) {
+    await command('restart');
+    await page.waitForSelector('body.ready:not([data-switching]) .screen:not([inert])');
+    assert.equal(await task.count(), 0);
+    await command('off');
+    await page.waitForSelector('body[data-view="room"]:not(.ready)', { timeout: 15000 });
+    assert(await page.locator('.screen').isHidden());
+  }
   assert.deepEqual(errors, []);
   console.log('Passed', width, height, touch ? 'touch' : 'mouse');
   await page.close();

@@ -192,6 +192,11 @@ function enableIconDrag(panel) {
   }, true);
   window.addEventListener('blur', () => finish(false));
   window.addEventListener('desktop-leave', () => finish(false));
+  window.addEventListener('desktop-reset', () => {
+    finish(false);
+    positions.clear();
+    for (const button of panel.children) button.style.translate = '';
+  });
   let needsLayout = false;
   function layout() {
     finish(false);

@@ -6,44 +6,60 @@ async function createRoomRenderer(canvas) {
   const vertex = `#version 300 es
     layout(location=0) in vec3 point;
     layout(location=1) in vec2 uv;
-    layout(location=2) in vec2 lightUV;
+    layout(location=2) in vec4 lighting;
     layout(location=3) in vec3 normal;
     layout(location=4) in float id;
     uniform mat4 projection;
     out vec3 pos, norm;
-    out vec2 tex, baked;
+    out vec2 tex;
+    out vec4 baked;
     flat out int material;
     void main() {
       pos = point / 6000.;
       norm = normal;
       tex = uv / 2048.;
-      baked = lightUV;
+      // Four shared bytes encode a lightmap coordinate or per-vertex irradiance.
+      baked = id < 15. ? vec4((lighting.xz + 256. * lighting.yw) / 257., 0., 0.) : lighting;
       material = int(id);
       gl_Position = projection * vec4(pos, 1.);
     }`;
   const fragment = `#version 300 es
     precision highp float;
     in vec3 pos, norm;
-    in vec2 tex, baked;
+    in vec2 tex;
+    in vec4 baked;
     flat in int material;
     uniform vec3 camera;
-    uniform float power;
+    uniform float power, paperFocus;
     uniform sampler2D surfaces, light;
     out vec4 pixel;
 
     // Integer origins and square sizes of Blender's original surface maps.
-    const ivec3 slots[15] = ivec3[](
+    const ivec3 slots[21] = ivec3[](
       ivec3(512,512,256), ivec3(0,0,512), ivec3(768,512,128),
       ivec3(512,0,512), ivec3(768,640,64), ivec3(832,640,64),
       ivec3(616,792,1), ivec3(632,792,1), ivec3(0,512,512),
       ivec3(664,792,1), ivec3(680,792,1), ivec3(696,792,1),
-      ivec3(896,512,128), ivec3(728,792,1), ivec3(744,792,1)
+      ivec3(896,512,128), ivec3(728,792,1), ivec3(744,792,1),
+      ivec3(512,0,256), ivec3(768,0,256), ivec3(512,256,256),
+      ivec3(768,256,128), ivec3(896,256,128), ivec3(768,384,128)
     );
     void main() {
-      ivec3 tile = slots[material];
+      // Small solid materials share a compact palette below the texture tiles.
+      ivec3 tile = material < 21 ? slots[material] : ivec3(520+16*(material-21),840,1);
       ivec2 at = tile.xy + ivec2(fract(tex * vec2(1., -1.)) * float(tile.z));
       vec3 albedo = texelFetch(surfaces, at, 0).rgb;
-      vec4 irradiance = texture(light, baked);
+      if (material == 17) {
+        vec2 uv = clamp(vec2(tex.x*.69,1.-tex.y), .01, .99);
+        vec3 blank = texture(surfaces, (vec2(896.) + uv*128.)/1024.).rgb;
+        albedo = mix(albedo, blank, smoothstep(.015,.27,paperFocus));
+      }
+      if (material == 3) albedo = vec3(.183, .175, .195);
+      if (material == 19 || material == 20) {
+        vec2 uv = clamp(tex*vec2(1.,-1.)+vec2(0.,1.),.018,.982);
+        albedo = texture(surfaces,(vec2(tile.xy)+uv*float(tile.z))/1024.).rgb;
+      }
+      vec4 irradiance = material < 15 ? texture(light, baked.xy) : baked;
       vec3 n = normalize(norm);
       vec3 eye = normalize(camera - pos);
       vec3 ray = reflect(-eye,n);
@@ -61,7 +77,34 @@ async function createRoomRenderer(canvas) {
         // Alpha stores a second, independently shadowed area light at the glass.
         float spill = max(0., (irradiance.a - .251) / .749);
         float bounce = exp(-3.1*length(pos-vec3(0.,.70,1.05)));
-        if (material == 0) color *= vec3(.79,.80,.85);
+        if (material == 0) color *= vec3(.74,.74,.79);
+        if (material == 19 || material == 20) color = albedo * (.82 + .48*irradiance.rgb);
+        if (material == 16 || material == 18 || material == 23) {
+          color += vec3(.17,.18,.22) * pow(1.-abs(dot(eye,n)), 3.);
+        }
+        if (material == 37) {
+          // A soft warm reflection across the smoked turntable cover.
+          vec2 uv = vec2(dot(pos.xy-vec2(-.575,.437),vec2(.989,.145)),pos.z-.81);
+          float stripe = 1.-smoothstep(.015,.065,abs(uv.x+.58*uv.y-.22));
+          float edge = smoothstep(.184,.207,abs(uv.x)) + smoothstep(.297,.322,uv.y);
+          color = vec3(.135,.122,.151)+vec3(.09,.073,.06)*stripe
+            +vec3(.1,.085,.075)*edge+uv.y*.14 + .09*abs(n.z);
+        }
+        if (material == 16) {
+          vec3 lens = pos-vec3(-.4546,-.0157,.80562);
+          vec2 uv = vec2(dot(lens.xy,vec2(.802,.598)),lens.z);
+          if (dot(lens.xy,vec2(.598,-.802))>-.008 && length(uv)<.041) {
+            float glint = 1.-smoothstep(.0,.023,length(uv-vec2(-.014,.016)));
+            color += vec3(.095,.116,.22)*glint + vec3(.035,.047,.058)*smoothstep(.019,.032,length(uv));
+          }
+        }
+        if (material == 22 || material == 23) {
+          color += vec3(.046,.044,.045) * max(0., n.z) + warm*.08*pow(key,4.);
+        }
+        if (material == 0) {
+          // Warm bounce near the vinyl player, cool spill on the picture-frame side.
+          color += vec3(.095,.036,.009)*exp(-2.2*length(pos-vec3(-.71,.94,1.25)));
+        }
         color += power * vec3(.26,.64,1.) * (spill*(.39+.47*albedo) + bounce*.35*albedo);
         if (material==11) color += power * vec3(.06,.68,.38);
       }
@@ -84,6 +127,7 @@ async function createRoomRenderer(canvas) {
   const uniform = name => gl.getUniformLocation(program, name);
   const camera = uniform('camera'), projection = uniform('projection'), power = uniform('power');
 
+  const paperFocus = uniform('paperFocus');
   async function image(url) {
     const img = new Image();
     img.src = url;
@@ -91,7 +135,10 @@ async function createRoomRenderer(canvas) {
     return img;
   }
   const [geometry, surfaces, light] = await Promise.all([
-    fetch('./assets/room/room.bin').then(r => r.arrayBuffer()),
+    fetch('./assets/room/room.bin').then(r => {
+      if (!r.ok) throw new Error('Missing room geometry');
+      return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    }),
     image('./assets/room/surfaces.webp'), image('./assets/room/light.webp')
   ]);
   const [vertices, count] = new Uint32Array(geometry, 0, 2);
@@ -106,7 +153,7 @@ async function createRoomRenderer(canvas) {
   }
   attribute(0, 3, gl.SHORT, 0);
   attribute(1, 2, gl.SHORT, 6);
-  attribute(2, 2, gl.UNSIGNED_SHORT, 10, true);
+  attribute(2, 4, gl.UNSIGNED_BYTE, 10, true);
   attribute(3, 3, gl.BYTE, 14, true);
   attribute(4, 1, gl.UNSIGNED_BYTE, 17);
 
@@ -118,7 +165,7 @@ async function createRoomRenderer(canvas) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, sampling);
     gl.uniform1i(uniform(name), slot);
   }
-  texture(0, 'surfaces', surfaces, gl.NEAREST);
+  texture(0, 'surfaces', surfaces, gl.LINEAR);
   texture(1, 'light', light, gl.LINEAR);
 
   return (view, strength, width, height) => {
@@ -133,6 +180,7 @@ async function createRoomRenderer(canvas) {
     gl.uniformMatrix4fv(projection, false, view.matrix);
     gl.uniform3fv(camera, view.eye);
     gl.uniform1f(power, strength);
+    gl.uniform1f(paperFocus, view.paperFocus);
     gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
   };
 }

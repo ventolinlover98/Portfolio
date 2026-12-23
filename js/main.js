@@ -24,7 +24,10 @@ const desktopReady = Promise.allSettled([
 let boot;
 function startDesktop() {
   return boot ??= desktopReady.then(() => new Promise(resolve => {
+    screenElement.after(power);
     function enableDesktop() {
+      power.removeEventListener('animationend', enableDesktop);
+      power.removeEventListener('animationcancel', enableDesktop);
       power.remove();
       screenElement.inert = false;
       resolve();
@@ -37,4 +40,33 @@ function startDesktop() {
       power.addEventListener('animationcancel', enableDesktop, { once: true });
     }
   }));
+}
+
+// Escape only leaves the seat. The two power commands actually end the session.
+async function stopDesktop(restart) {
+  const body = document.body;
+  if (body.hasAttribute('data-switching') || screenElement.inert) return;
+  body.setAttribute('data-switching', '');
+  screenElement.inert = true;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const collapse = screenElement.animate([
+      { transform: 'scale(1)', filter: 'brightness(1)' },
+      { transform: 'scale(1,.005)', filter: 'brightness(4)', offset: .62 },
+      { transform: 'scale(.018,.005)', filter: 'brightness(6)', offset: .89 },
+      { transform: 'scale(0)', opacity: 0 }
+    ], { duration: 450, easing: 'ease-in', fill: 'forwards' });
+    await collapse.finished.catch(() => {});
+    collapse.cancel();
+  }
+  body.classList.remove('ready');
+  manager.closeAll();
+  window.dispatchEvent(new Event('desktop-reset'));
+  boot = null;
+  if (restart) {
+    await startDesktop();
+    screenElement.focus({ preventScroll: true });
+  } else {
+    window.dispatchEvent(new Event('desktop-off'));
+  }
+  body.removeAttribute('data-switching');
 }

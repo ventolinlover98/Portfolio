@@ -162,3 +162,25 @@
   .greeting { padding-block: 12px; row-gap: 8px; }
   .greeting img { width: 44px; }
 }
+
+#credits { --window-width: min(94vw, 620px); }
+#credits h1, #credits h2, #credits li b {
+  font: 600 clamp(21px, 4.5cqw, 30px)/1.1 "Pixelify Sans", monospace;
+}
+#credits .window-body {
+  margin: 1cqw;
+  padding: clamp(13px, 4cqw, 23px);
+  background: #fffdf6;
+  border: 3px inset #fff;
+  height: min(51dvh, 480px);
+  overflow-wrap: anywhere;
+  font: 16px/1.45 Tahoma, sans-serif;
+  user-select: text;
+}
+#credits h2 { margin: 0; }
+#credits ul { padding: 0; list-style: none; }
+#credits li { border-top: 1px dashed #948d97; padding-block: 12px; }
+#credits li b { font-size: 20px; }
+#credits a { cursor: var(--hand); color: #233885; }
+#credits .source, #credits small { display: block; margin-top: 4px; }
+#credits small { font-size: 14px; color: #484554; }

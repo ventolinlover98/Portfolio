@@ -1,6 +1,6 @@
 # Portfolio Terezy Velikovské
 
-**Větev `3d_prostor` je zkušební.** Na GitHub Pages zůstává [pracovní plocha z větve `main`](https://ventolinlover98.github.io/Portfolio/)
+[Otevřít 3D pokoj na GitHub Pages](https://ventolinlover98.github.io/Portfolio/)
 
 Statický web v HTML, CSS a JavaScriptu bez sestavování a knihoven v prohlížeči.
 Pro místní náhled spusť v kořeni projektu `python3 -m http.server 4173` a otevři
@@ -13,10 +13,15 @@ a klikni, klepni na něj prstem nebo ho vyber tabulátorem a stiskni Enter.
 Přes Esc nebo tlačítko vpravo nahoře se vrátíš ke stolu. Monitor zůstane svítit
 a dál ukazuje stejnou plochu včetně otevřených oken. Stav se resetuje po načtení stránky.
 
-Geometrie z Blenderu je v `assets/room/room.bin`. Prohlížeč přes WebGL 2 vykreslí
+Kliknutím na papír **O mně** přiblížíš prázdný list. Dalším kliknutím nebo přes Esc se vrátíš ke stolu. Na úzkém mobilním displeji
+lze tažením po volném místě prohlédnout i obě strany stolu.
+
+Geometrii z Blenderu ukládá `assets/room/room.bin` s kompresí gzip. WebGL 2 vykreslí
 pokoj jedním voláním, jen při změně pohledu nebo světla. V souboru `light.webp`
 je v RGB osvětlení místnosti a v alfa kanálu příspěvek zapnuté obrazovky.
-Bez WebGL se použije snímek stejné scény `desk.webp`. Kamera a promítnutí plochy
+Drobnější předměty používají světlo uložené přímo ve vrcholech. Bez WebGL 2
+nebo podpory dekomprese se použije snímek stejné scény `desk.webp`.
+Kamera a promítnutí plochy
 jsou v `js/room.js`, vykreslení v `js/room-renderer.js`. Na popisky interaktivních
 objektů použij třídu `.interaction-label` s písmem Tereza Hand z autorského rukopisu.
 
@@ -36,8 +41,16 @@ Okno se přesouvá myší nebo prstem za modrou lištu. Z klávesnice přejdi
 tabulátorem na lištu a použij šipky. Se Shiftem se okno posune po jednom pixelu.
 Při minimalizaci se okno plynule zúží do své položky ve spodní liště.
 Kliknutím na ni se vrátí na původní místo. Tlačítka X a Hello!
-okno zavřou. Obnovení stránky vrátí výchozí rozložení. Motiv Start je součástí
-původní grafiky plochy. V této verzi nemá nabídku.
+okno zavřou. Obnovení stránky vrátí výchozí rozložení.
+
+### Start
+
+Grafika nabídky je původní soubor `assets/nabidka.svg`. Každý řádek má vlastní
+tlačítko. Nabídku lze ovládat také šipkami, Enterem a klávesou Esc.
+
+- **Turn off** ukončí práci na ploše a vrátí se do pokoje se zhasnutým monitorem.
+- **Restart** zavře okna, obnoví rozložení ikon a znovu zapne plochu.
+- **Credits** otevře okno s autory, zdroji, licencemi a přehledem úprav.
 
 Ikona reproduktoru vlevo nahoře vypíná a zapíná zvuk kliknutí.
 Při první návštěvě je zvuk zapnutý. Prohlížeč si volbu zapamatuje,
@@ -137,9 +150,8 @@ a `node tests/desktop.cjs`. Alternativní cestu k Chromiu nastav přes `CHROME_B
 
 ## Autoři 3D modelů
 
-- [Bedroom (Empty) WIP](https://sketchfab.com/3d-models/bedroom-empty-wip-56d51ffc593e4c74bc0e4f910bf23568) od Yao Zhong. Úprava stěn, okenního otvoru, podlahy, UV a materiálů.
-- [3d computer – Sketchfab Weekly](https://sketchfab.com/3d-models/3d-computer-sketchfab-weekly-11-mar23-d9931a9aba7c4ea1bc12b2a59dcef16e) od BrushDip. Odstranění podstavce a animace, úprava kabelů, UV, textur a barev.
-
-Oba modely mají licenci [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-Černý stůl je dočasný model vytvořený podle rozměrů UTESPELARE.
-[Podrobnosti a odkazy na autory](assets/room/credits.txt).
+[Autoři, zdroje a popis úprav](assets/room/credits.txt) jsou dostupní i na ploše přes
+**Start → Credits**. Použité modely ze Sketchfabu mají licenci
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Černý stůl vychází z rozměrů UTESPELARE. Bedýnka s deskami je vlastní
+nízkopolygonový model. Odkaz na sken od Ellipsoid je uveden zvlášť jako reference.
