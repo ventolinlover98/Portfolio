@@ -47,7 +47,7 @@
   user-select: none;
 }
 
-.window:not([data-active]) .titlebar { background: #859caa; }
+.window:not([data-active], [inert]) .titlebar { background: #859caa; }
 .titlebar h1, .greeting {
   font: clamp(27px, 5.58cqw, 40px)/1 "World Pixel", monospace;
   text-shadow: var(--fringe);

@@ -19,6 +19,7 @@ async function check(browser, width, height) {
   const win = page.locator('#welcome');
   const bar = win.locator('.titlebar');
   const task = page.locator('.tasks button');
+  const sound = page.locator('.sound-toggle');
   const action = locator => touch ? locator.tap() : locator.click();
   const ready = () => page.waitForSelector('.screen:not([inert])');
   const bounds = async () => {
@@ -42,7 +43,13 @@ async function check(browser, width, height) {
   assert(Math.abs(start.x * 2 + start.width - desk.width) <= 1);
   assert(Math.abs(start.y * 2 + start.height - desk.height) <= 1);
   assert.equal(await task.getAttribute('aria-pressed'), 'true');
+  assert.equal(await win.locator('.greeting p').textContent(), 'Hello world!');
+  assert.equal(await win.locator('.greeting button').textContent(), 'Hello!');
   if (width === 360) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+
+  assert.equal(await sound.getAttribute('aria-pressed'), 'true');
+  await action(sound);
+  assert(await sound.locator('img[src$="sound_off.svg"]').isVisible());
 
   const handle = await bar.boundingBox();
   const x = Math.round(handle.x + 29), y = Math.round(handle.y + 14);
@@ -94,7 +101,7 @@ async function check(browser, width, height) {
   await win.waitFor({ state: 'hidden' });
   assert.equal(await task.getAttribute('aria-pressed'), 'false');
   await action(task);
-  await win.waitFor({ state: 'visible' });
+  await page.waitForSelector('#welcome:not([inert])');
   assert.deepEqual(await bounds(), moved);
 
   await page.setViewportSize({ width: height, height: width });
@@ -109,6 +116,9 @@ async function check(browser, width, height) {
 
   await page.reload();
   await ready();
+  assert.equal(await sound.getAttribute('aria-pressed'), 'false');
+  await action(sound);
+  assert(await sound.locator('img[src$="sound_on.svg"]').isVisible());
   await action(win.locator('.greeting button'));
   await win.waitFor({ state: 'hidden' });
   assert.equal(await task.count(), 0);

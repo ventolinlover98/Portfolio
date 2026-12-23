@@ -80,6 +80,33 @@ button:focus-visible, .titlebar:focus-visible {
   outline-offset: -5px;
 }
 
+.sound-toggle {
+  position: absolute;
+  top: clamp(6px, 1vw, 16px);
+  left: clamp(6px, 1vw, 16px);
+  width: 54px;
+  height: 48px;
+  padding-left: 5px;
+  border: 0;
+  background: transparent;
+}
+
+.sound-toggle img {
+  display: block;
+  height: 36px;
+  width: auto;
+  filter: drop-shadow(1px 2px 0 #111433b3);
+}
+
+.sound-toggle[aria-pressed="true"] img:last-child,
+.sound-toggle[aria-pressed="false"] img:first-child { display: none; }
+
+@media (any-hover: hover) {
+  .sound-toggle:hover img { filter: drop-shadow(1px 2px 0 #111433) drop-shadow(0 0 4px #fff9); }
+}
+
+.sound-toggle:active img { transform: translate(1px, 2px); }
+
 .taskbar {
   position: absolute;
   inset: auto 0 0;

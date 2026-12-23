@@ -10,9 +10,14 @@ Pro místní náhled spusť v kořeni projektu `python3 -m http.server 4173` a o
 
 Okno se přesouvá myší nebo prstem za modrou lištu. Z klávesnice přejdi
 tabulátorem na lištu a použij šipky. Se Shiftem se okno posune po jednom pixelu.
-Položka ve spodní liště okno minimalizuje nebo obnoví. Tlačítka X a Hello
+Při minimalizaci se okno plynule zúží do své položky ve spodní liště.
+Kliknutím na ni se vrátí na původní místo. Tlačítka X a Hello!
 okno zavřou. Obnovení stránky vrátí výchozí rozložení. Motiv Start je součástí
 původní grafiky plochy. V této verzi nemá nabídku.
+
+Ikona reproduktoru vlevo nahoře vypíná a zapíná zvuk kliknutí.
+Při první návštěvě je zvuk zapnutý. Prohlížeč si volbu zapamatuje,
+pokud má web povolené místní úložiště.
 
 ## Kde co upravit
 
@@ -25,7 +30,7 @@ původní grafiky plochy. V této verzi nemá nabídku.
   (`--phosphor`), ztmavení okrajů (`--vignette`), odlesk (`--glass-light`),
   záři (`--bloom-size`), kolísání jasu (`--flicker`), barevný posun textu
   (`--rgb-shift`) a délku zapnutí (`--power-time`). Systémová volba omezení
-  pohybu vypne zapínání i kolísání jasu.
+  pohybu vypne animaci zapnutí, kolísání jasu i animace minimalizace a obnovení.
 - `assets/desktop.webp` je tapeta z Desktop.svg v původním rozlišení 1170 × 832
   převedená do WebP s kvalitou 95. Při změně názvu uprav i preload v HTML.
   Grafika Start a ikony jsou samostatné části dodaných SVG. `assets/cursors/`
@@ -34,6 +39,9 @@ původní grafiky plochy. V této verzi nemá nabídku.
   nebo doplň plnou znakovou sadu.
 - `js/main.js` spouští plochu po načtení grafiky a písma. `js/window-manager.js`
   spravuje pozici, pořadí, tlačítka, přesouvání, změny rozměrů a dolní lištu.
+- `js/sound.js` přehrává `assets/click.mp3` a přepíná ikony `sound_on.svg`
+  a `sound_off.svg`. Při optimalizaci ponech dodané soubory beze změny
+  a zachovej přesné znění textů včetně velikosti písmen a interpunkce.
 
 ## Přidání okna
 

@@ -33,7 +33,10 @@ class WindowManager {
     task.setAttribute('aria-controls', el.id);
     this.#tasks.append(task);
 
-    const win = { el, bar, task, position: null, listeners: new AbortController() };
+    const win = {
+      el, bar, task, position: null, minimized: false, motion: null,
+      listeners: new AbortController()
+    };
     const options = { signal: win.listeners.signal };
     this.#windows.set(el, win);
     this.#sizes.observe(el);
@@ -82,6 +85,7 @@ class WindowManager {
     if (win) {
       win.el.hidden = false;
       this.#layout(win);
+      if (win.minimized) this.#setMinimized(win, false);
       // Keep stacking order independent of the keyboard tab order.
       this.#windows.delete(win.el);
       this.#windows.set(win.el, win);
@@ -96,20 +100,69 @@ class WindowManager {
 
   #hide(win, close = false) {
     if (win === this.#drag?.win) this.#stopDrag();
-    win.el.hidden = true;
     if (close) {
+      win.el.hidden = true;
       win.listeners.abort();
       this.#sizes.unobserve(win.el);
       this.#windows.delete(win.el);
       win.task.remove();
+    } else {
+      this.#setMinimized(win, true);
     }
-    const next = [...this.#windows.values()].reverse().find(item => !item.el.hidden);
+    const next = [...this.#windows.values()].reverse().find(item => !item.minimized);
     this.#activate(next);
     const target = close ? next?.bar || this.#tasks.lastElementChild : win.task;
     target?.focus({ preventScroll: true });
   }
 
+  #setMinimized(win, minimized) {
+    win.minimized = minimized;
+    const { el, task } = win;
+    if (win.motion) {
+      // Repeated clicks reverse the current movement without snapping to either end.
+      win.motion.reverse();
+      return;
+    }
+    if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.hidden = minimized;
+      return;
+    }
+
+    const box = el.getBoundingClientRect();
+    const target = task.getBoundingClientRect();
+    const dx = target.left + target.width / 2 - (box.left + box.width / 2);
+    const dy = target.top + target.height / 2 - (box.top + box.height / 2);
+    const sx = target.width / box.width;
+    const sy = target.height / box.height;
+    const frame = (progress, scaleX, scaleY) => ({
+      transform: `translate(${win.x + dx * progress}px, ${win.y + dy * progress}px) scale(${scaleX}, ${scaleY})`
+    });
+
+    // Narrow the window a little faster than it shortens as it slips behind the bar.
+    el.inert = true;
+    win.motion = el.animate([
+      frame(0, 1, 1),
+      frame(.5, .35 + .65 * sx, .58 + .42 * sy),
+      frame(1, sx, sy)
+    ], {
+      duration: 340, easing: 'cubic-bezier(.42, 0, .22, 1)',
+      direction: minimized ? 'normal' : 'reverse', fill: 'both'
+    });
+    win.motion.onfinish = () => {
+      el.hidden = win.minimized;
+      win.motion.cancel();
+      win.motion = null;
+      el.inert = false;
+      if (!el.hidden) {
+        this.#layout(win);
+        if (document.activeElement === task) win.bar.focus({ preventScroll: true });
+      }
+    };
+  }
+
   #layout(win) {
+    // The animation's scaled bounds must never replace the saved window geometry.
+    if (win.motion) return;
     // Read geometry on resize and restore, never inside the pointermove loop.
     const desk = this.#desktop.getBoundingClientRect();
     const box = win.el.getBoundingClientRect();

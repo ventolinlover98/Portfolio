@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="./css/windows.css">
     <link rel="stylesheet" href="./css/crt.css">
     <script defer src="./js/window-manager.js"></script>
+    <script defer src="./js/sound.js"></script>
     <script defer src="./js/main.js"></script>
   </head>
   <body>
@@ -19,6 +20,10 @@
       <img class="wallpaper" src="./assets/desktop.webp" width="1170" height="832"
            fetchpriority="high" draggable="false" alt="">
       <main class="desktop" aria-label="Pracovní plocha">
+        <button type="button" class="sound-toggle" aria-label="Zvuk kliknutí" aria-pressed="true">
+          <img src="./assets/sound_on.svg" alt="" draggable="false">
+          <img src="./assets/sound_off.svg" alt="" draggable="false">
+        </button>
         <section class="window" id="welcome" role="dialog" aria-labelledby="welcome-title"
                  data-task="Hello World">
           <header class="titlebar" tabindex="0" role="group" aria-label="Přesunout okno šipkami">
@@ -28,8 +33,8 @@
           </header>
           <div class="window-body greeting" lang="en">
             <img src="./assets/info.svg" alt="" draggable="false" width="96" height="96">
-            <p>Hello World</p>
-            <button type="button" data-action="close">Hello</button>
+            <p>Hello world!</p>
+            <button type="button" data-action="close">Hello!</button>
           </div>
         </section>
       </main>
