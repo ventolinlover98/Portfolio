@@ -1,5 +1,6 @@
 // Run against the local server or the published Pages subdirectory. No test code ships.
 const assert = require('node:assert/strict');
+const checkIcons = require('./icons.cjs');
 const { chromium } = require('playwright-core');
 
 const url = process.argv[2] || 'http://127.0.0.1:4173/';
@@ -16,6 +17,7 @@ async function check(browser, width, height) {
   page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.setDefaultTimeout(7000);
+  const globe = page.locator('[data-icon="globe"]');
   const win = page.locator('#welcome');
   const bar = win.locator('.titlebar');
   const task = page.locator('.tasks button');
@@ -38,6 +40,12 @@ async function check(browser, width, height) {
   await ready();
   assert(await page.evaluate(() => document.fonts.check('30px "World Pixel"') &&
     [...document.images].every(img => img.complete && img.naturalWidth > 0)));
+  assert(await win.isHidden());
+  assert.equal(await task.count(), 0);
+  await checkIcons(page, touch, width === 360);
+  await action(globe);
+  await win.waitFor({ state: 'visible' });
+  assert.equal(await task.count(), 1);
   const start = await bounds();
   const desk = await page.locator('.desktop').boundingBox();
   assert(Math.abs(start.x * 2 + start.width - desk.width) <= 1);
@@ -104,6 +112,23 @@ async function check(browser, width, height) {
   await page.waitForSelector('#welcome:not([inert])');
   assert.deepEqual(await bounds(), moved);
 
+  await action(task);
+  await win.waitFor({ state: 'hidden' });
+  await action(globe);
+  await page.waitForSelector('#welcome:not([inert])');
+  assert.deepEqual(await bounds(), moved);
+  assert.equal(await task.count(), 1);
+
+  if (!touch) {
+    // Drag the window over the first icon and check the actual hit target.
+    await page.mouse.move(x + 12, y + 71);
+    await page.mouse.down();
+    await page.mouse.move(30, 18);
+    await page.mouse.up();
+    await page.mouse.move(60, 110);
+    assert(await page.evaluate(() => !!document.elementFromPoint(60, 110).closest('#welcome')));
+    assert.equal(await page.locator('.shortcut.running').count(), 0);
+  }
   await page.setViewportSize({ width: height, height: width });
   await page.waitForFunction(() => {
     const w = document.querySelector('#welcome').getBoundingClientRect();
@@ -114,11 +139,15 @@ async function check(browser, width, height) {
   await win.waitFor({ state: 'hidden' });
   assert.equal(await task.count(), 0);
 
+  await action(globe);
+  await win.waitFor({ state: 'visible' });
+  assert.equal(await task.count(), 1);
   await page.reload();
   await ready();
   assert.equal(await sound.getAttribute('aria-pressed'), 'false');
   await action(sound);
   assert(await sound.locator('img[src$="sound_on.svg"]').isVisible());
+  await action(globe);
   await action(win.locator('.greeting button'));
   await win.waitFor({ state: 'hidden' });
   assert.equal(await task.count(), 0);

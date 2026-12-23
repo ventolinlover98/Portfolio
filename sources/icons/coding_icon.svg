@@ -1,0 +1,40 @@
+<svg width="147" height="147" viewBox="0 0 147 147" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_285_323)">
+<mask id="mask0_285_323" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="147" height="147">
+<path d="M147 0H0V147H147V0Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_285_323)">
+<path d="M42 126H63V133H70V140H35V133H42V126Z" fill-rule="evenodd" clip-rule="evenodd" fill="#D1E6F3"/>
+<path d="M7 112H98V119H7V112Z" fill-rule="evenodd" clip-rule="evenodd" fill="#7B6BC2"/>
+<path d="M7 56H91V77H84V70H77V63H70V70H77V77H84V84H77V91H70V98H77V91H84V84H91V77H98V105H7V56ZM35 63H28V70H21V77H14V84H21V91H28V98H35V91H28V84H21V77H28V70H35V63ZM63 63H56V77H49V84H42V98H49V84H56V77H63V63Z" fill-rule="evenodd" clip-rule="evenodd" fill="#8FC9EC"/>
+<path d="M98 14H105V21H133V14H140V70H98V14ZM112 28H105V35H112V28ZM112 42H105V49H112V42ZM133 28H126V35H133V28ZM112 49V56H126V49H112ZM133 42H126V49H133V42Z" fill-rule="evenodd" clip-rule="evenodd" fill="#A8D03A"/>
+<path d="M112 7H126V14H112V7Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F0A91A"/>
+<path d="M140 0H98V7H91V49H7V56H91V77H98V105H7V56H0V119H7V112H98V119H105V84H140V77H147V7H140V0ZM112 7H126V14H112V7ZM140 70H98V14H105V21H133V14H140V70Z" fill="#4B3C8F"/>
+<path d="M133 42H126V49H133V42Z" fill="#673AB0"/>
+<path d="M133 28H126V35H133V28Z" fill="#673AB0"/>
+<path d="M126 49H112V56H126V49Z" fill="#673AB0"/>
+<path d="M112 42H105V49H112V42Z" fill="#673AB0"/>
+<path d="M112 28H105V35H112V28Z" fill="#673AB0"/>
+<path d="M7 119V126H35V133H42V126H63V133H70V126H98V119H7Z" fill="#3D3073"/>
+<path d="M91 77H84V84H91V77Z" fill="#4B3C8F"/>
+<path d="M84 84H77V91H84V84Z" fill="#4B3C8F"/>
+<path d="M84 70H77V77H84V70Z" fill="#4B3C8F"/>
+<path d="M77 91H70V98H77V91Z" fill="#4B3C8F"/>
+<path d="M77 63H70V70H77V63Z" fill="#4B3C8F"/>
+<path d="M35 140V133H28V147H77V133H70V140H35Z" fill="#3D3073"/>
+<path d="M63 63H56V77H63V63Z" fill="#385B9D"/>
+<path d="M56 77H49V84H56V77Z" fill="#385B9D"/>
+<path d="M49 84H42V98H49V84Z" fill="#385B9D"/>
+<path d="M35 91H28V98H35V91Z" fill="#385B9D"/>
+<path d="M35 63H28V70H35V63Z" fill="#385B9D"/>
+<path d="M28 84H21V91H28V84Z" fill="#385B9D"/>
+<path d="M28 70H21V77H28V70Z" fill="#385B9D"/>
+<path d="M21 77H14V84H21V77Z" fill="#385B9D"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_285_323">
+<rect width="147" height="147" fill="white"/>
+</clipPath>
+</defs>
+</svg>

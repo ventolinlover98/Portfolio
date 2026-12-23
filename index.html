@@ -10,9 +10,12 @@
     <link rel="preload" href="./assets/world.woff" as="font" type="font/woff" crossorigin>
     <link rel="stylesheet" href="./css/desktop.css">
     <link rel="stylesheet" href="./css/windows.css">
+    <link rel="stylesheet" href="./css/desktop-icons.css">
+    <link rel="stylesheet" href="./css/icon-animations.css">
     <link rel="stylesheet" href="./css/crt.css">
     <script defer src="./js/window-manager.js"></script>
     <script defer src="./js/sound.js"></script>
+    <script defer src="./js/desktop-icons.js"></script>
     <script defer src="./js/main.js"></script>
   </head>
   <body>
@@ -24,7 +27,37 @@
           <img src="./assets/sound_on.svg" alt="" draggable="false">
           <img src="./assets/sound_off.svg" alt="" draggable="false">
         </button>
-        <section class="window" id="welcome" role="dialog" aria-labelledby="welcome-title"
+        <div class="shortcuts" role="group" aria-label="Ikony na ploše">
+          <button type="button" class="shortcut" data-icon="brush">
+            <span class="art" aria-hidden="true"></span>
+            <span class="caption">Grafika</span>
+          </button>
+          <button type="button" class="shortcut" data-icon="school_hat">
+            <span class="art" aria-hidden="true"></span>
+            <span class="caption">Studium</span>
+          </button>
+          <button type="button" class="shortcut" data-icon="coding">
+            <span class="art" aria-hidden="true"></span>
+            <span class="caption">Kódování</span>
+          </button>
+          <button type="button" class="shortcut" data-icon="youtube">
+            <span class="art" aria-hidden="true"></span>
+            <span class="caption">YouTube</span>
+          </button>
+          <button type="button" class="shortcut" data-icon="globe" aria-controls="welcome">
+            <span class="art" aria-hidden="true"><span class="sphere"><img src="./assets/icons/globe.png" alt="" draggable="false"></span></span>
+            <span class="caption">Hello World</span>
+          </button>
+          <button type="button" class="shortcut" data-icon="robot">
+            <span class="art" aria-hidden="true"></span>
+            <span class="caption">AI</span>
+          </button>
+          <button type="button" class="shortcut" data-icon="paper_picture">
+            <span class="art" aria-hidden="true"></span>
+            <span class="caption">Ilustrace</span>
+          </button>
+        </div>
+        <section class="window" hidden id="welcome" role="dialog" aria-labelledby="welcome-title"
                  data-task="Hello World">
           <header class="titlebar" tabindex="0" role="group" aria-label="Přesunout okno šipkami">
             <h1 id="welcome-title" lang="en">World</h1>

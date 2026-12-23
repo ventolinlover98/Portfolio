@@ -16,7 +16,7 @@ class WindowManager {
       }
     });
     this.#sizes.observe(desktop);
-    for (const el of desktop.querySelectorAll('.window')) this.open(el);
+    for (const el of desktop.querySelectorAll('.window:not([hidden])')) this.open(el);
 
     window.addEventListener('blur', () => this.#stopDrag());
   }

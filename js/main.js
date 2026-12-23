@@ -5,6 +5,12 @@ const manager = new WindowManager(
   document.querySelector('.tasks')
 );
 
+document.querySelector('.shortcut[aria-controls="welcome"]').addEventListener('click', () => {
+  const welcome = document.getElementById('welcome');
+  manager.open(welcome);
+  welcome.querySelector('.titlebar').focus({ preventScroll: true });
+});
+
 function enableDesktop() {
   power.remove();
   screenElement.inert = false;
@@ -12,6 +18,8 @@ function enableDesktop() {
 
 // Reveal a complete frame even if the wallpaper arrives after the scripts.
 Promise.allSettled([
+  iconsReady,
+  document.fonts.load('30px "World Pixel"', 'Hello world!'),
   document.querySelector('.wallpaper').decode(),
   document.fonts.ready
 ]).then(() => {

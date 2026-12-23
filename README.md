@@ -8,6 +8,12 @@ Pro místní náhled spusť v kořeni projektu `python3 -m http.server 4173` a o
 
 ## Ovládání
 
+Na ploše je po zapnutí sedm ikon. Glóbus **Hello World** otevře okno
+jedním kliknutím, klepnutím nebo klávesou Enter. Stejně ho obnovíš po minimalizaci.
+Ostatní ikony zatím slouží jako animované ukázky. Animaci spustíš najetím myší,
+přidržením prstu nebo přechodem tabulátorem. Při omezení pohybu v systému
+se zvýrazní jen obrázek a popisek.
+
 Okno se přesouvá myší nebo prstem za modrou lištu. Z klávesnice přejdi
 tabulátorem na lištu a použij šipky. Se Shiftem se okno posune po jednom pixelu.
 Při minimalizaci se okno plynule zúží do své položky ve spodní liště.
@@ -43,6 +49,31 @@ pokud má web povolené místní úložiště.
   a `sound_off.svg`. Při optimalizaci ponech dodané soubory beze změny
   a zachovej přesné znění textů včetně velikosti písmen a interpunkce.
 
+## Úpravy ikon
+
+- V `css/icon-animations.css` nastav `--cycle` pro konkrétní ikonu v sekundách,
+  `--float-time` pro dobu levitace, `--lift` pro zdvih a `--return-ms` pro návrat
+  v milisekundách. Procenta v `@keyframes` určují jednotlivé fáze.
+  U štětce měň čas tahu současně v `ink` i `stroke`.
+- V `css/desktop-icons.css` se nastavují rozměry mřížky (`--slot`) a obrázků
+  (`--size`). Popisky v HTML používají místní písmo Pixelify Sans 600
+  z balíčku @fontsource/pixelify-sans 5.3.1. Licence je v `assets/Pixelify-Sans-OFL.txt`.
+- Původní SVG v `sources/icons/` uchovávej beze změny. Na web se posílají
+  jen kopie z `assets/icons/`. Sousední políčka stejné barvy jsou v nich spojená
+  do cest. Pohyblivé skupiny mají vlastní třídy. Jedna jednotka v SVG odpovídá
+  jednomu políčku kresby. Bod uchycení se nastavuje přes `transform-origin`.
+- `js/desktop-icons.js` vkládá SVG do stránky, obsluhuje vstupy a vrací kresby
+  do klidové polohy pomocí Web Animations API. Glóbus používá dvojici polokoulí
+  vedle sebe v jednom bezeztrátovém PNG. Vlevo je původní mapa po odstranění
+  průhledných okrajů, vpravo dokreslená odvrácená strana. Canvas přepočítává
+  zeměpisnou délku podle šířky každého řádku pouze během otáčení.
+
+Pro další ikonu zkopíruj tlačítko `.shortcut` s prázdným prvkem `.art`,
+uprav popisek a nastav `data-icon` podle názvu souboru v `assets/icons/` bez
+přípony SVG. Používej vlastní prověřené SVG s jedinečnými ID. Levitace,
+kurzor a přístup z klávesnice fungují automaticky. Vlastní pohyb částí
+přidej pod selektor `.running` a doplň kontrolu do `tests/icons.cjs`.
+
 ## Přidání okna
 
 V `.desktop` zkopíruj sekci `.window`. Změň její `id`, název v `data-task`,
@@ -51,7 +82,9 @@ a tlačítka s `data-action="minimize"` a `data-action="close"`. Doplň vlastní
 do `.window-body` a nahraď třídu `greeting` vlastní třídou. Případné další ovládací
 prvky v záhlaví mohou vyloučit tažení atributem `data-no-drag`.
 
-Při načtení se všechna okna na ploše zaregistrují automaticky.
+Při načtení se automaticky zaregistrují jen viditelná okna.
+Okno, které má čekat na kliknutí, opatři atributem `hidden` a v `js/main.js`
+propoj s ikonou podle vzoru Hello World.
 Nově vložené nebo zavřené okno otevřeš voláním `manager.open(element)`.
 Pro změnu šířky konkrétního okna nastav jeho CSS proměnnou `--window-width`.
 

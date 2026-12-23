@@ -1,0 +1,120 @@
+.shortcuts {
+  --float-time: 2.6s;
+  --lift: -5px;
+  --return-ms: 280ms;
+}
+[data-icon="brush"]         { --cycle: 2.7s; }
+[data-icon="school_hat"]    { --cycle: 1.8s; }
+[data-icon="coding"]        { --cycle: 3.4s; }
+[data-icon="youtube"]       { --cycle: 2.6s; }
+[data-icon="globe"]         { --cycle: 7s; }
+[data-icon="robot"]         { --cycle: 3.9s; --plume: -8.4px; }
+[data-icon="paper_picture"] { --cycle: 2.8s; }
+
+.running .art { animation: levitate var(--float-time) ease-in-out infinite; }
+@keyframes levitate {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(var(--lift)); }
+}
+
+@media (max-height: 740px) {
+  [data-icon="robot"] { --plume: -7.3px; --lift: -4px; }
+}
+
+/* Inside each SVG, one unit is a single square of the original pixel art. */
+.running .brush { animation: stroke var(--cycle) ease-in-out infinite; }
+.running .paint { animation: ink var(--cycle) ease-in-out infinite; }
+.brush, .paint { transform-origin: 1px 20px; }
+/* The leading edge of the 12-unit stroke and the bristles share their easing. */
+@keyframes stroke {
+  0%, 100% { transform: translate(0,0) rotate(0); }
+  10% { transform: translate(0,-.7px) rotate(-5deg); }
+  18% { transform: translate(0,0) rotate(-7deg); }
+  62% { transform: translate(12px,0) rotate(-28deg); }
+  72% { transform: translate(11px,-1px) rotate(-25deg); }
+  88% { transform: translate(3px,-1.4px) rotate(-8deg); }
+}
+@keyframes ink {
+  0%, 18% { transform: scaleX(.001); opacity: 0; }
+  25% { opacity: 1; }
+  62%, 72% { transform: scaleX(1); opacity: 1; }
+  94%, 100% { transform: scaleX(1); opacity: 0; }
+}
+
+.tassel { transform-origin: 1.5px 6px; }
+.running .tassel { animation: swing var(--cycle) infinite; }
+@keyframes swing {
+  0%, 50%, 100% { transform: rotate(0); animation-timing-function: ease-out; }
+  25% { transform: rotate(18deg); animation-timing-function: ease-in; }
+  75% { transform: rotate(-17deg); animation-timing-function: ease-in; }
+}
+
+/* Begin and end with the actual three glyphs already on the monitor. */
+.running .code-close { animation: erase-right var(--cycle) infinite; }
+.running .code-slash { animation: erase-slash var(--cycle) infinite; }
+.running .code-open { animation: erase-left var(--cycle) infinite; }
+.running .caret { animation: type var(--cycle) steps(1) infinite; }
+@keyframes erase-right { 0%, 6%, 69%, 100% { opacity: 1; } 8%, 67% { opacity: 0; } }
+@keyframes erase-slash { 0%, 13%, 51%, 100% { opacity: 1; } 15%, 49% { opacity: 0; } }
+@keyframes erase-left  { 0%, 20%, 35%, 100% { opacity: 1; } 22%, 33% { opacity: 0; } }
+@keyframes type {
+  0%, 100% { opacity: 0; transform: translateX(10px); }
+  2%, 71%, 87% { opacity: 1; transform: translateX(10px); }
+  7%, 50% { opacity: 1; transform: translateX(8px); }
+  14%, 34% { opacity: 1; transform: translateX(4px); }
+  21% { opacity: 1; transform: translateX(0); }
+  29%, 44%, 60%, 68%, 79%, 96% { opacity: 0; }
+}
+
+/* Pairs of identical scanlines move symmetrically into an 8 × 8 square. */
+.play { transform-box: fill-box; transform-origin: left center; }
+.row-1 { --stretch: 2; }
+.row-2 { --stretch: 1.6; }
+.row-3 { --stretch: 1.333333; }
+.row-4 { --stretch: 1.142857; }
+.running .play { animation: square var(--cycle) ease-in-out infinite; }
+.running .row-0 { animation-name: tips; }
+@keyframes square {
+  0%, 12%, 83%, 100% { transform: translateX(0) scaleX(1); }
+  34%, 61% { transform: translateX(-1px) scaleX(var(--stretch)); }
+}
+@keyframes tips {
+  0%, 12%, 83%, 100% { transform: scaleX(1); opacity: 1; }
+  32%, 63% { transform: scaleX(.15); opacity: 0; }
+}
+
+.bot { transform-origin: 10.5px 21px; }
+.running .bot { animation: work var(--cycle) ease-in-out infinite; }
+@keyframes work {
+  0%, 18%, 35%, 41%, 49%, 57%, 65%, 73%, 81%, 100% { transform: none; }
+  4%, 14%, 29% { transform: scale(1.02,.96); }
+  9% { transform: translateY(-1.6px); }
+  23% { transform: translateY(-1px); }
+  39%, 47%, 55%, 63%, 71% { transform: translateX(-.32px); }
+  43%, 51%, 59%, 67%, 75% { transform: translateX(.32px); }
+}
+.puff { transform-box: fill-box; transform-origin: center; }
+.running .puff { animation: steam var(--cycle) ease-out infinite; }
+.puff:nth-child(2) { --drift: 1.6px; }
+.running .puff:nth-child(2) { animation-delay: calc(var(--cycle) * .115); }
+.running .puff:nth-child(3) { animation-delay: calc(var(--cycle) * .23); }
+@keyframes steam {
+  0%, 36%, 100% { transform: translateY(0) scale(.25); opacity: 0; }
+  45% { transform: translate(-.5px,-3px) scale(.66); opacity: .95; }
+  55% { transform: translate(var(--drift,-1.8px),-5px) scale(.86); opacity: .86; }
+  74% { transform: translate(.4px,var(--plume)) scale(1.18); opacity: 0; }
+}
+
+.pencil { transform-origin: 10px 18px; }
+.running .pencil { animation: draw var(--cycle) ease-in-out infinite; }
+@keyframes draw {
+  0%, 100% { transform: translate(0,0) rotate(0); }
+  12% { transform: translate(-2px,-1px) rotate(-7deg); }
+  24% { transform: translate(-3.5px,.2px) rotate(-5deg); }
+  30% { transform: translate(-3px,-.8px) rotate(-8deg); }
+  44% { transform: translate(-1px,.35px) rotate(1deg); }
+  50% { transform: translate(-.5px,-.6px) rotate(3deg); }
+  62% { transform: translate(1px,.25px) rotate(5deg); }
+  71% { transform: translate(2px,-1px) rotate(7deg); }
+  83% { transform: translate(3px,-.35px) rotate(3deg); }
+}

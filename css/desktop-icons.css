@@ -1,0 +1,113 @@
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../assets/pixelify-sans.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* Column flow reserves the top-left speaker and the desktop's safe insets. */
+.shortcuts {
+  --slot: clamp(86px, min(12dvh, (100dvh - var(--bar-height) - 78px) / 7), 132px);
+  --size: clamp(50px, 7.2dvh, 84px);
+  position: absolute;
+  inset: 72px 0 6px clamp(4px, .7vw, 14px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, var(--slot));
+  grid-auto-columns: clamp(108px, 8.5vw, 134px);
+  place-content: start;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.shortcut {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  padding: 0;
+  background: none;
+  border: none;
+  pointer-events: auto;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  color: white;
+  font: 600 clamp(17px, 1.28vw, 21px)/1.1 "Pixelify Sans", Tahoma, sans-serif;
+}
+
+/* Animated artwork can leave the hit box without enlarging it. */
+.shortcut > * { pointer-events: none; }
+.shortcut .art {
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  filter: drop-shadow(1px 2px 0 #19183c99);
+}
+.art > img { width: 100%; }
+.art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  shape-rendering: crispEdges;
+}
+.sphere {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+.sphere img { width: 200%; height: 100%; }
+.sphere canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--return-ms) ease-out;
+}
+.running .sphere canvas { opacity: 1; transition-duration: 120ms; }
+.caption {
+  white-space: nowrap;
+  text-shadow: 1px 2px 0 #131732, 0 0 3px #10102e, 0 0 5px #142441;
+}
+.shortcut:is([data-active], :focus-visible) .caption {
+  background: #193886;
+  box-shadow: 0 0 0 2px #193886;
+  text-shadow: var(--fringe);
+}
+.shortcut:focus-visible { outline: none; }
+.shortcut:focus-visible .caption { outline: 1px dotted white; outline-offset: 1px; }
+
+@media (max-width: 700px), (max-height: 580px) {
+  .shortcuts {
+    --slot: clamp(78px, 16dvh, 108px);
+    --size: clamp(45px, 9.5dvh, 63px);
+    grid-auto-columns: min(105px, 32vw);
+    top: 64px;
+  }
+  .shortcut { font-size: 16px; }
+}
+@media (max-width: 700px) and (orientation: portrait) and (min-height: 500px) {
+  .shortcuts { grid-template-rows: repeat(4, min(var(--slot), 25%)); }
+}
+@media (max-height: 445px) {
+  .shortcuts {
+    --slot: clamp(65px, 20dvh, 83px);
+    --size: clamp(40px, 12.5dvh, 51px);
+    grid-auto-columns: min(100px, 24vw);
+    top: 62px;
+  }
+  .shortcut { font-size: 14px; gap: 3px; }
+}
+@media (max-height: 320px) {
+  .shortcuts { top: 4px; left: 64px; grid-auto-columns: min(86px, 25%); }
+  .shortcut { font-size: clamp(12px, 3.5vw, 14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shortcut[data-active] .art { filter: brightness(1.2) drop-shadow(0 0 3px white); }
+  .shortcut .sphere canvas { transition: none; }
+}

@@ -1,0 +1,40 @@
+<svg width="168" height="168" viewBox="0 0 168 168" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_285_281)">
+<mask id="mask0_285_281" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="168" height="168">
+<path d="M168 0H0V168H168V0Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_285_281)">
+<path d="M48 152H120V160H48V152Z" fill-rule="evenodd" clip-rule="evenodd" fill="#7B6BC2"/>
+<path d="M104 96H120V112H104V96Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F0A91A"/>
+<path d="M48 96H64V112H48V96Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F0A91A"/>
+<path d="M48 56H120V64H128V80H136V144H32V80H40V64H48V56ZM48 88V96H40V112H48V120H64V112H72V96H64V88H48ZM104 88V96H96V112H104V120H120V112H128V96H120V88H104ZM72 128V136H96V128H72Z" fill-rule="evenodd" clip-rule="evenodd" fill="#8FC9EC"/>
+<path d="M72 8H96V16H72V8Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFD574"/>
+<path d="M160 96V40H152V88H144V80H136V144H144V136H160V128H168V96H160Z" fill="#673AB0"/>
+<path d="M136 64H128V80H136V64Z" fill="#4383C1"/>
+<path d="M32 144V152H40V160H48V152H120V160H128V152H136V144H32Z" fill="#3D3073"/>
+<path d="M128 96H120V112H128V96Z" fill="#3D3073"/>
+<path d="M128 56H120V64H128V56Z" fill="#4383C1"/>
+<path d="M120 88H104V96H120V88Z" fill="#385B9D"/>
+<path d="M120 160H48V168H120V160Z" fill="#3D3073"/>
+<path d="M120 112H104V120H120V112Z" fill="#3D3073"/>
+<path d="M104 96H96V112H104V96Z" fill="#3D3073"/>
+<path d="M104 8H96V16H104V8Z" fill="#CF6A0C"/>
+<path d="M96 128H72V136H96V128Z" fill="#3D3073"/>
+<path d="M96 0H72V8H96V0Z" fill="#CF6A0C"/>
+<path d="M72 96H64V112H72V96Z" fill="#3D3073"/>
+<path d="M72 8H64V16H72V8Z" fill="#CF6A0C"/>
+<path d="M64 88H48V96H64V88Z" fill="#385B9D"/>
+<path d="M120 56V48H88V24H96V16H72V24H80V48H48V56H120Z" fill="#4383C1"/>
+<path d="M64 112H48V120H64V112Z" fill="#3D3073"/>
+<path d="M48 96H40V112H48V96Z" fill="#3D3073"/>
+<path d="M48 56H40V64H48V56Z" fill="#4383C1"/>
+<path d="M40 64H32V80H40V64Z" fill="#4383C1"/>
+<path d="M32 80H24V88H16V40H8V96H0V128H8V136H24V144H32V80Z" fill="#673AB0"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_285_281">
+<rect width="168" height="168" fill="white"/>
+</clipPath>
+</defs>
+</svg>
