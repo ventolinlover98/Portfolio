@@ -1,0 +1,19 @@
+3D pokoj • Autoři a licence
+
+Bedroom (Empty)  ----> WIP
+Yao Zhong (https://sketchfab.com/yaoz2)
+https://sketchfab.com/3d-models/bedroom-empty-wip-56d51ffc593e4c74bc0e4f910bf23568
+CC BY 4.0   https://creativecommons.org/licenses/by/4.0/
+Změny zahrnují odstranění okna a jeho příslušenství, úpravu
+stěn, lišt a podlahy, nové UV a materiály.
+
+3d computer  - Sketchfab Weekly - 11 Mar'23
+BrushDip (https://sketchfab.com/BrushDip)
+https://sketchfab.com/3d-models/3d-computer-sketchfab-weekly-11-mar23-d9931a9aba7c4ea1bc12b2a59dcef16e
+CC BY 4.0   https://creativecommons.org/licenses/by/4.0/
+Změny zahrnují odstranění původní animace a podstavce, úpravu UV,
+barev a textur, zjednodušení kabeláže a novou organizaci modelu.
+
+Černý stůl je nově modelovaná dočasná aproximace UTESPELARE.
+Neobsahuje geometrii ani textury nedostupného zdrojového souboru.
+Pro web jsou modely dále optimalizované, s předpočítanými světly a stíny.

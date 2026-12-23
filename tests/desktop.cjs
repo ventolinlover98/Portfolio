@@ -24,7 +24,12 @@ async function check(browser, width, height) {
   const task = page.locator('.tasks button');
   const sound = page.locator('.sound-toggle');
   const action = locator => touch ? locator.tap() : locator.click();
-  const ready = () => page.waitForSelector('.screen:not([inert])');
+  const monitor = page.locator('.monitor');
+  const ready = async () => {
+    await action(monitor);
+    await page.waitForSelector('[data-view="desktop"] .screen:not([inert])', { timeout: 15000 });
+    assert(await page.locator('.leave').isVisible());
+  };
   const bounds = async () => {
     const w = await win.boundingBox();
     const d = await page.locator('.desktop').boundingBox();
@@ -38,6 +43,14 @@ async function check(browser, width, height) {
 
   const res = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
   assert.equal(res.status(), 200);
+  assert(await page.locator('.screen').isHidden());
+  assert(await monitor.isVisible());
+  assert.match(await monitor.evaluate(el => getComputedStyle(el).cursor), /dot\.svg/);
+  if (!touch) {
+    await monitor.hover();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.interaction-label')).opacity === '1');
+    assert(await page.evaluate(() => document.fonts.check('55px "Tereza Hand"')));
+  }
   await ready();
   assert(await page.evaluate(() => document.fonts.check('30px "World Pixel"') &&
     [...document.images].every(img => img.complete && img.naturalWidth > 0)));
@@ -84,6 +97,16 @@ async function check(browser, width, height) {
   const moved = await bounds();
   assert.equal(moved.x, start.x + 12);
   assert.equal(moved.y, start.y + 71);
+
+  if (touch) await action(page.locator('.leave'));
+  else await page.keyboard.press('Escape');
+  await page.waitForSelector('[data-view="room"].ready .monitor', { timeout: 15000 });
+  assert(await page.locator('.projection[inert]').isVisible());
+  assert(await win.isVisible());
+  assert(await page.locator('.leave').isHidden());
+  await ready();
+  assert.deepEqual(await bounds(), moved);
+  assert.equal(await page.locator('.power').count(), 0);
 
   if (!touch) {
     // The titlebar may capture the pointer, but its controls and the body must not.

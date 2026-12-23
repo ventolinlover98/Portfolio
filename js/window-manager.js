@@ -19,6 +19,7 @@ class WindowManager {
     for (const el of desktop.querySelectorAll('.window:not([hidden])')) this.open(el);
 
     window.addEventListener('blur', () => this.#stopDrag());
+    window.addEventListener('desktop-leave', () => this.#stopDrag());
   }
 
   open(el) {
@@ -179,10 +180,11 @@ class WindowManager {
     // The animation's scaled bounds must never replace the saved window geometry.
     if (win.motion) return;
     // Read geometry on resize and restore, never inside the pointermove loop.
-    const desk = this.#desktop.getBoundingClientRect();
-    const box = win.el.getBoundingClientRect();
-    win.maxX = Math.max(0, Math.floor(desk.width - box.width));
-    win.maxY = Math.max(0, Math.floor(desk.height - box.height));
+    // CSS sizes exclude the perspective transform when viewing the PC from afar.
+    const desk = getComputedStyle(this.#desktop);
+    const box = getComputedStyle(win.el);
+    win.maxX = Math.max(0, Math.floor(parseFloat(desk.width) - parseFloat(box.width)));
+    win.maxY = Math.max(0, Math.floor(parseFloat(desk.height) - parseFloat(box.height)));
     if (win.maximized) return this.#place(win, 0, 0, false);
     const pos = win.position;
     this.#place(win, pos?.x ?? win.maxX / 2, pos?.y ?? win.maxY / 2, !!pos);

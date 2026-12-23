@@ -109,7 +109,7 @@ function enableIconDrag(panel) {
     button.style.translate = '';
     const origin = box(button);
     const { width, height } = origin;
-    const occupied = [speaker, ...panel.children].filter(el => el !== button).map(box);
+    const occupied = [speaker, document.querySelector('.leave'), ...panel.children].filter(el => el !== button).map(box);
     const xs = [x], ys = [y];
     for (const b of occupied) {
       xs.push(b.left - width, b.right);
@@ -191,9 +191,14 @@ function enableIconDrag(panel) {
     }
   }, true);
   window.addEventListener('blur', () => finish(false));
-  new ResizeObserver(() => {
+  window.addEventListener('desktop-leave', () => finish(false));
+  let needsLayout = false;
+  function layout() {
     finish(false);
     if (!positions.size) return;
+    // Wait until the desktop is flat again to measure drag coordinates.
+    needsLayout = document.body.dataset.view !== 'desktop';
+    if (needsLayout) return;
     const desk = box(desktop);
     for (const button of positions.keys()) button.style.translate = '';
     for (const [button, pos] of positions) {
@@ -201,7 +206,9 @@ function enableIconDrag(panel) {
       place(button, desk, desk.x + pos.x * (desk.width - width),
         desk.y + pos.y * (desk.height - height));
     }
-  }).observe(panel);
+  }
+  window.addEventListener('desktop-enter', () => { if (needsLayout) layout(); });
+  new ResizeObserver(layout).observe(panel);
 }
 
 // Two 31-pixel hemispheres, projected along each parallel. At the limb

@@ -1,10 +1,24 @@
 # Portfolio Terezy Velikovské
 
-[Otevřít pracovní plochu](https://ventolinlover98.github.io/Portfolio/)
+**Větev `3d_prostor` je zkušební.** Na GitHub Pages zůstává [pracovní plocha z větve `main`](https://ventolinlover98.github.io/Portfolio/)
 
 Statický web v HTML, CSS a JavaScriptu bez sestavování a knihoven v prohlížeči.
 Pro místní náhled spusť v kořeni projektu `python3 -m http.server 4173` a otevři
 [localhost:4173](http://localhost:4173/).
+
+## Prohlídka pokoje
+
+Pohnutím myši k okraji obrazovky se pohled nepatrně posune. Najeď na sklo monitoru
+a klikni, klepni na něj prstem nebo ho vyber tabulátorem a stiskni Enter.
+Přes Esc nebo tlačítko vpravo nahoře se vrátíš ke stolu. Monitor zůstane svítit
+a dál ukazuje stejnou plochu včetně otevřených oken. Stav se resetuje po načtení stránky.
+
+Geometrie z Blenderu je v `assets/room/room.bin`. Prohlížeč přes WebGL 2 vykreslí
+pokoj jedním voláním, jen při změně pohledu nebo světla. V souboru `light.webp`
+je v RGB osvětlení místnosti a v alfa kanálu příspěvek zapnuté obrazovky.
+Bez WebGL se použije snímek stejné scény `desk.webp`. Kamera a promítnutí plochy
+jsou v `js/room.js`, vykreslení v `js/room-renderer.js`. Na popisky interaktivních
+objektů použij třídu `.interaction-label` s písmem Tereza Hand z autorského rukopisu.
 
 ## Ovládání
 
@@ -120,3 +134,12 @@ kroku kopírování v `.github/workflows/pages.yml`.
 Pro volitelné testy s lokálním serverem použij Node.js, Google Chrome a příkazy
 `npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.58.2`
 a `node tests/desktop.cjs`. Alternativní cestu k Chromiu nastav přes `CHROME_BIN`.
+
+## Autoři 3D modelů
+
+- [Bedroom (Empty) WIP](https://sketchfab.com/3d-models/bedroom-empty-wip-56d51ffc593e4c74bc0e4f910bf23568) od Yao Zhong. Úprava stěn, okenního otvoru, podlahy, UV a materiálů.
+- [3d computer – Sketchfab Weekly](https://sketchfab.com/3d-models/3d-computer-sketchfab-weekly-11-mar23-d9931a9aba7c4ea1bc12b2a59dcef16e) od BrushDip. Odstranění podstavce a animace, úprava kabelů, UV, textur a barev.
+
+Oba modely mají licenci [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Černý stůl je dočasný model vytvořený podle rozměrů UTESPELARE.
+[Podrobnosti a odkazy na autory](assets/room/credits.txt).

@@ -1,0 +1,180 @@
+@font-face {
+  font-family: "Tereza Hand";
+  src: url("../assets/room/tereza.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --room-cursor: url("../assets/cursors/dot.svg") 9 9, crosshair;
+  --glass: polygon(2.6% 0,97.4% 0,100% 5%,100% 95%,97.4% 100%,2.6% 100%,0 95%,0 5%);
+}
+
+html { overflow: hidden; }
+body { position: relative; }
+body[data-view="room"], .monitor { cursor: var(--room-cursor); }
+body[data-view="moving"] { cursor: none; }
+.room, .scene, .projection, .room::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.room {
+  overflow: hidden;
+  pointer-events: none;
+  background: #16141d;
+}
+.room::after {
+  content: "";
+  background: radial-gradient(ellipse at 50% 43%, transparent 36%, rgba(12,9,24,.24) 100%);
+}
+.still {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center;
+  max-width: none;
+}
+.scene { opacity: 0; image-rendering: pixelated; }
+.rendering .scene { opacity: 1; }
+.rendering .still { visibility: hidden; }
+
+.projection, .monitor, .bloom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.projection { isolation: isolate; }
+body:not(.ready) .projection { visibility: hidden; }
+body:not([data-view="desktop"]) .projection {
+  pointer-events: none;
+  clip-path: var(--glass);
+}
+body[data-view="desktop"] .room,
+body[data-view="desktop"] .bloom { display: none; }
+body[data-view="desktop"] .projection { transform: none !important; }
+body:not([data-view="desktop"]) .projection .screen {
+  transform: scaleX(var(--portrait, 1));
+}
+@media (max-aspect-ratio: 5/4) {
+  body:not([data-view="desktop"]) .projection {
+    background: radial-gradient(ellipse, #294263, #0d1424 84%);
+  }
+}
+body[data-view="room"] .projection .screen {
+  filter: blur(clamp(1.8px,.28vw,5px)) saturate(1.13) brightness(1.09);
+}
+.monitor, .bloom {
+  width: 347px;
+  height: 227px;
+  pointer-events: none;
+  user-select: none;
+}
+.monitor {
+  display: grid;
+  place-items: center;
+  clip-path: var(--glass);
+  color: #fffdf6;
+  border: none;
+  background: transparent;
+  touch-action: manipulation;
+  outline: none;
+}
+body[data-view="room"] .monitor { pointer-events: auto; }
+body:not([data-view="room"]) .monitor { display: none; }
+.monitor svg, .interaction-label {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 115ms;
+}
+.monitor svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: white;
+  stroke-width: 7;
+  fill: #0a071931;
+  filter: drop-shadow(0 0 5px #fff8);
+}
+.interaction-label {
+  font: 55px/1 "Tereza Hand", cursive;
+  text-shadow: 0 2px 6px #0e1020, 0 0 20px #0008;
+  transform: rotate(-4deg);
+  padding-bottom: .19em;
+}
+.monitor:is(:hover:not([data-resting]), :focus-visible, :active) > * { opacity: 1; }
+.monitor:is(:hover:not([data-resting]), :focus-visible) .interaction-label {
+  animation: hand-drift 1.15s steps(2) infinite;
+}
+@keyframes hand-drift {
+  0%, 100% { transform: translate(-1px,0) rotate(-4deg); }
+  20% { transform: translate(1px,-1px) rotate(-3.3deg); }
+  40% { transform: translate(-.5px,-2.5px) rotate(-4.4deg); }
+  60% { transform: translate(1.4px,-1.7px) rotate(-3.8deg); }
+  80% { transform: translate(0,1.3px) rotate(-4.6deg); }
+}
+.bloom {
+  opacity: 0;
+  border-radius: 6%;
+  box-shadow: 0 0 13px 2px #beefff96, 0 0 52px 7px #65caff68, 0 0 110px 24px #518ffa35;
+  background: repeating-linear-gradient(#04122b31 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse, transparent 55%, #18366138);
+  mix-blend-mode: screen;
+}
+.bloom::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(180deg, #1556973d 0 1px, transparent 1px 3px);
+}
+body:not(.rendering) .bloom::before {
+  content: "";
+  position: absolute;
+  inset: 72% -55% -131%;
+  background: radial-gradient(ellipse, #86dcff50, transparent 66%);
+}
+.leave {
+  position: absolute;
+  right: max(14px, var(--safe-right));
+  top: max(10px, var(--safe-top));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  background: none;
+  border: 0;
+  color: white;
+  font: 600 clamp(17px, 1.28vw, 21px)/1.1 "Pixelify Sans", Tahoma, sans-serif;
+  text-shadow: 1px 2px 0 #131732, 0 0 3px #10102e, 0 0 5px #142441;
+}
+.leave img { width: 48px; filter: drop-shadow(1px 2px 0 #131732); }
+.leave:active { translate: 1px 2px; }
+.leave:focus-visible { outline-color: white; outline-offset: 3px; }
+body:not([data-view="desktop"]) .leave { visibility: hidden; }
+/* A window dragged into this corner must keep its own close button clickable. */
+.desktop { isolation: auto; }
+.crt { z-index: 1000; }
+.desktop:has(.window[data-maximized]:not([hidden])) { top: calc(60px + var(--safe-top)); }
+@media (max-width: 700px), (max-height: 580px) {
+  .leave { font-size: 16px; }
+  .leave img { width: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .monitor:is(:hover:not([data-resting]), :focus-visible) .interaction-label { animation: none; }
+  .monitor > * { transition: none; }
+}
+
+.credits {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  background: #16141d;
+  padding: .5rem;
+  color: #fffdf6;
+}
+.credits:not(:focus-visible) { clip-path: inset(50%); }
+body:not([data-view="room"]) .credits { display: none; }
+.screen:focus { outline: none; }
