@@ -18,8 +18,12 @@
   const unit = v => v.map(x => x/Math.hypot(...v));
   const glass = [-.1729, .3885, 1.1263]; // upper left of the inner bezel
   const middle = [.0008, .3885, 1.0129];
-  const paperCentre = [-.123, .036, .7525];
+  const paperCentre = [-.123, .040, .7525];
   const paperAngle = .136;
+  // Portrait sheet in metres, shared by the camera, hit area and still view.
+  const paperWidth = .194056, paperHeight = .266827;
+  paper.style.width = paperWidth * 1000 + 'px';
+  paper.style.height = paperHeight * 1000 + 'px';
   let inspecting = false;
   let width, height, render, lastTime, frame, lastFocus;
   let panX = 0, panY = 0, x = 0, y = 0, progress = 0, target = 0;
@@ -43,8 +47,9 @@
       right[0]*forward[1]-right[1]*forward[0]];
     const distance = Math.hypot(...aim.map((a,i) => a-start[i]));
     const focus = inspecting ? paperCentre : middle;
+    const paperFit = Math.min(.88*width/paperWidth, .84*height/paperHeight);
     const end = inspecting
-      ? Math.max(focal*.267/(.88*width), focal*.194/(.84*height))
+      ? focal/paperFit
       : Math.min(focal*.3474/width, focal*.2268/height)*.935;
     const radius = distance * Math.pow(end/distance, go);
     const eye = aim.map((a,i) => mix(a,focus[i],go) - forward[i]*radius);
@@ -60,9 +65,8 @@
       return [a*f+z*(width/2-(render ? slide : 0)), z*height/2-b*f, z];
     }
     const tl = project(glass), dx = project([.3474,0,0],true), dy = project([0,0,-.2268],true);
-    // The wrinkled sheet is 26.68 × 19.41 cm, rotated on the tabletop.
     const c = Math.cos(paperAngle), s = Math.sin(paperAngle);
-    const across = [.266827*c, .266827*s, 0], down = [.194056*s, -.194056*c, 0];
+    const across = [paperWidth*c, paperWidth*s, 0], down = [paperHeight*s, -paperHeight*c, 0];
     const sheet = [
       project(paperCentre.map((v,i) => v-(across[i]+down[i])/2)),
       project(across,true), project(down,true)
@@ -83,8 +87,8 @@
     }
     if (inspecting && !render) {
       // The still-image fallback lifts the sheet out of the same perspective.
-      const k = Math.min(.88*width/268,.84*height/194);
-      const goal = [[(width-268*k)/2,(height-194*k)/2,1],[268*k,0,0],[0,194*k,0]];
+      const w = paperWidth*paperFit, h = paperHeight*paperFit;
+      const goal = [[(width-w)/2,(height-h)/2,1],[w,0,0],[0,h,0]];
       const z = sheet[0][2];
       sheet.forEach((v,i) => v.forEach((n,j) => { v[j] = mix(n/z,goal[i][j],zoom); }));
     }
@@ -106,9 +110,10 @@
     if (zoom === 1 && !inspecting) return;
     const camera = view(zoom);
     const lit = body.classList.contains('ready');
+    camera.paperHover = body.dataset.view === 'room' && paper.matches(':hover, :focus-visible, :active');
     render?.(camera, lit ? 1 : 0, width, height);
     if (!zoom || (inspecting && !render)) {
-      paper.style.transform = camera.transform(268,194,0,camera.sheet);
+      paper.style.transform = camera.transform(paperWidth*1000,paperHeight*1000,0,camera.sheet);
     }
     // Hide the projected desktop before the glass crosses the near plane.
     const behind = inspecting && zoom > .57;
@@ -180,6 +185,10 @@
     body.dataset.view = 'moving';
     enter.inert = paper.inert = surface.inert = true;
     wake();
+  }
+  // Redraw the mesh outline even if the camera is stationary.
+  for (const event of ['pointerenter','pointerleave','focus','blur']) {
+    paper.addEventListener(event, wake);
   }
   paper.addEventListener('click', e => {
     inspecting = true;

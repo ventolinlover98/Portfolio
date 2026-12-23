@@ -46,7 +46,17 @@ async function check(browser, width, height) {
   assert(await page.locator('.screen').isHidden());
   assert(await monitor.isVisible());
   if (width === 360 || width === 1366) {
-    await action(page.locator('.paper'));
+    const paper = page.locator('.paper');
+    assert(await paper.evaluate(el => el.offsetHeight > el.offsetWidth));
+    if (!touch) {
+      await paper.hover();
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.paper .interaction-label')).opacity === '1');
+      assert(await paper.evaluate(el => {
+        const style = getComputedStyle(el);
+        return style.outlineStyle === 'none' && (style.boxShadow === 'none' || style.boxShadow.includes('inset'));
+      }));
+    }
+    await action(paper);
     await page.waitForSelector('[data-view="paper"] #about', { timeout: 15000 });
     assert.equal(await page.locator('#about').textContent(), '');
     if (touch) await action(page.locator('#about'));

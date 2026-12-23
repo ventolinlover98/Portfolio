@@ -30,7 +30,7 @@ async function createRoomRenderer(canvas) {
     in vec4 baked;
     flat in int material;
     uniform vec3 camera;
-    uniform float power, paperFocus;
+    uniform float power, paperFocus, paperEdge;
     uniform sampler2D surfaces, light;
     out vec4 pixel;
 
@@ -108,6 +108,15 @@ async function createRoomRenderer(canvas) {
         color += power * vec3(.26,.64,1.) * (spill*(.39+.47*albedo) + bounce*.35*albedo);
         if (material==11) color += power * vec3(.06,.68,.38);
       }
+      if (material == 17 && paperEdge > 0.) {
+        // UVs cover only the paper. Measure the inset in screen pixels so
+        // the foreshortened edges stay as thin as the sides at every angle.
+        vec2 dx = dFdx(tex), dy = dFdy(tex);
+        vec2 inset = min(tex, 1.-tex) / max(sqrt(dx*dx+dy*dy), vec2(.00001));
+        float edge = min(inset.x, inset.y);
+        float inside = smoothstep(paperEdge-.5, paperEdge+.5, edge);
+        color = mix(vec3(1.), mix(color, vec3(.26,.145,.165), .53), inside);
+      }
       pixel = vec4(color,1.);
     }`;
   function compile(type, source) {
@@ -128,6 +137,7 @@ async function createRoomRenderer(canvas) {
   const camera = uniform('camera'), projection = uniform('projection'), power = uniform('power');
 
   const paperFocus = uniform('paperFocus');
+  const paperEdge = uniform('paperEdge');
   async function image(url) {
     const img = new Image();
     img.src = url;
@@ -181,6 +191,7 @@ async function createRoomRenderer(canvas) {
     gl.uniform3fv(camera, view.eye);
     gl.uniform1f(power, strength);
     gl.uniform1f(paperFocus, view.paperFocus);
+    gl.uniform1f(paperEdge, view.paperHover ? Math.max(1.35, 1.8*scale) : 0);
     gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
   };
 }
