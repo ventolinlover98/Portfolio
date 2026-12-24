@@ -100,7 +100,11 @@
       event.preventDefault();
       viewport.scrollTop += step;
     });
-    follow(content);
+    // A fresh window starts at the top. Back from a project keeps the selected row.
+    win.addEventListener('windowopen', () => {
+      content.scrollTop = 0;
+      follow(content);
+    });
     return follow;
   }
 

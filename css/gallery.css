@@ -3,10 +3,13 @@
 .screen:has(.gallery[data-active]) :is(.taskbar, .leave, .desktop > :not(.gallery)) {
   visibility: hidden;
 }
+/* Keep the room and project grid retro, but show the artwork in its original colors. */
+body[data-view="desktop"] .screen:has(.gallery[data-active] .reader:not([hidden])) > .crt {
+  display: none;
+}
 
 .gallery {
   --bar-size: clamp(34px, min(3.1cqw, 5dvh), 44px);
-  --menu-size: clamp(26px, min(2.5cqw, 4dvh), 34px);
   --inset: clamp(3px, .3cqw, 5px);
   --edge-size: clamp(2px, .2cqw, 3px);
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
@@ -45,22 +48,16 @@
   width: 44px;
   height: 44px;
 }
-.gallery .gallery-menu {
-  flex: none;
-  margin: 0 calc(var(--inset) + .26 * var(--bar-size));
-  width: auto;
-  height: var(--menu-size);
-  padding-block: calc(.2 * var(--menu-size));
-}
 .gallery-sheet {
   flex: 1;
   min-height: 0;
   display: flex;
-  margin: 0 var(--inset) var(--inset);
+  margin: var(--inset);
   border: 2px solid;
   border-color: var(--shadow) var(--light) var(--light) var(--shadow);
   background: white;
 }
+.reader-tools:not([hidden]) + .gallery-sheet { margin-top: 0; }
 .gallery .window-body { flex: 1; min-width: 0; }
 
 /* Keep native wheel, touch and momentum scrolling under the SVG controls. */
@@ -109,7 +106,7 @@
 }
 .scroll-track:focus-visible { outline: 2px dotted var(--ink); outline-offset: -2px; }
 .scroll-track[aria-disabled="true"] { cursor: var(--arrow); }
-.scroll-track[aria-disabled="true"] .scroll-thumb { top: 28%; height: 44%; }
+.scroll-track[aria-disabled="true"] .scroll-thumb { height: 44%; }
 .scroll-thumb::after {
   content: "";
   width: 58%;
@@ -119,7 +116,7 @@
 
 /* Graphics projects keep their original cover ratio inside a desktop button. */
 #graphics .window-body { position: relative; }
-#graphics [hidden], #graphics:has(.reader:not([hidden])) .gallery-menu { display: none; }
+#graphics [hidden] { display: none; }
 .project-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

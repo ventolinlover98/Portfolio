@@ -56,6 +56,7 @@ class WindowManager {
     this.#windows.set(el, win);
     this.#sizes.observe(el);
     this.#activate(win);
+    el.dispatchEvent(new Event('windowopen'));
 
     task.addEventListener('click', () => {
       if (this.#active === win) this.#hide(win);

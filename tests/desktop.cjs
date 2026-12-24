@@ -13,6 +13,7 @@ async function checkManual(page, win, action) {
   const thumb = rail.locator('.scroll-thumb');
   const top = () => reader.evaluate(el => el.scrollTop);
   await action(win.locator('[data-project="classic-fitness"]'));
+  assert(await page.locator('.crt').isHidden());
   assert.equal(await reader.locator('.reader-page').count(), 18);
   const cover = reader.locator('img').first();
   assert.match(await cover.getAttribute('src'), /\/01\.avif$/);
@@ -47,8 +48,27 @@ async function checkManual(page, win, action) {
     assert((await thumb.boundingBox()).y > initial.y + 100);
   }
   await action(win.locator('.projects-back'));
+  assert(await page.locator('.crt').isVisible());
   assert.equal(await reader.locator('video').count(), 0);
   assert(await win.locator('.project-grid').isVisible());
+}
+
+// Exercise the grid before there are enough published projects to fill a screen.
+async function checkLongGrid(page, win, action) {
+  await win.locator('.project-grid').evaluate(grid => {
+    for (let i = 0; i < 24; i++) {
+      const card = grid.firstElementChild.cloneNode(true);
+      card.dataset.testCopy = '';
+      grid.append(card);
+    }
+  });
+  const rail = win.locator('.gallery-rail');
+  await rail.locator('[aria-disabled="false"]').waitFor();
+  await action(rail.getByLabel('Posunout dolů'));
+  assert(await win.locator('.window-body').evaluate(el => el.scrollTop > 0));
+  await page.keyboard.press('End');
+  await rail.locator('[aria-valuenow="100"]').waitFor();
+  // Leave the grid scrolled down for the close/reopen check.
 }
 
 async function checkGalleries(page, action) {
@@ -69,11 +89,19 @@ async function checkGalleries(page, action) {
       const sheet = await win.locator('.window-body').boundingBox();
       assert(sheet.width >= screen.width - 48 && sheet.height >= screen.height - 94);
       assert.equal(await win.locator('.titlebar button').count(), 1);
+      assert.equal(await win.locator('.gallery-menu').count(), 0);
+      assert.equal(await win.locator('.window-body').evaluate(el => el.scrollTop), 0);
+      assert(await win.locator('.scroll-track').evaluate(track =>
+        Math.abs(track.firstElementChild.getBoundingClientRect().top - track.getBoundingClientRect().top) < 1));
       assert(await win.locator('svg').evaluateAll(nodes => nodes.every(svg => svg.getBBox().width > 0)));
       if (id === 'graphics' && !attempt) {
         await win.locator('.project img').first().evaluate(img => img.decode());
-        if ([1366, 390].includes(page.viewportSize().width)) await checkManual(page, win, action);
+        if ([1366, 390].includes(page.viewportSize().width)) {
+          await checkManual(page, win, action);
+          await checkLongGrid(page, win, action);
+        }
       }
+      if (attempt) await win.locator('[data-test-copy]').evaluateAll(cards => cards.forEach(card => card.remove()));
       await action(win.getByRole('button', { name: 'Zavřít' }));
       assert.deepEqual(await desktop.boundingBox(), before);
       assert(await taskbar.isVisible() && await leave.isVisible());
