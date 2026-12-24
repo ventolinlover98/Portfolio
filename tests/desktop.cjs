@@ -204,7 +204,11 @@ async function check(browser, width, height) {
   assert(await page.locator('#start-menu').isHidden());
   await command('credits');
   assert(await page.locator('#credits').isVisible());
-  assert.equal(await page.locator('#credits li .source').count(), 10);
+  const sources = page.locator('#credits li .source');
+  assert.equal(await sources.count(), 18);
+  assert.equal(await sources.evaluateAll(links => new Set(links.map(a => a.href)).size), 18);
+  await sources.last().scrollIntoViewIfNeeded();
+  assert(await sources.last().isVisible());
   if (width === 360 || width === 1366) {
     await command('restart');
     await page.waitForSelector('body.ready:not([data-switching]) .screen:not([inert])');

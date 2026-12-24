@@ -45,8 +45,10 @@ async function createRoomRenderer(canvas) {
       ivec3(768,256,128), ivec3(896,256,128), ivec3(768,384,128)
     );
     void main() {
-      // Small solid materials share a compact palette below the texture tiles.
-      ivec3 tile = material < 21 ? slots[material] : ivec3(520+16*(material-21),840,1);
+      // Slots 21–50 use swatches. The decorations from slot 51 onward
+      // already have UVs packed into the free space in the same atlas.
+      ivec3 tile = material < 21 ? slots[material] :
+                   material < 51 ? ivec3(520+16*(material-21),840,1) : ivec3(0,0,1024);
       ivec2 at = tile.xy + ivec2(fract(tex * vec2(1., -1.)) * float(tile.z));
       vec3 albedo = texelFetch(surfaces, at, 0).rgb;
       if (material == 17) {
