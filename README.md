@@ -68,8 +68,8 @@ pokud má web povolené místní úložiště.
 Obě galerie vyplní celou obrazovku monitoru. Křížek vpravo nahoře vrátí
 pracovní plochu se spodní lištou. Klávesou Esc se dál vracíš ke stolu.
 Grafika řadí projekty po třech. Na užších displejích se vejdou dva nebo jeden.
-Kliknutím na obálku Classic Fitness otevřeš všech 18 stran. Strany 16 a 17
-přehrávají původní MP4 ve smyčce, dokud jsou vidět. Kliknutím můžeš animaci
+Kliknutím na obálku Classic Fitness otevřeš všech 17 stran. Strany 15 a 16
+přehrávají animace loga ve smyčce, dokud jsou vidět. Kliknutím můžeš animaci
 pozastavit a opět spustit. Ostatní stránky používají SVG pro vektorovou
 grafiku a AVIF pro stránky s fotografiemi. Na ploše se manuál předem nestahuje.
 
@@ -82,6 +82,7 @@ Pro další manuál přidej kartu do `.project-grid` v `index.html` a pod stejn�
 klíčem jako `data-project` doplň seznam stran do `projects` v `js/gallery.js`.
 Složka `assets/graphics/<klíč>/` obsahuje náhled `cover.webp` a číslované
 strany od 01. Pole `photos` a `videos` určují čísla AVIF a MP4, zbytek je SVG.
+Při přečíslování stran zvyš `revision`, aby prohlížeč načetl správné soubory.
 
 ## Video
 

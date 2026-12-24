@@ -22,9 +22,15 @@ async function checkManual(page, win, action) {
     return styles.backgroundColor === 'rgba(0, 0, 0, 0)' &&
       Number(styles.zIndex) > Number(getComputedStyle(overlay).zIndex);
   }));
-  assert.equal(await reader.locator('.reader-page').count(), 18);
+  assert.equal(await reader.locator('.reader-page').count(), 17);
+  const labels = await win.locator('.page-picker option').allTextContents();
+  assert.deepEqual(labels.slice(9), [
+    '10. Barlow', '11. Permanentka', '12. Vizualizace permanentky', '13. Instagram',
+    '14. Tričko a lahev', '15. Animace – rotace znaku', '16. Animace – písmena a koruna', '17. Tiráž'
+  ]);
+  assert.equal(await win.locator('.page-picker span').textContent(), '1 / 17');
   const cover = reader.locator('img').first();
-  assert.match(await cover.getAttribute('src'), /\/01\.avif$/);
+  assert.match(await cover.evaluate(img => new URL(img.src).pathname), /\/01\.avif$/);
   assert.equal(await cover.evaluate(async img => {
     await img.decode();
     return img.naturalWidth;
@@ -47,14 +53,18 @@ async function checkManual(page, win, action) {
     await page.mouse.up();
     assert(await top() > 500);
   }
-  for (const index of [15, 16]) {
+  for (const index of [14, 15]) {
     await win.locator('.page-picker select').selectOption({ index });
     await page.waitForFunction(i => {
       const v = document.querySelectorAll('#graphics video')[i];
       return v.currentTime > 0 && !v.paused && v.videoWidth === 1800;
-    }, index - 15, { timeout: 15000 });
+    }, index - 14, { timeout: 15000 });
+    assert.equal(await win.locator('.page-picker span').textContent(), (index + 1) + ' / 17');
     assert((await thumb.boundingBox()).y > initial.y + 100);
   }
+  await action(win.locator('.page-next'));
+  assert.equal(await win.locator('.page-picker span').textContent(), '17 / 17');
+  assert(await win.locator('.page-next').isDisabled());
   await action(win.locator('.projects-back'));
   assert(await page.locator('.screen > .crt').isVisible());
   assert.equal(await reader.locator('video').count(), 0);

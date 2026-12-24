@@ -125,14 +125,15 @@
   const scales = [1, 1.25, 1.5, 2, 2.5, 3];
   const projects = {
     'classic-fitness': {
+      revision: 2,
       pages: [
         'Obálka', 'Hlavní znak', 'Stavba znaku', 'Varianty loga', 'Ochranná zóna',
         'Barevné varianty', 'Chybné použití', 'Paleta barev', 'Teko', 'Barlow',
-        'Fotografický styl', 'Permanentka', 'Vizualizace permanentky', 'Instagram',
+        'Permanentka', 'Vizualizace permanentky', 'Instagram',
         'Tričko a lahev', 'Animace – rotace znaku', 'Animace – písmena a koruna', 'Tiráž'
       ],
-      photos: [1, 11, 13, 14, 15],
-      videos: [16, 17]
+      photos: [1, 12, 13, 14],
+      videos: [15, 16]
     }
   };
 
@@ -188,6 +189,7 @@
     const media = document.createElement(film ? 'video' : 'img');
     const extension = film ? '.mp4' : project.photos.includes(number) ? '.avif' : '.svg';
     media.dataset.src = path + String(number).padStart(2, '0') + extension;
+    if (project.revision) media.dataset.src += '?v=' + project.revision;
     page.append(media);
     if (film) {
       media.muted = media.defaultMuted = media.loop = media.playsInline = true;
