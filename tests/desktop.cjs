@@ -276,9 +276,15 @@ async function check(browser, width, height) {
   await command('credits');
   assert(await page.locator('#credits').isVisible());
   const sources = page.locator('#credits li .source');
-  assert.equal(await sources.count(), 15);
-  assert.equal(await sources.evaluateAll(links => new Set(links.map(a => a.href)).size), 15);
-  assert.equal(await sources.filter({ hasText: 'Retro Table Lamp' }).getAttribute('href'), 'https://skfb.ly/oEqsp');
+  assert.equal(await sources.count(), 19);
+  assert.equal(await sources.evaluateAll(links => new Set(links.map(a => a.href)).size), 19);
+  for (const [title, id] of [
+    ['Retro Table Lamp', 'oEqsp'], ['Hook Rack Hanger', 'pxxOA'],
+    ['bag made by untying a coat', 'orFQU'], ['Climbing shoe: OCUN', '6Xnrw'],
+    ['Carabiner', 'pv7NV']
+  ]) {
+    assert.equal(await sources.filter({ hasText: title }).getAttribute('href'), 'https://skfb.ly/' + id);
+  }
   await sources.last().scrollIntoViewIfNeeded();
   assert(await sources.last().isVisible());
   if (width === 360 || width === 1366) {

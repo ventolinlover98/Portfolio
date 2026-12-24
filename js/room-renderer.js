@@ -31,7 +31,7 @@ async function createRoomRenderer(canvas) {
       local = vec2(0.);
       direct = lampIrradiance;
       material = int(id);
-      if (id >= 64.) {
+      if (id >= 64. && id < 108.) {
         material = 12;
         float press = travel[int(id)-64];
         pos += vec3(0., .0015, -.0085)*press;
@@ -82,7 +82,7 @@ async function createRoomRenderer(canvas) {
     flat in int material;
     uniform vec3 camera;
     uniform float power, paperFocus, paperEdge;
-    uniform sampler2D surfaces, light, lampMap;
+    uniform sampler2D surfaces, light, lampMap, gear;
     uniform float lamp, lidClosed;
     out vec4 pixel;
 
@@ -109,6 +109,15 @@ async function createRoomRenderer(canvas) {
       if (material == 61) albedo = vec3(.19,.16,.17);
       if (material == 62) albedo = vec3(.155,.14,.164);
       if (material == 63) albedo = vec3(.244,.22,.228);
+      // Slots 64–107 are moving keys. The two shoes share one painted tile.
+      if (material == 108 || material == 109) albedo = texture(gear,vec2(tex.x,1.-tex.y)).rgb;
+      if (material == 110) albedo = vec3(.51,.302,.173);
+      if (material == 111) albedo = vec3(.527,.489,.47);
+      if (material == 112) albedo = vec3(.31,.28,.266);
+      if (material == 113) albedo = vec3(.84,.187,.135);
+      if (material == 114) albedo = vec3(.82,.812,.762);
+      if (material == 115) albedo = vec3(.46,.29,.221);
+      if (material == 116) albedo = vec3(.349,.532,.467);
       if (material == 17) {
         vec2 uv = clamp(vec2(tex.x*.69,1.-tex.y), .01, .99);
         vec3 blank = texture(surfaces, (vec2(896.) + uv*128.)/1024.).rgb;
@@ -263,13 +272,13 @@ async function createRoomRenderer(canvas) {
     await img.decode();
     return img;
   }
-  const [geometry, surfaces, light, lampMap] = await Promise.all([
-    fetch('./assets/room/room.bin?v=right-1').then(r => {
+  const [geometry, surfaces, light, lampMap, gear] = await Promise.all([
+    fetch('./assets/room/room.bin?v=climb-1').then(r => {
       if (!r.ok) throw new Error('Missing room geometry');
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),
-    image('./assets/room/surfaces.webp'), image('./assets/room/light.webp?v=right-1'),
-    image('./assets/room/lamp.webp?v=right-1')
+    image('./assets/room/surfaces.webp'), image('./assets/room/light.webp?v=climb-1'),
+    image('./assets/room/lamp.webp?v=climb-1'), image('./assets/room/gear.webp?v=climb-1')
   ]);
   const [vertices, count] = new Uint32Array(geometry, 0, 2);
   // Tag keycaps once in the unused range of the material byte. Their original
@@ -310,6 +319,7 @@ async function createRoomRenderer(canvas) {
   texture(0, 'surfaces', surfaces, gl.LINEAR);
   texture(1, 'light', light, gl.LINEAR);
   texture(2, 'lampMap', lampMap, gl.LINEAR);
+  texture(3, 'gear', gear, gl.NEAREST);
 
   return (view, strength, width, height, props) => {
     const scale = Math.min(devicePixelRatio, 1440/width, 1080/height);

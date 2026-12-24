@@ -18,12 +18,14 @@ lze tažením po volném místě prohlédnout i obě strany stolu.
 
 Černým vypínačem na podstavci krémové lampy vpravo za fotkami rozsvítíš nebo zhasneš.
 Lampa zůstane ve zvoleném stavu i po návratu z plochy počítače.
+Přejetím prstem doleva na úzkém displeji uvidíš i věšák s taškou a párem lezeček.
 
 Geometrii z Blenderu ukládá `assets/room/room.bin` s kompresí gzip. WebGL 2 vykreslí
 pokoj jedním voláním, jen při změně pohledu nebo světla. V souboru `light.webp`
 je v RGB osvětlení místnosti a v alfa kanálu příspěvek zapnuté obrazovky.
 `lamp.webp` obsahuje předpočítané stíny lampy pro otevřené a zavřené víko
 gramofonu. Drobnější předměty používají světlo uložené přímo ve vrcholech.
+Taška a obě lezečky sdílejí texturu `gear.webp` o rozměrech 256 × 192 px.
 Bez WebGL 2 nebo podpory dekomprese se podle stavu vypínače prolínají
 snímky stejné scény `desk.webp` a `desk-lit.webp`.
 Kamera a promítnutí plochy

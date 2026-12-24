@@ -20,6 +20,8 @@
   const unit = v => v.map(x => x/Math.hypot(...v));
   const glass = [-.1729, .3885, 1.1263]; // upper left of the inner bezel
   const middle = [.0008, .3885, 1.0129];
+  // Furthest horizontal extent of the wall hooks, relative to viewport height.
+  const rightExtent = .43;
   const paperCentre = [-.123, .040, .7525];
   const paperAngle = .136;
   // Portrait sheet in metres, shared by the camera, hit area and still view.
@@ -32,14 +34,14 @@
 
   function view(zoom) {
     // At rest aim just below the CRT, keeping the keyboard and desk in frame.
-    const focal = Math.max(.79*height, Math.min(1.01*width,1.62*height));
+    const focal = Math.max(.79*height, Math.min(.935*width,1.62*height));
     const shift = (render ? 1-zoom : 0)*Math.min(1, width/height);
     // A small horizontal drag on a narrow phone can reveal either end of the desk.
-    // Leave room for the lamp switch and cord on tall phone displays.
-    const overflow = Math.max(0, .38*height-.5*width);
+    // Include the climbing gear beyond the lamp on tall phone displays.
+    const overflow = Math.max(0, (x > 0 ? rightExtent : .38)*height-.5*width);
     const slide = x * (x > 0 ? overflow : Math.min(.26*width,overflow)) * (1-zoom);
-    const start = [.49+x*.075*shift, -1.61, 1.56-y*.035*shift];
-    const aim = [-.01+x*.057*shift, .396, .944-y*.039*shift];
+    const start = [.604+x*.075*shift, -1.91, 1.62-y*.035*shift];
+    const aim = [.086+x*.057*shift, .396, .944-y*.039*shift];
     const dir = unit(aim.map((a,i) => a-start[i]));
     const go = render ? zoom : 0;
     // Tilt down to the sheet without losing the right axis at the vertical pole.
@@ -242,7 +244,7 @@
   let drag;
   body.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch' || !e.isPrimary || body.dataset.view !== 'room' ||
-        width >= .76*height || e.target.closest('.monitor, .paper, a')) return;
+        width >= 2*rightExtent*height || e.target.closest('.monitor, .paper, a')) return;
     drag = { id: e.pointerId, start: e.clientX, offset: panX, moved: false };
   });
   body.addEventListener('pointermove', e => {
@@ -286,7 +288,7 @@
     if (!lampPoster) {
       lampPoster = new Image();
       lampPoster.alt = '';
-      lampPoster.src = './assets/room/desk-lit.webp?v=right-1';
+      lampPoster.src = './assets/room/desk-lit.webp?v=climb-1';
       poster.append(lampPoster);
     }
     paint();
