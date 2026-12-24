@@ -13,6 +13,8 @@ async function createRoomRenderer(canvas) {
     layout(location=4) in float id;
     uniform mat4 projection;
     uniform vec2 hinge;
+    uniform mat3 arm;
+    uniform vec3 pivot;
     uniform float travel[44];
     out vec2 local;
     out vec3 pos, norm;
@@ -30,6 +32,11 @@ async function createRoomRenderer(canvas) {
         float press = travel[int(id)-64];
         pos += vec3(0., .0015, -.0085)*press;
         local.x = press;
+      } else if (material == 57) {
+        // The arm and counterweight share the deck texture and bearing.
+        material = 15;
+        pos = pivot + arm*(pos-pivot);
+        norm = arm*norm;
       } else if (material == 37) {
         // Rotate the cover about the rear hinge, including its bevel normals.
         vec2 back = vec2(-.14548,.98936);
@@ -178,6 +185,7 @@ async function createRoomRenderer(canvas) {
   const paperFocus = uniform('paperFocus');
   const paperEdge = uniform('paperEdge');
   const hinge = uniform('hinge'), travel = uniform('travel[0]');
+  const arm = uniform('arm'), pivot = uniform('pivot');
   async function image(url) {
     const img = new Image();
     img.src = url;
@@ -185,7 +193,7 @@ async function createRoomRenderer(canvas) {
     return img;
   }
   const [geometry, surfaces, light] = await Promise.all([
-    fetch('./assets/room/room.bin').then(r => {
+    fetch('./assets/room/room.bin?v=tonearm-1').then(r => {
       if (!r.ok) throw new Error('Missing room geometry');
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),
@@ -242,6 +250,8 @@ async function createRoomRenderer(canvas) {
     gl.uniform3fv(camera, view.eye);
     gl.uniform1f(power, strength);
     gl.uniform2f(hinge, Math.cos(props.tilt), Math.sin(props.tilt));
+    gl.uniformMatrix3fv(arm, false, props.arm);
+    gl.uniform3fv(pivot, props.pivot);
     gl.uniform1fv(travel, props.keys);
     gl.uniform1f(paperFocus, view.paperFocus);
     gl.uniform1f(paperEdge, view.paperHover ? Math.max(1.35, 1.8*scale) : 0);

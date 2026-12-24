@@ -20,11 +20,15 @@ function createRoomProps(wake, reduced) {
   const front = panel.querySelector('.lid-front');
   const side = panel.querySelector('.lid-side');
   const disc = panel.querySelector('.vinyl');
+  const tonearm = panel.querySelector('.tonearm');
   const keyboard = panel.querySelector('.keys');
   const keys = new Float32Array(keycaps.length);
   const clamp = x => Math.max(0, Math.min(1, x));
   let held = -1, released = 0, pressed = 0;
   let closed = false, position = 0, tilt = 0, last;
+  let playing = false, cue = 0;
+  const pivot = [-.447923,.555397,.8229];
+  const arm = new Float32Array([1,0,0, 0,1,0, 0,0,1]);
 
   panel.addEventListener('click', e => {
     if (![lid,front,side].includes(e.target)) return;
@@ -36,7 +40,10 @@ function createRoomProps(wake, reduced) {
   });
   disc.addEventListener('click', () => {
     if (closed) return;
-    disc.setAttribute('aria-pressed', String(disc.getAttribute('aria-pressed') !== 'true'));
+    playing = !playing;
+    disc.setAttribute('aria-pressed', String(playing));
+    last = performance.now();
+    wake();
   });
   camera.addEventListener('click', () => {
     camera.classList.add('flashing');
@@ -77,13 +84,39 @@ function createRoomProps(wake, reduced) {
   for (const type of ['pointerup','pointercancel','blur']) window.addEventListener(type,release);
 
   // Local X runs along the rear hinge. Local Y points towards the wall.
-  const c = Math.cos(.146), s = Math.sin(.146);
+  const deckAngle = .146;
+  const c = Math.cos(deckAngle), s = Math.sin(deckAngle);
   const across = [c*.001,s*.001,0];
   const deck = (x,y,z) => [-.575+x*c-y*s,.437+x*s+y*c,z];
-  function place(project) {
+  // Lift the stylus before swinging in, then lower it to the record surface.
+  // A single reversible path keeps rapid play/pause clicks continuous.
+  function ease(t) {
+    t = clamp(t);
+    return t*t*(3-2*t);
+  }
+  function poseArm() {
+    const yaw = deckAngle - .55*ease((cue-.2)/.58);
+    // The grooves sit 8.7 mm above the stylus at rest.
+    const lift = .091*ease(cue/.2) - .0533*ease((cue-.78)/.22);
+    const x = Math.cos(yaw), y = Math.sin(yaw);
+    const a = Math.cos(lift), b = Math.sin(lift);
+    // Rotate around the deck's local X axis, then swing around world Z.
+    arm.set([
+      x*c + y*a*s, y*c - x*a*s, b*s,
+      x*s - y*a*c, y*s + x*a*c, -b*c,
+      -y*b, x*b, a
+    ]);
+  }
+  function place(project, still) {
     project(camera,[-.616,.008,.88],[.000802,.000598,0],[0,0,-.001]);
     project(keyboard,[-.168,.314,.794],[.001,0,0],[0,-.001,-.00019]);
     project(disc,deck(-.1992,.1548,.819),across,[s*.001,-c*.001,0]);
+    if (still) {
+      // The still-render cutout has its bearing 24 mm across and 60 mm down.
+      const right = pivot.map((_,i) => .001*(arm[i]*c + arm[i+3]*s));
+      const down = pivot.map((_,i) => .001*(arm[i]*s - arm[i+3]*c));
+      project(tonearm, pivot.map((v,i) => v-24*right[i]-60*down[i]), right, down);
+    }
     const co = Math.cos(tilt), si = Math.sin(tilt);
     // Hit the inside face when raised and the outside face when closed.
     const corner = (x,y,z) => deck(x,.176+y*co-z*si,.795+y*si+z*co);
@@ -99,11 +132,15 @@ function createRoomProps(wake, reduced) {
     const dt = Math.max(0,now-(last ?? now));
     last = now;
     position = reduced.matches ? +closed : clamp(position + (closed ? 1 : -1)*dt/560);
-    tilt = 1.344*position*position*(3-2*position);
+    tilt = 1.344*ease(position);
+    if (cue !== +playing) {
+      cue = reduced.matches ? +playing : clamp(cue + (playing ? 1 : -1)*dt/960);
+      poseArm();
+    }
     // Hide the rotating detail as the cover crosses the line of sight.
     disc.toggleAttribute('data-covered', position > .65);
     keys.fill(0);
-    let moving = position !== +closed;
+    let moving = position !== +closed || cue !== +playing;
     if (held !== -1) {
       const travel = clamp((now-pressed)/48) * (1-clamp((now-released)/118));
       keys[held] = 1-(1-travel)**2;
@@ -114,7 +151,7 @@ function createRoomProps(wake, reduced) {
     return moving && visible;
   }
   return {
-    keys, place, update,
+    keys, place, update, pivot, arm,
     get tilt() { return tilt; }
   };
 }

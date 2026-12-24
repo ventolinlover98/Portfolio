@@ -125,7 +125,7 @@
     const camera = view(zoom);
     const lit = body.classList.contains('ready');
     camera.paperHover = body.dataset.view === 'room' && paper.matches(':hover, :focus-visible, :active');
-    if (!zoom || !render) props.place(camera.place);
+    if (!zoom || !render) props.place(camera.place, !render);
     render?.(camera, lit ? 1 : 0, width, height, props);
     if (!zoom || (inspecting && !render)) {
       paper.style.transform = camera.transform(paperWidth*1000,paperHeight*1000,0,camera.sheet);

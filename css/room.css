@@ -114,6 +114,15 @@ body:not(.rendering) .lid-side { background: #3c353d; }
 .vinyl[aria-pressed="true"]::before { animation-play-state: running; }
 .vinyl[data-covered]::before { visibility: hidden; }
 @keyframes record-spin { to { rotate: 1turn; } }
+.props .tonearm { display: none; pointer-events: none; }
+body:not(.rendering) .vinyl:not([data-covered]) + .tonearm {
+  display: block;
+  z-index: 1;
+  width: 64px;
+  height: 300px;
+  background: url("../assets/room/tonearm.webp") center / contain no-repeat;
+  filter: drop-shadow(1px 5px 1px #08080bb3);
+}
 body:not(.rendering) .keys::before {
   content: "";
   pointer-events: none;

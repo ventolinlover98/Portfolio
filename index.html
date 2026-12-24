@@ -8,7 +8,7 @@
     <link rel="author" href="./assets/room/credits.txt">
     <link rel="icon" href="./assets/info.svg">
     <link rel="preload" href="./assets/room/tereza.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="./assets/room/desk.webp" as="image" fetchpriority="high">
+    <link rel="preload" href="./assets/room/desk.webp?v=tonearm-1" as="image" fetchpriority="high">
     <link rel="preload" href="./assets/world.woff" as="font" type="font/woff" crossorigin>
     <link rel="stylesheet" href="./css/desktop.css">
     <link rel="stylesheet" href="./css/windows.css">
@@ -16,24 +16,25 @@
     <link rel="stylesheet" href="./css/desktop-icons.css">
     <link rel="stylesheet" href="./css/icon-animations.css">
     <link rel="stylesheet" href="./css/crt.css">
-    <link rel="stylesheet" href="./css/room.css?v=vinyl-2">
+    <link rel="stylesheet" href="./css/room.css?v=tonearm-1">
     <script defer src="./js/window-manager.js"></script>
     <script defer src="./js/sound.js"></script>
     <script defer src="./js/desktop-icons.js"></script>
     <script defer src="./js/player.js"></script>
-    <script defer src="./js/room-props.js?v=vinyl-2"></script>
-    <script defer src="./js/room-renderer.js?v=vinyl-2"></script>
+    <script defer src="./js/room-props.js?v=tonearm-1"></script>
+    <script defer src="./js/room-renderer.js?v=tonearm-1"></script>
     <script defer src="./js/main.js"></script>
     <script defer src="./js/start.js"></script>
-    <script defer src="./js/room.js?v=vinyl-2"></script>
+    <script defer src="./js/room.js?v=tonearm-1"></script>
   </head>
   <body data-view="room">
     <div class="room" aria-hidden="true">
-      <img class="still" draggable="false" alt="" src="./assets/room/desk.webp">
+      <img class="still" draggable="false" alt="" src="./assets/room/desk.webp?v=tonearm-1">
       <canvas class="scene"></canvas>
     </div>
     <div class="props">
       <button type="button" class="vinyl" aria-label="Přehrávání desky" aria-pressed="false"></button>
+      <span class="tonearm" aria-hidden="true"></span>
       <button type="button" class="lid" aria-label="Víko gramofonu" aria-expanded="true"></button>
       <span class="lid-front" aria-hidden="true"></span>
       <span class="lid-side" aria-hidden="true"></span>
