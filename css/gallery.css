@@ -3,10 +3,12 @@
 .screen:has(.gallery[data-active]) :is(.taskbar, .leave, .desktop > :not(.gallery)) {
   visibility: hidden;
 }
-/* Keep the room and project grid retro, but show the artwork in its original colors. */
-body[data-view="desktop"] .screen:has(.gallery[data-active] .reader:not([hidden])) > .crt {
-  display: none;
-}
+
+/* The transparent scroller lets the CRT show through the margins and page gaps.
+   From across the room the CRT stays above the entire window. */
+.gallery .window-body:has(> .reader:not([hidden])) { background: #83848b; }
+body[data-view="desktop"] .gallery > .crt { z-index: 1; }
+body[data-view="desktop"] .gallery .reader { z-index: 2; }
 
 .gallery {
   --bar-size: clamp(34px, min(3.1cqw, 5dvh), 44px);
@@ -224,7 +226,6 @@ body[data-view="desktop"] .screen:has(.gallery[data-active] .reader:not([hidden]
   container-type: size;
   overflow: auto;
   overscroll-behavior: contain;
-  background: #83848b;
   outline-offset: -3px;
   overflow-anchor: none;
 }

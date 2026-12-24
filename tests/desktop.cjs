@@ -13,7 +13,15 @@ async function checkManual(page, win, action) {
   const thumb = rail.locator('.scroll-thumb');
   const top = () => reader.evaluate(el => el.scrollTop);
   await action(win.locator('[data-project="classic-fitness"]'));
-  assert(await page.locator('.crt').isHidden());
+  const glass = win.locator('.crt');
+  assert(await glass.isVisible());
+  assert.deepEqual(await glass.boundingBox(), await win.boundingBox());
+  assert(await reader.evaluate(el => {
+    const overlay = el.closest('.gallery').querySelector('.crt');
+    const styles = getComputedStyle(el);
+    return styles.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+      Number(styles.zIndex) > Number(getComputedStyle(overlay).zIndex);
+  }));
   assert.equal(await reader.locator('.reader-page').count(), 18);
   const cover = reader.locator('img').first();
   assert.match(await cover.getAttribute('src'), /\/01\.avif$/);
@@ -48,7 +56,7 @@ async function checkManual(page, win, action) {
     assert((await thumb.boundingBox()).y > initial.y + 100);
   }
   await action(win.locator('.projects-back'));
-  assert(await page.locator('.crt').isVisible());
+  assert(await page.locator('.screen > .crt').isVisible());
   assert.equal(await reader.locator('video').count(), 0);
   assert(await win.locator('.project-grid').isVisible());
 }

@@ -110,6 +110,7 @@
 
   installScrollbar(document.getElementById('school'));
   const gallery = document.getElementById('graphics');
+  const crt = screenElement.querySelector('.crt');
   const follow = installScrollbar(gallery);
   const grid = gallery.querySelector('.project-grid');
   const tools = gallery.querySelector('.reader-tools');
@@ -271,6 +272,8 @@
     reader.setAttribute('aria-label', card.innerText.trim());
     grid.hidden = true;
     tools.hidden = reader.hidden = false;
+    // Share the window's stacking context so the pages can sit above the glass.
+    gallery.append(crt);
     pages = document.createElement('div');
     pages.className = 'reader-pages';
     reader.append(pages);
@@ -284,6 +287,7 @@
 
   function closeProject() {
     if (!pages) return;
+    screenElement.append(crt);
     nearby.disconnect();
     visible.disconnect();
     playing.clear();
