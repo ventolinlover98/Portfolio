@@ -273,12 +273,12 @@ async function createRoomRenderer(canvas) {
     return img;
   }
   const [geometry, surfaces, light, lampMap, gear] = await Promise.all([
-    fetch('./assets/room/room.bin?v=climb-1').then(r => {
+    fetch('./assets/room/room.bin?v=climb-2').then(r => {
       if (!r.ok) throw new Error('Missing room geometry');
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),
-    image('./assets/room/surfaces.webp'), image('./assets/room/light.webp?v=climb-1'),
-    image('./assets/room/lamp.webp?v=climb-1'), image('./assets/room/gear.webp?v=climb-1')
+    image('./assets/room/surfaces.webp'), image('./assets/room/light.webp?v=climb-2'),
+    image('./assets/room/lamp.webp?v=climb-2'), image('./assets/room/gear.webp?v=climb-1')
   ]);
   const [vertices, count] = new Uint32Array(geometry, 0, 2);
   // Tag keycaps once in the unused range of the material byte. Their original
