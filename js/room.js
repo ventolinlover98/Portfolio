@@ -4,6 +4,7 @@
   const body = document.body;
   const canvas = document.querySelector('.scene');
   const poster = document.querySelector('.still');
+  let lampPoster;
   const paper = document.querySelector('.paper');
   const note = document.querySelector('#about');
   const enter = document.querySelector('.monitor');
@@ -85,6 +86,7 @@
       stillScale = scale;
       poster.style.width = f/.70+'px';
       poster.style.transform = `translate(-50%,-50%) translate(${ox}px,${oy}px) scale(${scale})`;
+      if (lampPoster) lampPoster.style.opacity = props.lamp;
       for (const v of [tl,dx,dy,...sheet]) {
         v[0] = (v[0]-width*.5*v[2])*scale+(width*.5+ox)*v[2];
         v[1] = (v[1]-height*.5*v[2])*scale+(height*.5+oy)*v[2];
@@ -271,6 +273,18 @@
   window.addEventListener('resize',resize);
   resize();
 
+  // Only browsers without the real-time renderer need the second exposure.
+  function usePoster() {
+    render = null;
+    body.classList.remove('rendering');
+    if (!lampPoster) {
+      lampPoster = new Image();
+      lampPoster.alt = '';
+      lampPoster.src = './assets/room/desk-lit.webp?v=lamp-1';
+      poster.append(lampPoster);
+    }
+    paint();
+  }
   async function load() {
     try {
       render = await createRoomRenderer(canvas);
@@ -278,13 +292,12 @@
       body.classList.add('rendering');
     } catch (error) {
       console.warn('Using the rendered room:', error);
+      usePoster();
     }
   }
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
-    render = null;
-    body.classList.remove('rendering');
-    paint();
+    usePoster();
   });
   canvas.addEventListener('webglcontextrestored', load);
   load();

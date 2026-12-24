@@ -11,12 +11,15 @@ async function createRoomRenderer(canvas) {
     layout(location=2) in vec4 lighting;
     layout(location=3) in vec3 normal;
     layout(location=4) in float id;
+    layout(location=5) in vec2 lampIrradiance;
     uniform mat4 projection;
     uniform vec2 hinge;
     uniform mat3 arm;
     uniform vec3 pivot;
     uniform float travel[44];
+    uniform float rocker;
     out vec2 local;
+    out vec2 direct;
     out vec3 pos, norm;
     out vec2 tex;
     out vec4 baked;
@@ -26,12 +29,21 @@ async function createRoomRenderer(canvas) {
       norm = normal;
       tex = uv / 2048.;
       local = vec2(0.);
+      direct = lampIrradiance;
       material = int(id);
       if (id >= 64.) {
         material = 12;
         float press = travel[int(id)-64];
         pos += vec3(0., .0015, -.0085)*press;
         local.x = press;
+      } else if (material == 61) {
+        // Rotate the Bakelite switch about its axle, not the entire base.
+        vec3 centre = vec3(-.85946,.36022,.7654);
+        vec3 axis = vec3(.22875,.97348,0.);
+        float a = -.56*rocker;
+        vec3 v = pos-centre;
+        pos = centre + v*cos(a) + cross(axis,v)*sin(a) + axis*dot(axis,v)*(1.-cos(a));
+        norm = norm*cos(a) + cross(axis,norm)*sin(a) + axis*dot(axis,norm)*(1.-cos(a));
       } else if (material == 57) {
         // The arm and counterweight share the deck texture and bearing.
         material = 15;
@@ -40,7 +52,7 @@ async function createRoomRenderer(canvas) {
       } else if (material == 37) {
         // Rotate the cover about the rear hinge, including its bevel normals.
         vec2 back = vec2(-.14548,.98936);
-        vec2 deck = pos.xy-vec2(-.575,.437);
+        vec2 deck = pos.xy-vec2(-.511,.437);
         local = vec2(dot(deck,vec2(back.y,-back.x)),pos.z-.81);
         mat2 turn = mat2(hinge.x,hinge.y,-hinge.y,hinge.x);
         vec2 arm = vec2(dot(deck,back)-.176,pos.z-.795);
@@ -59,11 +71,13 @@ async function createRoomRenderer(canvas) {
     in vec3 pos, norm;
     in vec2 tex;
     in vec2 local;
+    in vec2 direct;
     in vec4 baked;
     flat in int material;
     uniform vec3 camera;
     uniform float power, paperFocus, paperEdge;
-    uniform sampler2D surfaces, light;
+    uniform sampler2D surfaces, light, lampMap;
+    uniform float lamp, lidClosed;
     out vec4 pixel;
 
     // Integer origins and square sizes of Blender's original surface maps.
@@ -83,6 +97,12 @@ async function createRoomRenderer(canvas) {
                    material < 51 ? ivec3(520+16*(material-21),840,1) : ivec3(0,0,1024);
       ivec2 at = tile.xy + ivec2(fract(tex * vec2(1., -1.)) * float(tile.z));
       vec3 albedo = texelFetch(surfaces, at, 0).rgb;
+      if (material == 58) albedo = vec3(.982,.931,.826);
+      if (material == 59) albedo = vec3(.55,.53,.52);
+      if (material == 60) albedo = vec3(.94,.91,.79);
+      if (material == 61) albedo = vec3(.19,.16,.17);
+      if (material == 62) albedo = vec3(.155,.14,.164);
+      if (material == 63) albedo = vec3(.244,.22,.228);
       if (material == 17) {
         vec2 uv = clamp(vec2(tex.x*.69,1.-tex.y), .01, .99);
         vec3 blank = texture(surfaces, (vec2(896.) + uv*128.)/1024.).rgb;
@@ -133,7 +153,7 @@ async function createRoomRenderer(canvas) {
         if (material == 12) color *= 1.-.26*local.x;
         if (material == 35 && pos.z > .8) {
           // Concentric grooves are invariant under rotation.
-          float radius = length(pos.xy-vec2(-.62438,.43458));
+          float radius = length(pos.xy-vec2(-.56038,.43458));
           color += vec3(.91,.83,1.)*(.018+.016*cos(radius*840.));
         }
         if (material == 16) {
@@ -153,6 +173,48 @@ async function createRoomRenderer(canvas) {
         }
         color += power * vec3(.26,.64,1.) * (spill*(.39+.47*albedo) + bounce*.35*albedo);
         if (material==11) color += power * vec3(.06,.68,.38);
+      }
+      if (lamp > 0.) {
+        // Area samples ray-traced against the desk, shade, PC and props.
+        // R/G correspond to the open and closed positions of the dust cover.
+        vec2 irradiancePair = material < 15 ? texture(lampMap,baked.xy).rg : direct;
+        float exposure = mix(irradiancePair.x,irradiancePair.y,lidClosed);
+        vec3 toBulb = vec3(-.8606,.3553,1.060)-pos;
+        float distance2 = dot(toBulb,toBulb);
+        vec3 L = toBulb*inversesqrt(max(.00001,distance2));
+        float beam = smoothstep(-.04,.39,L.z);
+        vec3 tungsten = vec3(1.,.763,.475);
+        float falloff = .34/(distance2+.049);
+        float directLight = exposure*falloff*beam;
+        // Diffuse bounce from the enamel and the pool of light on the desk.
+        float indirect = .3*exp(-2.8*length(pos-vec3(-.79,.396,.798)));
+        indirect += .22*exp(-3.2*length(pos-vec3(-.87,.961,1.025)));
+        float gloss = max(0.,dot(ray,L));
+        float spec = pow(gloss,material==59 || material==9 ? 26. : 9.);
+        if (material == 37) {
+          albedo = vec3(.27,.238,.243);
+          directLight = max(dot(n,L),0.)*falloff*beam;
+        }
+        if (material == 9) albedo = vec3(.06,.065,.09);
+        // Roll off bright enamel highlights while keeping the dark desk readable.
+        float exposureScale = 1./(1.+.51*albedo.r*directLight);
+        vec3 lit = color*color + albedo*albedo*tungsten*tungsten*directLight*exposureScale;
+        color = mix(color,sqrt(lit),lamp);
+        color += lamp*tungsten*(indirect*(.42+.68*albedo) +
+          spec*(material==59 ? .44 : .15)*min(1.,directLight*2.));
+        if (material==60) color = mix(color,vec3(1.,.985,.87),lamp);
+        if (material==58 && pos.z>1.065) {
+          color += lamp*vec3(.52,.346,.15)*(1.-smoothstep(1.065,1.102,pos.z));
+        }
+        // A small halo along the visible rim, occluded by objects in front.
+        float depth = dot(toBulb,eye);
+        if (depth > 0.) {
+          vec3 halo = toBulb - eye*depth;
+          vec3 tube = vec3(.22875,.97348,0.);
+          tube -= eye*dot(tube,eye);
+          halo += tube*clamp(-dot(halo,tube)/max(.001,dot(tube,tube)),-.063,.063);
+          color += lamp*vec3(.39,.228,.076)*exp(-29.*length(halo));
+        }
       }
       if (material == 17 && paperEdge > 0.) {
         // UVs cover only the paper. Measure the inset in screen pixels so
@@ -185,6 +247,7 @@ async function createRoomRenderer(canvas) {
   const paperFocus = uniform('paperFocus');
   const paperEdge = uniform('paperEdge');
   const hinge = uniform('hinge'), travel = uniform('travel[0]');
+  const lamp = uniform('lamp'), rocker = uniform('rocker'), lidClosed = uniform('lidClosed');
   const arm = uniform('arm'), pivot = uniform('pivot');
   async function image(url) {
     const img = new Image();
@@ -192,37 +255,41 @@ async function createRoomRenderer(canvas) {
     await img.decode();
     return img;
   }
-  const [geometry, surfaces, light] = await Promise.all([
-    fetch('./assets/room/room.bin?v=tonearm-1').then(r => {
+  const [geometry, surfaces, light, lampMap] = await Promise.all([
+    fetch('./assets/room/room.bin?v=lamp-1').then(r => {
       if (!r.ok) throw new Error('Missing room geometry');
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),
-    image('./assets/room/surfaces.webp'), image('./assets/room/light.webp')
+    image('./assets/room/surfaces.webp'), image('./assets/room/light.webp?v=lamp-1'),
+    image('./assets/room/lamp.webp?v=lamp-1')
   ]);
   const [vertices, count] = new Uint32Array(geometry, 0, 2);
   // Tag keycaps once in the unused range of the material byte. Their original
   // UVs and baked shading stay intact. No additional mesh or network request.
-  const bytes = new Uint8Array(geometry, 8, 18*vertices);
-  const coords = new Int16Array(geometry, 8, 9*vertices);
+  const stride = 20;
+  const bytes = new Uint8Array(geometry, 8, stride*vertices);
+  const coords = new Int16Array(geometry, 8, bytes.length/2);
   for (let i=0; i<vertices; i++) {
-    if (bytes[18*i+17] !== 12) continue;
-    const key = keyAt(coords[9*i]/6,coords[9*i+1]/6);
-    if (key !== -1) bytes[18*i+17] = 64+key;
+    const offset = stride*i;
+    if (bytes[offset+17] !== 12) continue;
+    const key = keyAt(coords[offset/2]/6,coords[offset/2+1]/6);
+    if (key !== -1) bytes[offset+17] = 64+key;
   }
   // One interleaved buffer and one draw call for the whole room.
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(geometry, 8 + 18*vertices, count), gl.STATIC_DRAW);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(geometry, 8 + bytes.length, count), gl.STATIC_DRAW);
   function attribute(index, size, type, offset, normalized = false) {
     gl.enableVertexAttribArray(index);
-    gl.vertexAttribPointer(index, size, type, normalized, 18, offset);
+    gl.vertexAttribPointer(index, size, type, normalized, stride, offset);
   }
   attribute(0, 3, gl.SHORT, 0);
   attribute(1, 2, gl.SHORT, 6);
   attribute(2, 4, gl.UNSIGNED_BYTE, 10, true);
   attribute(3, 3, gl.BYTE, 14, true);
   attribute(4, 1, gl.UNSIGNED_BYTE, 17);
+  attribute(5, 2, gl.UNSIGNED_BYTE, 18, true);
 
   function texture(slot, name, img, sampling) {
     gl.activeTexture(gl.TEXTURE0 + slot);
@@ -234,6 +301,7 @@ async function createRoomRenderer(canvas) {
   }
   texture(0, 'surfaces', surfaces, gl.LINEAR);
   texture(1, 'light', light, gl.LINEAR);
+  texture(2, 'lampMap', lampMap, gl.LINEAR);
 
   return (view, strength, width, height, props) => {
     const scale = Math.min(devicePixelRatio, 1440/width, 1080/height);
@@ -249,6 +317,9 @@ async function createRoomRenderer(canvas) {
     gl.uniformMatrix4fv(projection, false, view.matrix);
     gl.uniform3fv(camera, view.eye);
     gl.uniform1f(power, strength);
+    gl.uniform1f(rocker, props.rocker);
+    gl.uniform1f(lamp, props.lamp);
+    gl.uniform1f(lidClosed, props.tilt/1.344);
     gl.uniform2f(hinge, Math.cos(props.tilt), Math.sin(props.tilt));
     gl.uniformMatrix3fv(arm, false, props.arm);
     gl.uniform3fv(pivot, props.pivot);

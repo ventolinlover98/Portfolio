@@ -73,10 +73,14 @@ async function check(browser, width, height) {
   assert(await page.locator('.screen').isHidden());
   assert(await monitor.isVisible());
   if (width === 1366 || width === 1024) {
+    const lamp = page.getByRole('button', { name: 'Stolní lampa' });
     const lid = page.locator('.lid'), disc = page.locator('.vinyl');
     const camera = page.locator('.camera'), keys = page.locator('.keys');
     assert(await page.locator('.props button').evaluateAll(nodes =>
       nodes.every(el => !el.textContent && getComputedStyle(el).outlineStyle === 'none')));
+    assert.equal(await lamp.getAttribute('aria-pressed'), 'false');
+    await action(lamp);
+    assert.equal(await lamp.getAttribute('aria-pressed'), 'true');
     await camera.evaluate(el => el.addEventListener('animationstart', event => {
       el.dataset.animation = event.animationName;
     }, {once:true}));
@@ -106,6 +110,9 @@ async function check(browser, width, height) {
     await action(disc);
     assert.equal(await disc.getAttribute('aria-pressed'), 'false');
     assert.equal(await rotation(), 'paused');
+    assert.equal(await lamp.getAttribute('aria-pressed'), 'true');
+    await action(lamp);
+    assert.equal(await lamp.getAttribute('aria-pressed'), 'false');
     assert.equal(await page.locator('body').getAttribute('data-view'), 'room');
   }
   if (width === 360 || width === 1366) {
@@ -269,8 +276,9 @@ async function check(browser, width, height) {
   await command('credits');
   assert(await page.locator('#credits').isVisible());
   const sources = page.locator('#credits li .source');
-  assert.equal(await sources.count(), 14);
-  assert.equal(await sources.evaluateAll(links => new Set(links.map(a => a.href)).size), 14);
+  assert.equal(await sources.count(), 15);
+  assert.equal(await sources.evaluateAll(links => new Set(links.map(a => a.href)).size), 15);
+  assert.equal(await sources.filter({ hasText: 'Retro Table Lamp' }).getAttribute('href'), 'https://skfb.ly/oEqsp');
   await sources.last().scrollIntoViewIfNeeded();
   assert(await sources.last().isVisible());
   if (width === 360 || width === 1366) {

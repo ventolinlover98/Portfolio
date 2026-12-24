@@ -33,9 +33,11 @@ body[data-view="moving"] { cursor: none; }
   position: absolute;
   left: 50%;
   top: 50%;
+  aspect-ratio: 1;
   transform-origin: center;
   max-width: none;
 }
+.still img { position: absolute; inset: 0; width: 100%; }
 .scene { opacity: 0; image-rendering: pixelated; }
 .rendering .scene { opacity: 1; }
 .rendering .still { visibility: hidden; }
@@ -56,6 +58,7 @@ body[data-view="moving"]:not(.rendering) .props { display: block; pointer-events
   touch-action: pan-y pinch-zoom;
 }
 .props button:focus-visible { box-shadow: inset 0 0 42px #f1e7d34a; }
+.props .lamp { width: 143px; height: 164px; }
 .props .camera { width: 193px; height: 158px; }
 .camera::before {
   content: "";

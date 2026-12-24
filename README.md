@@ -16,11 +16,16 @@ a dál ukazuje stejnou plochu včetně otevřených oken. Stav se resetuje po na
 Kliknutím na papír **O mně** přiblížíš prázdný list. Dalším kliknutím nebo přes Esc se vrátíš ke stolu. Na úzkém mobilním displeji
 lze tažením po volném místě prohlédnout i obě strany stolu.
 
+Černým vypínačem na podstavci krémové lampy vlevo rozsvítíš nebo zhasneš.
+Lampa zůstane ve zvoleném stavu i po návratu z plochy počítače.
+
 Geometrii z Blenderu ukládá `assets/room/room.bin` s kompresí gzip. WebGL 2 vykreslí
 pokoj jedním voláním, jen při změně pohledu nebo světla. V souboru `light.webp`
 je v RGB osvětlení místnosti a v alfa kanálu příspěvek zapnuté obrazovky.
-Drobnější předměty používají světlo uložené přímo ve vrcholech. Bez WebGL 2
-nebo podpory dekomprese se použije snímek stejné scény `desk.webp`.
+`lamp.webp` obsahuje předpočítané stíny lampy pro otevřené a zavřené víko
+gramofonu. Drobnější předměty používají světlo uložené přímo ve vrcholech.
+Bez WebGL 2 nebo podpory dekomprese se podle stavu vypínače prolínají
+snímky stejné scény `desk.webp` a `desk-lit.webp`.
 Kamera a promítnutí plochy
 jsou v `js/room.js`, vykreslení v `js/room-renderer.js`. Na popisky interaktivních
 objektů použij třídu `.interaction-label` s písmem Tereza Hand z autorského rukopisu.

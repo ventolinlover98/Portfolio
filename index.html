@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
     <title>Tereza Velikovská | Portfolio</title>
-    <link rel="author" href="./assets/room/credits.txt">
+    <link rel="author" href="./assets/room/credits.txt?v=lamp-1">
     <link rel="icon" href="./assets/info.svg">
     <link rel="preload" href="./assets/room/tereza.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="./assets/room/desk.webp?v=tonearm-1" as="image" fetchpriority="high">
+    <link rel="preload" href="./assets/room/desk.webp?v=lamp-1" as="image" fetchpriority="high">
     <link rel="preload" href="./assets/world.woff" as="font" type="font/woff" crossorigin>
     <link rel="stylesheet" href="./css/desktop.css">
     <link rel="stylesheet" href="./css/windows.css">
@@ -16,24 +16,27 @@
     <link rel="stylesheet" href="./css/desktop-icons.css">
     <link rel="stylesheet" href="./css/icon-animations.css">
     <link rel="stylesheet" href="./css/crt.css">
-    <link rel="stylesheet" href="./css/room.css?v=tonearm-1">
+    <link rel="stylesheet" href="./css/room.css?v=lamp-1">
     <link rel="stylesheet" href="./css/gallery.css?v=fullscreen-1">
     <script defer src="./js/window-manager.js?v=galleries"></script>
     <script defer src="./js/sound.js"></script>
     <script defer src="./js/desktop-icons.js"></script>
     <script defer src="./js/player.js"></script>
-    <script defer src="./js/room-props.js?v=tonearm-1"></script>
-    <script defer src="./js/room-renderer.js?v=tonearm-1"></script>
+    <script defer src="./js/room-props.js?v=lamp-1"></script>
+    <script defer src="./js/room-renderer.js?v=lamp-1"></script>
     <script defer src="./js/main.js"></script>
     <script defer src="./js/start.js"></script>
-    <script defer src="./js/room.js?v=tonearm-1"></script>
+    <script defer src="./js/room.js?v=lamp-1"></script>
   </head>
   <body data-view="room">
     <div class="room" aria-hidden="true">
-      <img class="still" draggable="false" alt="" src="./assets/room/desk.webp?v=tonearm-1">
+      <div class="still">
+        <img draggable="false" alt="" src="./assets/room/desk.webp?v=lamp-1">
+      </div>
       <canvas class="scene"></canvas>
     </div>
     <div class="props">
+      <button type="button" class="lamp" aria-label="Stolní lampa" aria-pressed="false"></button>
       <button type="button" class="vinyl" aria-label="Přehrávání desky" aria-pressed="false"></button>
       <span class="tonearm" aria-hidden="true"></span>
       <button type="button" class="lid" aria-label="Víko gramofonu" aria-expanded="true"></button>
@@ -213,6 +216,9 @@
                 <li><b>Papír</b> · <a href="https://sketchfab.com/pozo3d" target="_blank" rel="noopener">pozo3d</a>
                 <a class="source" href="https://sketchfab.com/3d-models/folded-wrinkled-paper-9a1d10ebb9a241ffa37b6f6df4adc1f0" target="_blank" rel="noopener">Folded Wrinkled Paper</a>
                 <small>Nová textura s náznakem rukopisu.</small></li>
+                <li><b>Stolní lampa</b> · <a href="https://sketchfab.com/SilkovM" target="_blank" rel="noopener">Maxim Silkov</a>
+                <a class="source" href="https://skfb.ly/oEqsp" target="_blank" rel="noopener">Retro Table Lamp</a>
+                <small>Krémový lak, zjednodušená geometrie, pohyblivý vypínač, kabel a osvětlení se stíny.</small></li>
                 <li><b>Gramofon</b> · <a href="https://sketchfab.com/AleixoAlonso" target="_blank" rel="noopener">AleixoAlonso</a>
                 <a class="source" href="https://sketchfab.com/3d-models/yamaha-tt-300-record-player-3577a2a1a0c24218bd5d768beccf218e" target="_blank" rel="noopener">Yamaha TT-300 Record Player</a>
                 <small>Úprava krytu a přidání desky.</small></li>
@@ -227,7 +233,7 @@
                 <small>Pět kopií rámečku s šedou plochou místo fotografie.</small></li>
                 <li><b>Prodlužovačka</b> · <a href="https://sketchfab.com/alsoliman905" target="_blank" rel="noopener">ChoboiAssets</a>
                 <a class="source" href="https://sketchfab.com/3d-models/european-power-strip-957f7edb60534e4589c97b46ad0db234" target="_blank" rel="noopener">european power strip</a>
-                <small>Úprava povrchu a doplnění přívodu a dvou zástrček.</small></li>
+                <small>Úprava povrchu a doplnění přívodu a tří zástrček.</small></li>
                 <li><b>Zásuvka</b> · <a href="https://sketchfab.com/Kellot" target="_blank" rel="noopener">Kellot</a>
                 <a class="source" href="https://sketchfab.com/3d-models/outlet-762e66e4028c4ea1b6ae334f6e889a32" target="_blank" rel="noopener">outlet</a>
                 <small>Úprava materiálů a připojení prodlužovačky.</small></li>
@@ -267,6 +273,6 @@
     </button>
     <button type="button" id="about" aria-label="Zpět ke stolu" aria-keyshortcuts="Escape"></button>
     <div class="bloom" aria-hidden="true"></div>
-    <a class="credits" href="./assets/room/credits.txt" target="_blank" rel="noopener">Autoři 3D modelů</a>
+    <a class="credits" href="./assets/room/credits.txt?v=lamp-1" target="_blank" rel="noopener">Autoři 3D modelů</a>
   </body>
 </html>
