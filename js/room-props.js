@@ -25,9 +25,6 @@ function createRoomProps(wake, reduced) {
   const clamp = x => Math.max(0, Math.min(1, x));
   let held = -1, released = 0, pressed = 0;
   let closed = false, position = 0, tilt = 0, last;
-  let playing = false, since = 0, angle = 0, currentAngle = 0;
-  const speed = 2*Math.PI/1800; // 33⅓ RPM
-  const phase = now => (angle + (playing ? (now-since)*speed : 0)) % (2*Math.PI);
 
   panel.addEventListener('click', e => {
     if (![lid,front,side].includes(e.target)) return;
@@ -39,12 +36,7 @@ function createRoomProps(wake, reduced) {
   });
   disc.addEventListener('click', () => {
     if (closed) return;
-    const now = performance.now();
-    angle = phase(now);
-    since = now;
-    playing = !playing;
-    disc.setAttribute('aria-pressed', String(playing));
-    wake();
+    disc.setAttribute('aria-pressed', String(disc.getAttribute('aria-pressed') !== 'true'));
   });
   camera.addEventListener('click', () => {
     camera.classList.add('flashing');
@@ -108,7 +100,8 @@ function createRoomProps(wake, reduced) {
     last = now;
     position = reduced.matches ? +closed : clamp(position + (closed ? 1 : -1)*dt/560);
     tilt = 1.344*position*position*(3-2*position);
-    currentAngle = phase(now);
+    // Hide the rotating detail as the cover crosses the line of sight.
+    disc.toggleAttribute('data-covered', position > .65);
     keys.fill(0);
     let moving = position !== +closed;
     if (held !== -1) {
@@ -122,8 +115,6 @@ function createRoomProps(wake, reduced) {
   }
   return {
     keys, place, update,
-    get tilt() { return tilt; },
-    get angle() { return currentAngle; },
-    get spinning() { return playing && !closed; }
+    get tilt() { return tilt; }
   };
 }

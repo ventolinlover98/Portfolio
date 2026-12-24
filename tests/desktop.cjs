@@ -59,17 +59,26 @@ async function check(browser, width, height) {
     await page.waitForFunction(() => document.querySelector('.keys').style.getPropertyValue('--key-w'));
     await action(disc);
     assert.equal(await disc.getAttribute('aria-pressed'), 'true');
+    // Both renderers must spin the clipped decoration independently of WebGL.
+    const rotation = () => disc.evaluate(el => getComputedStyle(el, '::before').animationPlayState);
+    assert.match(await disc.evaluate(el => getComputedStyle(el).clipPath), /^circle\(/);
+    assert.equal(await rotation(), 'running');
     const toggleLid = () => touch ? lid.tap({ timeout: 15000 }) : lid.click({ timeout: 15000 });
     await toggleLid();
     assert.equal(await lid.getAttribute('aria-expanded'), 'false');
     assert(await disc.evaluate(el => el.inert));
     await page.waitForTimeout(650);
+    await page.waitForSelector('.vinyl[data-covered]');
+    assert.equal(await disc.evaluate(el => getComputedStyle(el, '::before').visibility), 'hidden');
     await toggleLid();
     assert.equal(await lid.getAttribute('aria-expanded'), 'true');
     assert.equal(await disc.getAttribute('aria-pressed'), 'true');
     await page.waitForTimeout(650);
+    await page.waitForSelector('.vinyl:not([data-covered])');
+    assert.equal(await rotation(), 'running');
     await action(disc);
     assert.equal(await disc.getAttribute('aria-pressed'), 'false');
+    assert.equal(await rotation(), 'paused');
     assert.equal(await page.locator('body').getAttribute('data-view'), 'room');
   }
   if (width === 360 || width === 1366) {

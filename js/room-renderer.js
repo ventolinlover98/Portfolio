@@ -12,7 +12,7 @@ async function createRoomRenderer(canvas) {
     layout(location=3) in vec3 normal;
     layout(location=4) in float id;
     uniform mat4 projection;
-    uniform vec2 hinge, spin;
+    uniform vec2 hinge;
     uniform float travel[44];
     out vec2 local;
     out vec3 pos, norm;
@@ -42,10 +42,6 @@ async function createRoomRenderer(canvas) {
         vec2 face = vec2(dot(norm.xy,back),norm.z);
         delta = turn*face-face;
         norm += vec3(back*delta.x,delta.y);
-      } else if (pos.z > .8 && (material == 35 || material == 28 || material == 39 || material == 36)) {
-        vec2 spindle = vec2(-.62438,.43458);
-        local = pos.xy-spindle;
-        pos.xy = spindle + mat2(spin.x,-spin.y,spin.y,spin.x)*local;
       }
       // Four shared bytes encode a lightmap coordinate or per-vertex irradiance.
       baked = material < 15 ? vec4((lighting.xz + 256. * lighting.yw) / 257., 0., 0.) : lighting;
@@ -129,13 +125,9 @@ async function createRoomRenderer(canvas) {
         }
         if (material == 12) color *= 1.-.26*local.x;
         if (material == 35 && pos.z > .8) {
-          float radius = length(local);
-          float glint = smoothstep(.91,1.,abs(dot(local,vec2(.89,.456)))/radius);
-          color += vec3(.91,.83,1.)*(.018+.016*cos(radius*840.)+.092*glint);
-        }
-        if (material == 39 && pos.z > .8 && local.x > .008 && abs(local.y) < .008) {
-          // A small off-centre print makes the rotation legible even on phones.
-          color = vec3(.91,.74,.5);
+          // Concentric grooves are invariant under rotation.
+          float radius = length(pos.xy-vec2(-.62438,.43458));
+          color += vec3(.91,.83,1.)*(.018+.016*cos(radius*840.));
         }
         if (material == 16) {
           vec3 lens = pos-vec3(-.4546,-.0157,.80562);
@@ -185,7 +177,7 @@ async function createRoomRenderer(canvas) {
 
   const paperFocus = uniform('paperFocus');
   const paperEdge = uniform('paperEdge');
-  const hinge = uniform('hinge'), spin = uniform('spin'), travel = uniform('travel[0]');
+  const hinge = uniform('hinge'), travel = uniform('travel[0]');
   async function image(url) {
     const img = new Image();
     img.src = url;
@@ -250,7 +242,6 @@ async function createRoomRenderer(canvas) {
     gl.uniform3fv(camera, view.eye);
     gl.uniform1f(power, strength);
     gl.uniform2f(hinge, Math.cos(props.tilt), Math.sin(props.tilt));
-    gl.uniform2f(spin, Math.cos(props.angle), Math.sin(props.angle));
     gl.uniform1fv(travel, props.keys);
     gl.uniform1f(paperFocus, view.paperFocus);
     gl.uniform1f(paperEdge, view.paperHover ? Math.max(1.35, 1.8*scale) : 0);

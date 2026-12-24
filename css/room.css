@@ -77,7 +77,13 @@ body[data-view="moving"]:not(.rendering) .props { display: block; pointer-events
 @media (prefers-reduced-motion: reduce) {
   .camera.flashing::before { animation-duration: 100ms; filter: opacity(.35); }
 }
-.props .vinyl { width: 300px; height: 300px; border-radius: 50%; }
+.props .vinyl {
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  overflow: hidden;
+  clip-path: circle(50%);
+}
 .props .lid { width: 422px; height: 344px; }
 .lid-front { width: 422px; height: 57px; }
 .lid-side { width: 57px; height: 344px; }
@@ -92,18 +98,21 @@ body:not(.rendering) .lid {
 }
 body:not(.rendering) .lid-front { background: linear-gradient(90deg,#423942,#5a4f54,#463b43); }
 body:not(.rendering) .lid-side { background: #3c353d; }
-body:not(.rendering) .vinyl::before {
+/* The same transparent print and highlights turn on the projected disc in
+   both renderers. Only this circular layer moves at 33⅓ RPM. */
+.vinyl::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   background:
     linear-gradient(#e9bd80 0 0) 158px center / 24px 16px no-repeat,
-    conic-gradient(from 48deg,transparent,#ddd8ff18 15deg,transparent 35deg 180deg,#ddd8ff18 195deg,transparent 215deg);
+    conic-gradient(from 45deg, transparent, #e8dcff1b 22deg, transparent 44deg 180deg, #e8dcff1b 202deg, transparent 224deg);
   animation: record-spin 1.8s linear infinite paused;
   pointer-events: none;
 }
-body:not(.rendering) .vinyl[aria-pressed="true"]::before { animation-play-state: running; }
+.vinyl[aria-pressed="true"]::before { animation-play-state: running; }
+.vinyl[data-covered]::before { visibility: hidden; }
 @keyframes record-spin { to { rotate: 1turn; } }
 body:not(.rendering) .keys::before {
   content: "";
