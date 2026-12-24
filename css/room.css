@@ -40,6 +40,84 @@ body[data-view="moving"] { cursor: none; }
 .rendering .scene { opacity: 1; }
 .rendering .still { visibility: hidden; }
 
+/* These controls are projected onto the objects. Keep the room cursor and
+   let a tap or click be the only visual cue. */
+body:not([data-view="room"]) .props { display: none; }
+body[data-view="moving"]:not(.rendering) .props { display: block; pointer-events: none; }
+.props > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background: none;
+  border: none;
+  outline: none;
+  cursor: var(--room-cursor);
+  touch-action: pan-y pinch-zoom;
+}
+.props button:focus-visible { box-shadow: inset 0 0 42px #f1e7d34a; }
+.props .camera { width: 193px; height: 158px; }
+.camera::before {
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 358px;
+  height: 358px;
+  left: -69px;
+  top: -160px;
+  background:
+    radial-gradient(ellipse 42% 1.8%, #fffef2, transparent),
+    radial-gradient(ellipse 2.2% 36%, #ebfaff, transparent),
+    radial-gradient(circle, #fff 6%, #fbfcffed 10%, #bfe2ff85 21%, #9ac6ef30 41%, transparent 68%);
+  mix-blend-mode: screen;
+}
+.camera.flashing::before { animation: camera-flash 175ms ease-out; }
+@keyframes camera-flash { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .camera.flashing::before { animation-duration: 100ms; filter: opacity(.35); }
+}
+.props .vinyl { width: 300px; height: 300px; border-radius: 50%; }
+.props .lid { width: 422px; height: 344px; }
+.lid-front { width: 422px; height: 57px; }
+.lid-side { width: 57px; height: 344px; }
+.props .keys { width: 387px; height: 108px; }
+/* The still image omits the movable cover. Its projected replica uses the
+   same hinge and gesture handling if WebGL is unavailable. */
+body:not(.rendering) .lid {
+  background: linear-gradient(58deg, transparent 62%, #e8cdb21c 68%, transparent 74%),
+    linear-gradient(#48424a,#292430);
+  box-shadow: inset 0 0 0 5px #62555b, inset 0 0 0 10px #49414a;
+  border-radius: 7px;
+}
+body:not(.rendering) .lid-front { background: linear-gradient(90deg,#423942,#5a4f54,#463b43); }
+body:not(.rendering) .lid-side { background: #3c353d; }
+body:not(.rendering) .vinyl::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(#e9bd80 0 0) 158px center / 24px 16px no-repeat,
+    conic-gradient(from 48deg,transparent,#ddd8ff18 15deg,transparent 35deg 180deg,#ddd8ff18 195deg,transparent 215deg);
+  animation: record-spin 1.8s linear infinite paused;
+  pointer-events: none;
+}
+body:not(.rendering) .vinyl[aria-pressed="true"]::before { animation-play-state: running; }
+@keyframes record-spin { to { rotate: 1turn; } }
+body:not(.rendering) .keys::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: var(--key-y);
+  left: var(--key-x);
+  width: var(--key-w);
+  height: 24px;
+  opacity: var(--press,0);
+  background: #17111e70;
+  box-shadow: inset 0 6px 2px #19131f, inset 0 -3px 0 #f4eddd44;
+}
+
 .projection, .monitor, .bloom {
   position: absolute;
   left: 0;

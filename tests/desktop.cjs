@@ -45,6 +45,33 @@ async function check(browser, width, height) {
   assert.equal(res.status(), 200);
   assert(await page.locator('.screen').isHidden());
   assert(await monitor.isVisible());
+  if (width === 1366 || width === 1024) {
+    const lid = page.locator('.lid'), disc = page.locator('.vinyl');
+    const camera = page.locator('.camera'), keys = page.locator('.keys');
+    assert(await page.locator('.props button').evaluateAll(nodes =>
+      nodes.every(el => !el.textContent && getComputedStyle(el).outlineStyle === 'none')));
+    await camera.evaluate(el => el.addEventListener('animationstart', event => {
+      el.dataset.animation = event.animationName;
+    }, {once:true}));
+    await action(camera);
+    await page.waitForSelector('.camera[data-animation="camera-flash"]');
+    await action(keys);
+    await page.waitForFunction(() => document.querySelector('.keys').style.getPropertyValue('--key-w'));
+    await action(disc);
+    assert.equal(await disc.getAttribute('aria-pressed'), 'true');
+    const toggleLid = () => touch ? lid.tap({ timeout: 15000 }) : lid.click({ timeout: 15000 });
+    await toggleLid();
+    assert.equal(await lid.getAttribute('aria-expanded'), 'false');
+    assert(await disc.evaluate(el => el.inert));
+    await page.waitForTimeout(650);
+    await toggleLid();
+    assert.equal(await lid.getAttribute('aria-expanded'), 'true');
+    assert.equal(await disc.getAttribute('aria-pressed'), 'true');
+    await page.waitForTimeout(650);
+    await action(disc);
+    assert.equal(await disc.getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.locator('body').getAttribute('data-view'), 'room');
+  }
   if (width === 360 || width === 1366) {
     const paper = page.locator('.paper');
     assert(await paper.evaluate(el => el.offsetHeight > el.offsetWidth));

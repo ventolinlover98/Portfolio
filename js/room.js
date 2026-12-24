@@ -11,6 +11,7 @@
   const surface = document.querySelector('.projection');
   const bloom = document.querySelector('.bloom');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const props = createRoomProps(wake, reduced);
   const clamp = x => Math.max(0, Math.min(1, x));
   const mix = (a,b,t) => a+(b-a)*t;
   const smooth = t => t*t*(3-2*t);
@@ -26,6 +27,7 @@
   paper.style.height = paperHeight * 1000 + 'px';
   let inspecting = false;
   let width, height, render, lastTime, frame, lastFocus;
+  let spinFrame, lastDraw, restingCamera, recordBounds;
   let panX = 0, panY = 0, x = 0, y = 0, progress = 0, target = 0;
 
   function view(zoom) {
@@ -71,6 +73,7 @@
       project(paperCentre.map((v,i) => v-(across[i]+down[i])/2)),
       project(across,true), project(down,true)
     ];
+    let offsetX = 0, offsetY = 0, stillScale = 1;
     if (!render) {
       // The fallback is a still render made from this starting camera.
       const centre = project(focus);
@@ -78,6 +81,9 @@
       const tx = -slide-x*width*.032*(1-zoom), ty = -y*height*.032*(1-zoom);
       const ox = tx+(width/2-centre[0]/centre[2])*scale*zoom;
       const oy = ty+(height/2-centre[1]/centre[2])*scale*zoom;
+      offsetX = ox;
+      offsetY = oy;
+      stillScale = scale;
       poster.style.width = f/.70+'px';
       poster.style.transform = `translate(-50%,-50%) translate(${ox}px,${oy}px) scale(${scale})`;
       for (const v of [tl,dx,dy,...sheet]) {
@@ -102,7 +108,16 @@
       return 'matrix3d('+[a[0]+fit,a[1],0,a[2], b[0],b[1]+fit,0,b[2], 0,0,1,0,
         tl[0]*factor,tl[1]*factor,0,1].join(',')+')';
     }
-    return { matrix,eye,transform,sheet, paperFocus: inspecting ? zoom : 0 };
+    // Object controls share the room camera and the still image's pan offset.
+    function place(node, origin, horizontal, vertical) {
+      const axes = [project(origin), project(horizontal,true), project(vertical,true)];
+      for (const v of axes) {
+        v[0] = (v[0]-width*.5*v[2])*stillScale+(width*.5+offsetX)*v[2];
+        v[1] = (v[1]-height*.5*v[2])*stillScale+(height*.5+offsetY)*v[2];
+      }
+      node.style.transform = transform(1,1,0,axes);
+    }
+    return { matrix,eye,transform,sheet,place, paperFocus: inspecting ? zoom : 0 };
   }
 
   function paint() {
@@ -111,7 +126,12 @@
     const camera = view(zoom);
     const lit = body.classList.contains('ready');
     camera.paperHover = body.dataset.view === 'room' && paper.matches(':hover, :focus-visible, :active');
-    render?.(camera, lit ? 1 : 0, width, height);
+    if (!zoom) {
+      restingCamera = camera;
+      recordBounds = null;
+    }
+    if (!zoom || !render) props.place(camera.place);
+    render?.(camera, lit ? 1 : 0, width, height, props);
     if (!zoom || (inspecting && !render)) {
       paper.style.transform = camera.transform(paperWidth*1000,paperHeight*1000,0,camera.sheet);
     }
@@ -161,12 +181,28 @@
     x = ease(x,panX);
     y = ease(y,panY);
     progress = reduced.matches ? target : clamp(progress+(target ? dt/985 : -dt/860));
+    const animating = props.update(time, !progress && !target);
     paint();
+    lastDraw = time;
     if (progress === target && body.dataset.view === 'moving') settle();
-    if (progress !== target || x !== panX || y !== panY) frame = requestAnimationFrame(tick);
+    if (progress !== target || x !== panX || y !== panY || animating) frame = requestAnimationFrame(tick);
+    else if (!target && !progress && render && props.spinning) spinFrame = requestAnimationFrame(spin);
+  }
+  // When only the record moves, reuse the projected controls and camera.
+  // Pause drawing behind a shut lid or the desktop. Phase follows elapsed time.
+  function spin(time) {
+    if (frame || !render || target || !props.spinning) return;
+    if (time-lastDraw >= 32) {
+      props.update(time, true);
+      recordBounds ??= props.disc.getBoundingClientRect();
+      render(restingCamera, body.classList.contains('ready') ? 1 : 0, width, height, props, recordBounds);
+      lastDraw = time;
+    }
+    spinFrame = requestAnimationFrame(spin);
   }
   function wake() {
     if (frame) return;
+    cancelAnimationFrame(spinFrame);
     lastTime = performance.now();
     frame = requestAnimationFrame(tick);
   }
@@ -222,19 +258,25 @@
   let drag;
   body.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch' || !e.isPrimary || body.dataset.view !== 'room' ||
-        width >= .76*height || e.target.closest('button, a')) return;
-    drag = { id: e.pointerId, start: e.clientX, offset: panX };
-    body.setPointerCapture(e.pointerId);
+        width >= .76*height || e.target.closest('.monitor, .paper, a')) return;
+    drag = { id: e.pointerId, start: e.clientX, offset: panX, moved: false };
   });
   body.addEventListener('pointermove', e => {
     if (e.pointerId !== drag?.id) return;
+    if (!drag.moved) {
+      if (Math.abs(drag.start-e.clientX) < 8) return;
+      drag.moved = true;
+      body.setPointerCapture(e.pointerId);
+    }
     const dx = (drag.start - e.clientX) / (.32*width);
     panX = Math.min(1, Math.max(-1, drag.offset + dx));
     wake();
   });
-  body.addEventListener('lostpointercapture', e => {
-    if (e.pointerId === drag?.id) drag = null;
-  });
+  for (const type of ['pointerup','pointercancel']) {
+    window.addEventListener(type, e => {
+      if (e.pointerId === drag?.id) drag = null;
+    });
+  }
   document.documentElement.addEventListener('pointerleave', e => {
     if (e.pointerType !== 'touch') reset();
   });
@@ -254,6 +296,7 @@
       render = await createRoomRenderer(canvas);
       paint();
       body.classList.add('rendering');
+      if (props.spinning) wake();
     } catch (error) {
       console.warn('Using the rendered room:', error);
     }

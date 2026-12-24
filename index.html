@@ -21,6 +21,7 @@
     <script defer src="./js/sound.js"></script>
     <script defer src="./js/desktop-icons.js"></script>
     <script defer src="./js/player.js"></script>
+    <script defer src="./js/room-props.js"></script>
     <script defer src="./js/room-renderer.js"></script>
     <script defer src="./js/main.js"></script>
     <script defer src="./js/start.js"></script>
@@ -30,6 +31,14 @@
     <div class="room" aria-hidden="true">
       <img class="still" draggable="false" alt="" src="./assets/room/desk.webp">
       <canvas class="scene"></canvas>
+    </div>
+    <div class="props">
+      <button type="button" class="vinyl" aria-label="Přehrávání desky" aria-pressed="false"></button>
+      <button type="button" class="lid" aria-label="Víko gramofonu" aria-expanded="true"></button>
+      <span class="lid-front" aria-hidden="true"></span>
+      <span class="lid-side" aria-hidden="true"></span>
+      <button type="button" class="camera" aria-label="Blesk fotoaparátu"></button>
+      <button type="button" class="keys" aria-label="Stisk klávesy"></button>
     </div>
     <div class="projection" inert>
       <div class="screen" tabindex="-1" inert>

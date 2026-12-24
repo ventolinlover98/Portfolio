@@ -1,6 +1,8 @@
-// Blender coordinates, in metres. Only the camera and CRT light change at runtime.
+// Blender coordinates, in metres. Moving parts share the static room buffer.
 async function createRoomRenderer(canvas) {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
+  const gl = canvas.getContext('webgl2', {
+    alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: true
+  });
   if (!gl) throw new Error('WebGL 2 unavailable');
 
   const vertex = `#version 300 es
@@ -10,6 +12,9 @@ async function createRoomRenderer(canvas) {
     layout(location=3) in vec3 normal;
     layout(location=4) in float id;
     uniform mat4 projection;
+    uniform vec2 hinge, spin;
+    uniform float travel[44];
+    out vec2 local;
     out vec3 pos, norm;
     out vec2 tex;
     out vec4 baked;
@@ -18,15 +23,39 @@ async function createRoomRenderer(canvas) {
       pos = point / 6000.;
       norm = normal;
       tex = uv / 2048.;
-      // Four shared bytes encode a lightmap coordinate or per-vertex irradiance.
-      baked = id < 15. ? vec4((lighting.xz + 256. * lighting.yw) / 257., 0., 0.) : lighting;
+      local = vec2(0.);
       material = int(id);
+      if (id >= 64.) {
+        material = 12;
+        float press = travel[int(id)-64];
+        pos += vec3(0., .0015, -.0085)*press;
+        local.x = press;
+      } else if (material == 37) {
+        // Rotate the cover about the rear hinge, including its bevel normals.
+        vec2 back = vec2(-.14548,.98936);
+        vec2 deck = pos.xy-vec2(-.575,.437);
+        local = vec2(dot(deck,vec2(back.y,-back.x)),pos.z-.81);
+        mat2 turn = mat2(hinge.x,hinge.y,-hinge.y,hinge.x);
+        vec2 arm = vec2(dot(deck,back)-.176,pos.z-.795);
+        vec2 delta = turn*arm-arm;
+        pos += vec3(back*delta.x,delta.y);
+        vec2 face = vec2(dot(norm.xy,back),norm.z);
+        delta = turn*face-face;
+        norm += vec3(back*delta.x,delta.y);
+      } else if (pos.z > .8 && (material == 35 || material == 28 || material == 39 || material == 36)) {
+        vec2 spindle = vec2(-.62438,.43458);
+        local = pos.xy-spindle;
+        pos.xy = spindle + mat2(spin.x,-spin.y,spin.y,spin.x)*local;
+      }
+      // Four shared bytes encode a lightmap coordinate or per-vertex irradiance.
+      baked = material < 15 ? vec4((lighting.xz + 256. * lighting.yw) / 257., 0., 0.) : lighting;
       gl_Position = projection * vec4(pos, 1.);
     }`;
   const fragment = `#version 300 es
     precision highp float;
     in vec3 pos, norm;
     in vec2 tex;
+    in vec2 local;
     in vec4 baked;
     flat in int material;
     uniform vec3 camera;
@@ -58,8 +87,14 @@ async function createRoomRenderer(canvas) {
       }
       if (material == 3) albedo = vec3(.183, .175, .195);
       if (material == 19 || material == 20) {
-        vec2 uv = clamp(tex*vec2(1.,-1.)+vec2(0.,1.),.018,.982);
-        albedo = texture(surfaces,(vec2(tile.xy)+uv*float(tile.z))/1024.).rgb;
+        // Soften the two prints by a couple of texels, leaving the frames sharp.
+        vec2 uv = clamp(tex*vec2(1.,-1.)+vec2(0.,1.),.03,.97);
+        vec2 centre = (vec2(tile.xy)+uv*float(tile.z))/1024.;
+        vec2 d = vec2(2.1, .9)/1024.;
+        vec2 e = vec2(-d.y,d.x);
+        albedo = .24*texture(surfaces,centre).rgb + .19*(
+          texture(surfaces,centre+d).rgb + texture(surfaces,centre-d).rgb +
+          texture(surfaces,centre+e).rgb + texture(surfaces,centre-e).rgb);
       }
       vec4 irradiance = material < 15 ? texture(light, baked.xy) : baked;
       vec3 n = normalize(norm);
@@ -86,11 +121,21 @@ async function createRoomRenderer(canvas) {
         }
         if (material == 37) {
           // A soft warm reflection across the smoked turntable cover.
-          vec2 uv = vec2(dot(pos.xy-vec2(-.575,.437),vec2(.989,.145)),pos.z-.81);
+          vec2 uv = local;
           float stripe = 1.-smoothstep(.015,.065,abs(uv.x+.58*uv.y-.22));
           float edge = smoothstep(.184,.207,abs(uv.x)) + smoothstep(.297,.322,uv.y);
           color = vec3(.135,.122,.151)+vec3(.09,.073,.06)*stripe
             +vec3(.1,.085,.075)*edge+uv.y*.14 + .09*abs(n.z);
+        }
+        if (material == 12) color *= 1.-.26*local.x;
+        if (material == 35 && pos.z > .8) {
+          float radius = length(local);
+          float glint = smoothstep(.91,1.,abs(dot(local,vec2(.89,.456)))/radius);
+          color += vec3(.91,.83,1.)*(.018+.016*cos(radius*840.)+.092*glint);
+        }
+        if (material == 39 && pos.z > .8 && local.x > .008 && abs(local.y) < .008) {
+          // A small off-centre print makes the rotation legible even on phones.
+          color = vec3(.91,.74,.5);
         }
         if (material == 16) {
           vec3 lens = pos-vec3(-.4546,-.0157,.80562);
@@ -140,6 +185,7 @@ async function createRoomRenderer(canvas) {
 
   const paperFocus = uniform('paperFocus');
   const paperEdge = uniform('paperEdge');
+  const hinge = uniform('hinge'), spin = uniform('spin'), travel = uniform('travel[0]');
   async function image(url) {
     const img = new Image();
     img.src = url;
@@ -154,9 +200,18 @@ async function createRoomRenderer(canvas) {
     image('./assets/room/surfaces.webp'), image('./assets/room/light.webp')
   ]);
   const [vertices, count] = new Uint32Array(geometry, 0, 2);
+  // Tag keycaps once in the unused range of the material byte. Their original
+  // UVs and baked shading stay intact. No additional mesh or network request.
+  const bytes = new Uint8Array(geometry, 8, 18*vertices);
+  const coords = new Int16Array(geometry, 8, 9*vertices);
+  for (let i=0; i<vertices; i++) {
+    if (bytes[18*i+17] !== 12) continue;
+    const key = keyAt(coords[9*i]/6,coords[9*i+1]/6);
+    if (key !== -1) bytes[18*i+17] = 64+key;
+  }
   // One interleaved buffer and one draw call for the whole room.
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(geometry, 8, 18*vertices), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(geometry, 8 + 18*vertices, count), gl.STATIC_DRAW);
   function attribute(index, size, type, offset, normalized = false) {
@@ -180,7 +235,7 @@ async function createRoomRenderer(canvas) {
   texture(0, 'surfaces', surfaces, gl.LINEAR);
   texture(1, 'light', light, gl.LINEAR);
 
-  return (view, strength, width, height) => {
+  return (view, strength, width, height, props, region) => {
     const scale = Math.min(devicePixelRatio, 1440/width, 1080/height);
     const w = Math.round(width * scale), h = Math.round(height * scale);
     if (canvas.width !== w || canvas.height !== h) {
@@ -188,12 +243,23 @@ async function createRoomRenderer(canvas) {
       canvas.height = h;
       gl.viewport(0, 0, w, h);
     }
+    // Keep the rest of the last frame when only the vinyl is spinning.
+    // Scissor also limits the depth clear, so the stylus stays above the disc.
+    if (region) {
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(Math.floor(region.left*scale)-3, h-Math.ceil(region.bottom*scale)-3,
+        Math.ceil(region.width*scale)+6, Math.ceil(region.height*scale)+6);
+    }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(projection, false, view.matrix);
     gl.uniform3fv(camera, view.eye);
     gl.uniform1f(power, strength);
+    gl.uniform2f(hinge, Math.cos(props.tilt), Math.sin(props.tilt));
+    gl.uniform2f(spin, Math.cos(props.angle), Math.sin(props.angle));
+    gl.uniform1fv(travel, props.keys);
     gl.uniform1f(paperFocus, view.paperFocus);
     gl.uniform1f(paperEdge, view.paperHover ? Math.max(1.35, 1.8*scale) : 0);
     gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+    if (region) gl.disable(gl.SCISSOR_TEST);
   };
 }
