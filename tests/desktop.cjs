@@ -14,7 +14,12 @@ async function checkManual(page, win, action) {
   const top = () => reader.evaluate(el => el.scrollTop);
   await action(win.locator('[data-project="classic-fitness"]'));
   assert.equal(await reader.locator('.reader-page').count(), 18);
-  await reader.locator('img').first().evaluate(img => img.decode());
+  const cover = reader.locator('img').first();
+  assert.match(await cover.getAttribute('src'), /\/01\.avif$/);
+  assert.equal(await cover.evaluate(async img => {
+    await img.decode();
+    return img.naturalWidth;
+  }), 1800);
   assert(await reader.locator('video').evaluateAll(videos =>
     videos.length === 2 && videos.every(v => !v.src && v.loop && v.muted && v.playsInline)));
   const initial = await thumb.boundingBox();
@@ -85,7 +90,12 @@ async function check(browser, width, height) {
   });
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
-  page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
+  page.on('response', r => {
+    if (r.status() >= 400) {
+      console.error(r.status(), r.url());
+      errors.push(r.url());
+    }
+  });
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.setDefaultTimeout(7000);
   const globe = page.locator('[data-icon="globe"]');

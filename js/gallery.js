@@ -204,7 +204,9 @@
       media.decoding = 'async';
       media.draggable = false;
     }
-    nearby.observe(media);
+    // The cover is always visible on entry. Start it before the first observer callback.
+    if (number === 1) media.src = media.dataset.src;
+    else nearby.observe(media);
     pages.append(page);
     picker.add(new Option(number + '. ' + title));
   }
