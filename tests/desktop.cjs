@@ -7,6 +7,45 @@ const { chromium } = require('playwright-core');
 const url = process.argv[2] || 'http://127.0.0.1:4173/';
 const sizes = [[1920, 1080], [1366, 768], [1024, 768], [768, 1024], [390, 844], [360, 800]];
 
+async function checkManual(page, win, action) {
+  const reader = win.locator('.reader');
+  const rail = win.locator('.gallery-rail');
+  const thumb = rail.locator('.scroll-thumb');
+  const top = () => reader.evaluate(el => el.scrollTop);
+  await action(win.locator('[data-project="classic-fitness"]'));
+  assert.equal(await reader.locator('.reader-page').count(), 18);
+  await reader.locator('img').first().evaluate(img => img.decode());
+  assert(await reader.locator('video').evaluateAll(videos =>
+    videos.length === 2 && videos.every(v => !v.src && v.loop && v.muted && v.playsInline)));
+  const initial = await thumb.boundingBox();
+  await action(rail.getByLabel('Posunout dolů'));
+  assert(await top() > 0);
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowDown');
+  assert(await top() > 0);
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await top(), 0);
+  if (page.viewportSize().width === 1366) {
+    const x = initial.x + initial.width / 2;
+    await page.mouse.move(x, initial.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(x - 80, initial.y + 205);
+    await page.mouse.up();
+    assert(await top() > 500);
+  }
+  for (const index of [15, 16]) {
+    await win.locator('.page-picker select').selectOption({ index });
+    await page.waitForFunction(i => {
+      const v = document.querySelectorAll('#graphics video')[i];
+      return v.currentTime > 0 && !v.paused && v.videoWidth === 1800;
+    }, index - 15, { timeout: 15000 });
+    assert((await thumb.boundingBox()).y > initial.y + 100);
+  }
+  await action(win.locator('.projects-back'));
+  assert.equal(await reader.locator('video').count(), 0);
+  assert(await win.locator('.project-grid').isVisible());
+}
+
 async function checkGalleries(page, action) {
   const desktop = page.locator('.desktop');
   const before = await desktop.boundingBox();
@@ -26,6 +65,10 @@ async function checkGalleries(page, action) {
       assert(sheet.width >= screen.width - 48 && sheet.height >= screen.height - 94);
       assert.equal(await win.locator('.titlebar button').count(), 1);
       assert(await win.locator('svg').evaluateAll(nodes => nodes.every(svg => svg.getBBox().width > 0)));
+      if (id === 'graphics' && !attempt) {
+        await win.locator('.project img').first().evaluate(img => img.decode());
+        if ([1366, 390].includes(page.viewportSize().width)) await checkManual(page, win, action);
+      }
       await action(win.getByRole('button', { name: 'Zavřít' }));
       assert.deepEqual(await desktop.boundingBox(), before);
       assert(await taskbar.isVisible() && await leave.isVisible());
@@ -141,7 +184,7 @@ async function check(browser, width, height) {
   }
   await ready();
   assert(await page.evaluate(() => document.fonts.check('30px "World Pixel"') &&
-    [...document.images].every(img => img.complete && img.naturalWidth > 0)));
+    [...document.images].every(img => img.loading === 'lazy' || (img.complete && img.naturalWidth > 0))));
   assert(await win.isHidden());
   assert.equal(await task.count(), 0);
   await checkIcons(page, touch, width === 360);

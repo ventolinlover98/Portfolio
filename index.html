@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="./css/icon-animations.css">
     <link rel="stylesheet" href="./css/crt.css">
     <link rel="stylesheet" href="./css/room.css?v=lamp-1">
-    <link rel="stylesheet" href="./css/gallery.css?v=fullscreen-1">
+    <link rel="stylesheet" href="./css/gallery.css?v=manual-1">
     <script defer src="./js/window-manager.js?v=galleries"></script>
     <script defer src="./js/sound.js"></script>
     <script defer src="./js/desktop-icons.js"></script>
@@ -25,6 +25,7 @@
     <script defer src="./js/room-props.js?v=right-1"></script>
     <script defer src="./js/room-renderer.js?v=climb-2"></script>
     <script defer src="./js/main.js"></script>
+    <script defer src="./js/gallery.js?v=manual-1"></script>
     <script defer src="./js/start.js"></script>
     <script defer src="./js/room.js?v=climb-2"></script>
   </head>
@@ -107,12 +108,7 @@
             </header>
             <svg class="gallery-menu" aria-hidden="true"><use href="./assets/gallery.svg#menu"/></svg>
             <div class="gallery-sheet">
-              <div class="window-body"></div>
-              <div class="gallery-rail" aria-hidden="true">
-                <svg><use href="./assets/gallery.svg#up"/></svg>
-                <span></span>
-                <svg><use href="./assets/gallery.svg#down"/></svg>
-              </div>
+              <div class="window-body" id="school-content"></div>
             </div>
           </section>
           <section class="window gallery" hidden data-maximized id="graphics" role="dialog"
@@ -124,15 +120,44 @@
               <button type="button" class="close" data-action="close" aria-label="Zavřít"></button>
             </header>
             <svg class="gallery-menu" aria-hidden="true"><use href="./assets/gallery.svg#menu"/></svg>
+            <div class="reader-tools" role="group" aria-label="Ovládání manuálu" hidden>
+              <button type="button" class="projects-back">Zpět</button>
+              <div>
+                <button type="button" class="page-prev" aria-label="Předchozí strana"></button>
+                <label class="page-picker">
+                  <span aria-hidden="true"></span>
+                  <select aria-label="Přejít na stranu"></select>
+                </label>
+                <button type="button" class="page-next" aria-label="Další strana"></button>
+              </div>
+              <div>
+                <button type="button" class="zoom-out" aria-label="Oddálit">−</button>
+                <button type="button" class="zoom-in" aria-label="Přiblížit">+</button>
+              </div>
+            </div>
             <div class="gallery-sheet">
-              <div class="window-body"></div>
-              <div class="gallery-rail" aria-hidden="true">
-                <svg><use href="./assets/gallery.svg#up"/></svg>
-                <span></span>
-                <svg><use href="./assets/gallery.svg#down"/></svg>
+              <div class="window-body" id="graphics-content">
+                <div class="project-grid">
+                  <button type="button" class="project" data-project="classic-fitness">
+                    <img loading="lazy" decoding="async" draggable="false" alt=""
+                         src="./assets/graphics/classic-fitness/cover.webp" width="900" height="636">
+                    <span>Classic Fitness</span>
+                    <small>Manuál vizuální identity</small>
+                  </button>
+                </div>
+                <div class="reader" id="project-reader" hidden tabindex="0" role="region"></div>
               </div>
             </div>
           </section>
+          <template id="gallery-scrollbar">
+            <div class="gallery-rail">
+              <button type="button" aria-label="Posunout nahoru"><svg aria-hidden="true"><use href="./assets/gallery.svg#up"/></svg></button>
+              <div class="scroll-track" role="scrollbar" aria-label="Svislé posouvání" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span class="scroll-thumb"></span>
+              </div>
+              <button type="button" aria-label="Posunout dolů"><svg aria-hidden="true"><use href="./assets/gallery.svg#down"/></svg></button>
+            </div>
+          </template>
           <section class="window player" hidden id="video" role="dialog" aria-labelledby="video-title" data-task="Video">
             <header class="titlebar" tabindex="0" role="group" aria-label="Přesunout okno šipkami">
               <h1 id="video-title" lang="en" aria-label="Hey, it's me:)">

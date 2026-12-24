@@ -1,0 +1,300 @@
+(() => {
+  // The actual scrollTop is the single source of truth for both the grid and the reader.
+  function installScrollbar(win) {
+    const sheet = win.querySelector('.gallery-sheet');
+    const content = sheet.querySelector('.window-body');
+    const rail = document.getElementById('gallery-scrollbar').content.firstElementChild.cloneNode(true);
+    sheet.append(rail);
+    const track = rail.querySelector('.scroll-track');
+    const thumb = track.firstElementChild;
+    const [up, down] = rail.querySelectorAll('button');
+    let viewport = content;
+    let limit = 0, travel = 0, drag, timer;
+
+    function sync() {
+      const ratio = limit ? Math.max(0, Math.min(1, viewport.scrollTop / limit)) : 0;
+      thumb.style.transform = 'translateY(' + ratio * travel + 'px)';
+      track.setAttribute('aria-valuenow', Math.round(100 * ratio));
+      up.disabled = ratio <= 0;
+      down.disabled = ratio >= 1;
+    }
+
+    function measure() {
+      const height = track.clientHeight;
+      limit = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+      const size = Math.min(height, Math.max(36, height * viewport.clientHeight / (viewport.scrollHeight || 1)));
+      travel = limit ? height - size : 0;
+      thumb.style.height = limit ? size + 'px' : '';
+      track.tabIndex = limit ? 0 : -1;
+      track.setAttribute('aria-disabled', String(!limit));
+      sync();
+    }
+
+    const observer = new ResizeObserver(measure);
+    function follow(target) {
+      cancel();
+      viewport.removeEventListener('scroll', sync);
+      viewport = target;
+      viewport.addEventListener('scroll', sync);
+      track.setAttribute('aria-controls', viewport.id);
+      observer.disconnect();
+      observer.observe(track);
+      observer.observe(viewport);
+      if (viewport.firstElementChild) observer.observe(viewport.firstElementChild);
+      measure();
+    }
+
+    function cancel() {
+      drag = null;
+      clearTimeout(timer);
+    }
+    rail.addEventListener('pointerdown', event => {
+      if (!limit || !event.isPrimary || event.button !== 0) return;
+      const button = event.target.closest('button');
+      if (button?.disabled) return;
+      event.preventDefault();
+      const handle = button || track;
+      handle.setPointerCapture(event.pointerId);
+      viewport.focus({ preventScroll: true });
+      if (button) {
+        const step = button === up ? -54 : 54;
+        const repeat = () => {
+          if (button.disabled) return;
+          viewport.scrollTop += step;
+          timer = setTimeout(repeat, 58);
+        };
+        viewport.scrollTop += step;
+        timer = setTimeout(repeat, 350);
+      } else if (thumb.contains(event.target)) {
+        drag = { id: event.pointerId, y: event.clientY, top: viewport.scrollTop };
+      } else {
+        viewport.scrollTop += viewport.clientHeight * (event.clientY < thumb.getBoundingClientRect().top ? -.9 : .9);
+      }
+    });
+    track.addEventListener('pointermove', event => {
+      if (drag?.id !== event.pointerId || !travel) return;
+      viewport.scrollTop = drag.top + (event.clientY - drag.y) * limit / travel;
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) rail.addEventListener(type, cancel);
+    window.addEventListener('blur', cancel);
+    window.addEventListener('desktop-leave', cancel);
+    win.addEventListener('windowclose', cancel);
+    rail.addEventListener('click', event => {
+      // Keyboard and assistive activation have no preceding pointerdown.
+      if (event.detail === 0 && event.target.closest('button')) {
+        viewport.scrollTop += event.target.closest('button') === up ? -54 : 54;
+      }
+    });
+    rail.addEventListener('wheel', event => {
+      if (event.ctrlKey || !limit) return;
+      event.preventDefault();
+      viewport.scrollTop += event.deltaY * [1, 18, viewport.clientHeight][event.deltaMode];
+    }, { passive: false });
+    document.addEventListener('keydown', event => {
+      // Reaching an end disables its arrow, which can return focus to the body.
+      if (!limit || !win.hasAttribute('data-active') || document.body.dataset.view !== 'desktop' ||
+          event.defaultPrevented || event.target.matches('select') || event.altKey || event.ctrlKey || event.metaKey) return;
+      const step = { ArrowUp: -54, ArrowDown: 54, PageUp: -viewport.clientHeight * .9,
+        PageDown: viewport.clientHeight * .9, Home: -limit, End: limit }[event.key];
+      if (step === undefined) return;
+      event.preventDefault();
+      viewport.scrollTop += step;
+    });
+    follow(content);
+    return follow;
+  }
+
+  installScrollbar(document.getElementById('school'));
+  const gallery = document.getElementById('graphics');
+  const follow = installScrollbar(gallery);
+  const grid = gallery.querySelector('.project-grid');
+  const tools = gallery.querySelector('.reader-tools');
+  const reader = gallery.querySelector('.reader');
+  const back = tools.querySelector('.projects-back');
+  const prev = tools.querySelector('.page-prev');
+  const next = tools.querySelector('.page-next');
+  const picker = tools.querySelector('select');
+  const counter = tools.querySelector('.page-picker span');
+  const smaller = tools.querySelector('.zoom-out');
+  const larger = tools.querySelector('.zoom-in');
+  const scales = [1, 1.25, 1.5, 2, 2.5, 3];
+  const projects = {
+    'classic-fitness': {
+      pages: [
+        'Obálka', 'Hlavní znak', 'Stavba znaku', 'Varianty loga', 'Ochranná zóna',
+        'Barevné varianty', 'Chybné použití', 'Paleta barev', 'Teko', 'Barlow',
+        'Fotografický styl', 'Permanentka', 'Vizualizace permanentky', 'Instagram',
+        'Tričko a lahev', 'Animace – rotace znaku', 'Animace – písmena a koruna', 'Tiráž'
+      ],
+      photos: [1, 11, 13, 14, 15],
+      videos: [16, 17]
+    }
+  };
+
+  let opener, pages, zoom, current, previousScroll, jumpTop;
+  const playing = new Set();
+
+  function playback(video) {
+    const button = video.nextElementSibling;
+    if (!playing.has(video) || document.hidden || document.body.dataset.view !== 'desktop' ||
+        button.classList.contains('paused')) {
+      video.pause();
+      return;
+    }
+    video.play().catch(error => {
+      // A low-power browser may require a tap even for silent inline video.
+      if (error.name === 'NotAllowedError') showPlay(button, true);
+    });
+  }
+
+  function showPlay(button, paused) {
+    button.classList.toggle('paused', paused);
+    button.setAttribute('aria-label', (paused ? 'Přehrát' : 'Pozastavit') + ' – ' + button.dataset.title);
+  }
+
+  // Preload the next page, but don't start a film for a rounded edge pixel.
+  const nearby = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting || !reader.contains(target)) continue;
+      nearby.unobserve(target);
+      if (!target.src) target.src = target.dataset.src;
+    }
+  }, { root: reader, rootMargin: '100% 0px' });
+  const visible = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!reader.contains(target)) continue;
+      if (isIntersecting) {
+        if (!target.src) target.src = target.dataset.src;
+        playing.add(target);
+      } else {
+        playing.delete(target);
+      }
+      playback(target);
+    }
+  }, { root: reader, rootMargin: '-2px 0px' });
+  window.addEventListener('desktop-leave', () => playing.forEach(video => video.pause()));
+  window.addEventListener('desktop-enter', () => playing.forEach(playback));
+  document.addEventListener('visibilitychange', () => playing.forEach(playback));
+
+  function addPage(path, number, title, project) {
+    const film = project.videos.includes(number);
+    const page = document.createElement('div');
+    page.className = 'reader-page';
+    const media = document.createElement(film ? 'video' : 'img');
+    const extension = film ? '.mp4' : project.photos.includes(number) ? '.avif' : '.svg';
+    media.dataset.src = path + String(number).padStart(2, '0') + extension;
+    page.append(media);
+    if (film) {
+      media.muted = media.defaultMuted = media.loop = media.playsInline = true;
+      media.preload = 'metadata';
+      media.setAttribute('aria-label', title);
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'play-logo';
+      toggle.dataset.title = title;
+      showPlay(toggle, false);
+      toggle.addEventListener('click', () => {
+        showPlay(toggle, !toggle.classList.contains('paused'));
+        playback(media);
+      });
+      page.append(toggle);
+      visible.observe(media);
+    } else {
+      media.alt = number + '. ' + title;
+      media.decoding = 'async';
+      media.draggable = false;
+    }
+    nearby.observe(media);
+    pages.append(page);
+    picker.add(new Option(number + '. ' + title));
+  }
+
+  function select(index) {
+    current = picker.selectedIndex = index;
+    counter.textContent = (index + 1) + ' / ' + pages.childElementCount;
+    prev.disabled = index === 0;
+    next.disabled = index === pages.childElementCount - 1;
+  }
+  function jump(index) {
+    const target = pages?.children[index];
+    if (!target) return;
+    select(index);
+    reader.scrollTop = target.offsetTop - pages.firstElementChild.offsetTop;
+    // On a phone the last two or three pages can share the same scroll position.
+    jumpTop = reader.scrollTop;
+  }
+  function resize(level) {
+    zoom = level;
+    smaller.disabled = level === 0;
+    larger.disabled = level === scales.length - 1;
+    pages.style.setProperty('--zoom', scales[level]);
+    jump(current);
+    reader.scrollLeft = (reader.scrollWidth - reader.clientWidth) / 2;
+  }
+  reader.addEventListener('scroll', () => {
+    if (!pages || reader.scrollTop === jumpTop) return;
+    jumpTop = null;
+    const step = pages.children[1]?.offsetTop - pages.firstElementChild.offsetTop;
+    if (!step) return;
+    const atEnd = reader.scrollTop > 0 && reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 1;
+    const index = atEnd ? pages.childElementCount - 1 : Math.round(reader.scrollTop / step);
+    if (index !== current && pages.children[index]) select(index);
+  });
+  picker.addEventListener('change', () => {
+    jump(picker.selectedIndex);
+    reader.focus({ preventScroll: true });
+  });
+  prev.addEventListener('click', () => jump(current - 1));
+  next.addEventListener('click', () => jump(current + 1));
+  smaller.addEventListener('click', () => resize(zoom - 1));
+  larger.addEventListener('click', () => resize(zoom + 1));
+  gallery.addEventListener('keydown', event => {
+    if (!pages || event.target === picker || event.altKey || event.ctrlKey || event.metaKey) return;
+    const delta = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    jump(current + delta);
+  });
+
+  grid.addEventListener('click', event => {
+    const card = event.target.closest('[data-project]');
+    if (!card || pages) return;
+    const project = projects[card.dataset.project];
+    previousScroll = grid.parentElement.scrollTop;
+    opener = card;
+    reader.setAttribute('aria-label', card.innerText.trim());
+    grid.hidden = true;
+    tools.hidden = reader.hidden = false;
+    pages = document.createElement('div');
+    pages.className = 'reader-pages';
+    reader.append(pages);
+    const path = './assets/graphics/' + card.dataset.project + '/';
+    project.pages.forEach((title, i) => addPage(path, i + 1, title, project));
+    current = 0;
+    resize(0);
+    follow(reader);
+    reader.focus({ preventScroll: true });
+  });
+
+  function closeProject() {
+    if (!pages) return;
+    nearby.disconnect();
+    visible.disconnect();
+    playing.clear();
+    for (const video of reader.querySelectorAll('video')) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+    reader.replaceChildren();
+    picker.replaceChildren();
+    pages = null;
+    tools.hidden = reader.hidden = true;
+    grid.hidden = false;
+    grid.parentElement.scrollTop = previousScroll;
+    follow(grid.parentElement);
+    if (!gallery.hidden) opener.focus({ preventScroll: true });
+  }
+  back.addEventListener('click', closeProject);
+  gallery.addEventListener('windowclose', closeProject);
+})();
