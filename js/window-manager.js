@@ -49,6 +49,7 @@ class WindowManager {
 
     const win = {
       el, bar, task, position: null, minimized: false, motion: null,
+      maximized: el.hasAttribute('data-maximized'),
       listeners: new AbortController()
     };
     const options = { signal: win.listeners.signal };
@@ -129,6 +130,7 @@ class WindowManager {
     if (win === this.#drag?.win) this.#stopDrag();
     if (close) {
       win.el.hidden = true;
+      win.el.removeAttribute('data-active');
       if (win.maximized) this.#maximize(win);
       win.el.dispatchEvent(new Event('windowclose'));
       win.listeners.abort();

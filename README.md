@@ -27,7 +27,7 @@ objektů použij třídu `.interaction-label` s písmem Tereza Hand z autorskéh
 
 ## Ovládání
 
-Na ploše je po zapnutí sedm ikon. **Hello World** a **Video** otevřou svá okna
+Na ploše je po zapnutí sedm ikon. **Hello World**, **Video**, **Školní projekty** a **Grafika** otevřou svá okna
 jedním kliknutím, klepnutím nebo klávesou Enter. Stejně je obnovíš po minimalizaci.
 Ostatní ikony zatím slouží jako animované ukázky. Animaci spustíš najetím myší,
 přidržením prstu nebo přechodem tabulátorem. Při omezení pohybu v systému
@@ -37,7 +37,7 @@ Ikonu přesuň tažením myší nebo prstem. Pokud ji pustíš na obsazeném mí
 přesune se na nejbližší volné místo. Rozložení se přizpůsobí velikosti plochy.
 Po obnovení stránky se ikony vrátí na původní místa.
 
-Okno se přesouvá myší nebo prstem za modrou lištu. Z klávesnice přejdi
+Okno v běžné velikosti se přesouvá myší nebo prstem za modrou lištu. Z klávesnice přejdi
 tabulátorem na lištu a použij šipky. Se Shiftem se okno posune po jednom pixelu.
 Při minimalizaci se okno plynule zúží do své položky ve spodní liště.
 Kliknutím na ni se vrátí na původní místo. Tlačítka X a Hello!
@@ -55,6 +55,14 @@ tlačítko. Nabídku lze ovládat také šipkami, Enterem a klávesou Esc.
 Ikona reproduktoru vlevo nahoře vypíná a zapíná zvuk kliknutí.
 Při první návštěvě je zvuk zapnutý. Prohlížeč si volbu zapamatuje,
 pokud má web povolené místní úložiště.
+
+## Školní projekty a Grafika
+
+Obě galerie se vždy otevírají přes celou pracovní plochu. Křížek okno zavře,
+kliknutí na jeho název ve spodní liště ho skryje nebo znovu zobrazí.
+Ukázky patří v `index.html` do `.window-body` uvnitř `#school` nebo `#graphics`.
+Nabídka a posuvník zatím slouží jako grafika podle `sources/Grafika.svg`.
+Po doplnění obsahu se místo nakresleného posuvníku použije posouvání prohlížeče.
 
 ## Video
 

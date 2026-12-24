@@ -13,11 +13,12 @@
     <link rel="stylesheet" href="./css/desktop.css">
     <link rel="stylesheet" href="./css/windows.css">
     <link rel="stylesheet" href="./css/player.css">
+    <link rel="stylesheet" href="./css/gallery.css">
     <link rel="stylesheet" href="./css/desktop-icons.css">
     <link rel="stylesheet" href="./css/icon-animations.css">
     <link rel="stylesheet" href="./css/crt.css">
     <link rel="stylesheet" href="./css/room.css?v=tonearm-1">
-    <script defer src="./js/window-manager.js"></script>
+    <script defer src="./js/window-manager.js?v=galleries"></script>
     <script defer src="./js/sound.js"></script>
     <script defer src="./js/desktop-icons.js"></script>
     <script defer src="./js/player.js"></script>
@@ -55,7 +56,7 @@
               <span class="art" aria-hidden="true"></span>
               <span class="caption">Ilustrace</span>
             </button>
-            <button type="button" class="shortcut" data-icon="school_hat">
+            <button type="button" class="shortcut" data-icon="school_hat" aria-controls="school">
               <span class="art" aria-hidden="true"></span>
               <span class="caption">Školní projekty</span>
             </button>
@@ -75,7 +76,7 @@
               <span class="art" aria-hidden="true"></span>
               <span class="caption">AI</span>
             </button>
-            <button type="button" class="shortcut" data-icon="paper_picture">
+            <button type="button" class="shortcut" data-icon="paper_picture" aria-controls="graphics">
               <span class="art" aria-hidden="true"></span>
               <span class="caption">Grafika</span>
             </button>
@@ -91,6 +92,42 @@
               <img src="./assets/info.svg" alt="" draggable="false" width="96" height="96">
               <p>Hello world!</p>
               <button type="button" data-action="close">Hello!</button>
+            </div>
+          </section>
+          <section class="window gallery" hidden data-maximized id="school" role="dialog"
+                   aria-labelledby="school-title" data-task="Školní projekty">
+            <header class="titlebar" tabindex="-1">
+              <h1 id="school-title" aria-label="Školní projekty">
+                <svg aria-hidden="true"><use href="./assets/gallery.svg#school"/></svg>
+              </h1>
+              <button type="button" class="close" data-action="close" aria-label="Zavřít"></button>
+            </header>
+            <svg class="gallery-menu" aria-hidden="true"><use href="./assets/gallery.svg#menu"/></svg>
+            <div class="gallery-sheet">
+              <div class="window-body"></div>
+              <div class="gallery-rail" aria-hidden="true">
+                <svg><use href="./assets/gallery.svg#up"/></svg>
+                <span></span>
+                <svg><use href="./assets/gallery.svg#down"/></svg>
+              </div>
+            </div>
+          </section>
+          <section class="window gallery" hidden data-maximized id="graphics" role="dialog"
+                   aria-labelledby="graphics-title" data-task="Grafika">
+            <header class="titlebar" tabindex="-1">
+              <h1 id="graphics-title" aria-label="Grafika">
+                <svg aria-hidden="true"><use href="./assets/gallery.svg#graphics"/></svg>
+              </h1>
+              <button type="button" class="close" data-action="close" aria-label="Zavřít"></button>
+            </header>
+            <svg class="gallery-menu" aria-hidden="true"><use href="./assets/gallery.svg#menu"/></svg>
+            <div class="gallery-sheet">
+              <div class="window-body"></div>
+              <div class="gallery-rail" aria-hidden="true">
+                <svg><use href="./assets/gallery.svg#up"/></svg>
+                <span></span>
+                <svg><use href="./assets/gallery.svg#down"/></svg>
+              </div>
             </div>
           </section>
           <section class="window player" hidden id="video" role="dialog" aria-labelledby="video-title" data-task="Video">

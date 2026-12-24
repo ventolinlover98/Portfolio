@@ -7,6 +7,33 @@ const { chromium } = require('playwright-core');
 const url = process.argv[2] || 'http://127.0.0.1:4173/';
 const sizes = [[1920, 1080], [1366, 768], [1024, 768], [768, 1024], [390, 844], [360, 800]];
 
+async function checkGalleries(page, action) {
+  const desktop = page.locator('.desktop');
+  for (const [icon, name] of [['school_hat', 'Školní projekty'], ['paper_picture', 'Grafika']]) {
+    const shortcut = page.locator(`[data-icon="${icon}"]`);
+    const id = await shortcut.getAttribute('aria-controls');
+    const win = page.locator('#' + id);
+    const task = page.locator('.tasks button');
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await action(shortcut);
+      assert(await page.getByRole('dialog', { name, exact: true }).isVisible());
+      assert.deepEqual(await win.boundingBox(), await desktop.boundingBox());
+      assert.equal(await task.textContent(), name);
+      assert.equal(await win.locator('.titlebar button').count(), 1);
+      assert(await win.locator('svg').evaluateAll(nodes => nodes.every(svg => svg.getBBox().width > 0)));
+      if (attempt === 0) {
+        await action(task);
+        await win.waitFor({ state: 'hidden' });
+        await action(task);
+        await page.waitForSelector('#' + id + '[data-active]:not([inert])');
+        assert.deepEqual(await win.boundingBox(), await desktop.boundingBox());
+      }
+      await action(win.getByRole('button', { name: 'Zavřít' }));
+      assert.equal(await task.count(), 0);
+    }
+  }
+}
+
 async function check(browser, width, height) {
   const touch = width <= 1024;
   const page = await browser.newPage({
@@ -111,6 +138,7 @@ async function check(browser, width, height) {
   assert(await win.isHidden());
   assert.equal(await task.count(), 0);
   await checkIcons(page, touch, width === 360);
+  await checkGalleries(page, action);
   await action(globe);
   await win.waitFor({ state: 'visible' });
   assert.equal(await task.count(), 1);
