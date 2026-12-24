@@ -1,8 +1,15 @@
-/* Keep the pixel artwork at its original proportions as the sheet resizes. */
+/* Use the whole CRT, including the space normally reserved for Esc and Start. */
+.screen:has(.gallery[data-active]) .desktop { inset: 0; }
+.screen:has(.gallery[data-active]) :is(.taskbar, .leave, .desktop > :not(.gallery)) {
+  visibility: hidden;
+}
+
 .gallery {
-  --bar-size: clamp(44px, min(5.78cqw, 8dvh), 78px);
-  --inset: clamp(4px, .7cqw, 12px);
-  --edge-size: clamp(3px, .5cqw, 7px);
+  --bar-size: clamp(34px, min(3.1cqw, 5dvh), 44px);
+  --menu-size: clamp(26px, min(2.5cqw, 4dvh), 34px);
+  --inset: clamp(3px, .3cqw, 5px);
+  --edge-size: clamp(2px, .2cqw, 3px);
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 .gallery svg {
   display: block;
@@ -15,8 +22,8 @@
   height: var(--bar-size);
   flex: none;
   min-height: 0;
-  margin: var(--inset) calc(1.5 * var(--inset)) 0 var(--inset);
-  padding: 0 calc(.15 * var(--bar-size)) 0 1.4cqw;
+  margin: var(--inset) var(--inset) 0;
+  padding: 0 calc(.12 * var(--bar-size)) 0 calc(.22 * var(--bar-size));
 }
 .gallery h1 {
   flex: 1;
@@ -25,24 +32,32 @@
   text-shadow: none;
 }
 .gallery .close {
-  --edge: var(--edge-size);
+  --edge: calc(.09 * var(--bar-size));
+  position: relative;
   width: auto;
   height: 80%;
   aspect-ratio: 1;
 }
+/* Keep the touch target larger than the drawn button. */
+.gallery .close::before {
+  content: "";
+  position: absolute;
+  width: 44px;
+  height: 44px;
+}
 .gallery .gallery-menu {
   flex: none;
-  margin: 0 2.3cqw;
-  width: 95.4cqw;
-  height: var(--bar-size);
-  padding-block: calc(.23 * var(--bar-size));
+  margin: 0 calc(var(--inset) + .26 * var(--bar-size));
+  width: auto;
+  height: var(--menu-size);
+  padding-block: calc(.2 * var(--menu-size));
 }
 .gallery-sheet {
   flex: 1;
   min-height: 0;
   display: flex;
-  margin: 0 calc(1.5 * var(--inset)) calc(1.5 * var(--inset)) var(--inset);
-  border: clamp(2px, .31cqw, 5px) solid;
+  margin: 0 var(--inset) var(--inset);
+  border: 2px solid;
   border-color: var(--shadow) var(--light) var(--light) var(--shadow);
   background: white;
 }
@@ -51,7 +66,7 @@
 /* The SVG rail decorates the empty sheet. Real content uses native scrolling. */
 .gallery-rail { display: none; }
 .gallery .window-body:empty + .gallery-rail {
-  width: clamp(26px, min(5.47cqw, 8dvh), 74px);
+  width: clamp(18px, min(2.1cqw, 3.8dvh), 32px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;

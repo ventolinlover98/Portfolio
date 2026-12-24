@@ -9,27 +9,27 @@ const sizes = [[1920, 1080], [1366, 768], [1024, 768], [768, 1024], [390, 844], 
 
 async function checkGalleries(page, action) {
   const desktop = page.locator('.desktop');
+  const before = await desktop.boundingBox();
+  const screen = await page.locator('.screen').boundingBox();
+  const taskbar = page.locator('.taskbar');
+  const leave = page.locator('.leave');
   for (const [icon, name] of [['school_hat', 'Školní projekty'], ['paper_picture', 'Grafika']]) {
     const shortcut = page.locator(`[data-icon="${icon}"]`);
     const id = await shortcut.getAttribute('aria-controls');
     const win = page.locator('#' + id);
-    const task = page.locator('.tasks button');
     for (let attempt = 0; attempt < 2; attempt++) {
       await action(shortcut);
       assert(await page.getByRole('dialog', { name, exact: true }).isVisible());
-      assert.deepEqual(await win.boundingBox(), await desktop.boundingBox());
-      assert.equal(await task.textContent(), name);
+      assert.deepEqual(await win.boundingBox(), screen);
+      assert(await taskbar.isHidden() && await leave.isHidden());
+      const sheet = await win.locator('.window-body').boundingBox();
+      assert(sheet.width >= screen.width - 48 && sheet.height >= screen.height - 94);
       assert.equal(await win.locator('.titlebar button').count(), 1);
       assert(await win.locator('svg').evaluateAll(nodes => nodes.every(svg => svg.getBBox().width > 0)));
-      if (attempt === 0) {
-        await action(task);
-        await win.waitFor({ state: 'hidden' });
-        await action(task);
-        await page.waitForSelector('#' + id + '[data-active]:not([inert])');
-        assert.deepEqual(await win.boundingBox(), await desktop.boundingBox());
-      }
       await action(win.getByRole('button', { name: 'Zavřít' }));
-      assert.equal(await task.count(), 0);
+      assert.deepEqual(await desktop.boundingBox(), before);
+      assert(await taskbar.isVisible() && await leave.isVisible());
+      assert.equal(await page.locator('.tasks button').count(), 0);
     }
   }
 }

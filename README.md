@@ -58,8 +58,8 @@ pokud má web povolené místní úložiště.
 
 ## Školní projekty a Grafika
 
-Obě galerie se vždy otevírají přes celou pracovní plochu. Křížek okno zavře,
-kliknutí na jeho název ve spodní liště ho skryje nebo znovu zobrazí.
+Obě galerie vyplní celou obrazovku monitoru. Křížek vpravo nahoře vrátí
+pracovní plochu se spodní lištou. Klávesou Esc se dál vracíš ke stolu.
 Ukázky patří v `index.html` do `.window-body` uvnitř `#school` nebo `#graphics`.
 Nabídka a posuvník zatím slouží jako grafika podle `sources/Grafika.svg`.
 Po doplnění obsahu se místo nakresleného posuvníku použije posouvání prohlížeče.
