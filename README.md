@@ -16,7 +16,7 @@ a dál ukazuje stejnou plochu včetně otevřených oken. Stav se resetuje po na
 Kliknutím na papír **O mně** přiblížíš prázdný list. Dalším kliknutím nebo přes Esc se vrátíš ke stolu. Na úzkém mobilním displeji
 lze tažením po volném místě prohlédnout i obě strany stolu.
 
-Černým vypínačem na podstavci krémové lampy vlevo rozsvítíš nebo zhasneš.
+Černým vypínačem na podstavci krémové lampy vpravo za fotkami rozsvítíš nebo zhasneš.
 Lampa zůstane ve zvoleném stavu i po návratu z plochy počítače.
 
 Geometrii z Blenderu ukládá `assets/room/room.bin` s kompresí gzip. WebGL 2 vykreslí

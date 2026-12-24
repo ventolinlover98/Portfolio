@@ -35,7 +35,9 @@
     const focal = Math.max(.79*height, Math.min(1.01*width,1.62*height));
     const shift = (render ? 1-zoom : 0)*Math.min(1, width/height);
     // A small horizontal drag on a narrow phone can reveal either end of the desk.
-    const slide = x * Math.min(.26*width, Math.max(0, .38*height-.5*width)) * (1-zoom);
+    // Leave room for the lamp switch and cord on tall phone displays.
+    const overflow = Math.max(0, .38*height-.5*width);
+    const slide = x * (x > 0 ? overflow : Math.min(.26*width,overflow)) * (1-zoom);
     const start = [.49+x*.075*shift, -1.61, 1.56-y*.035*shift];
     const aim = [-.01+x*.057*shift, .396, .944-y*.039*shift];
     const dir = unit(aim.map((a,i) => a-start[i]));
@@ -280,7 +282,7 @@
     if (!lampPoster) {
       lampPoster = new Image();
       lampPoster.alt = '';
-      lampPoster.src = './assets/room/desk-lit.webp?v=lamp-1';
+      lampPoster.src = './assets/room/desk-lit.webp?v=right-1';
       poster.append(lampPoster);
     }
     paint();

@@ -38,8 +38,8 @@ async function createRoomRenderer(canvas) {
         local.x = press;
       } else if (material == 61) {
         // Rotate the Bakelite switch about its axle, not the entire base.
-        vec3 centre = vec3(-.85946,.36022,.7654);
-        vec3 axis = vec3(.22875,.97348,0.);
+        vec3 centre = vec3(.83055,.68959,.7654);
+        vec3 axis = vec3(-.85169,.52404,0.);
         float a = -.56*rocker;
         vec3 v = pos-centre;
         pos = centre + v*cos(a) + cross(axis,v)*sin(a) + axis*dot(axis,v)*(1.-cos(a));
@@ -58,7 +58,7 @@ async function createRoomRenderer(canvas) {
       } else if (material == 37) {
         // Rotate the cover about the rear hinge, including its bevel normals.
         vec2 back = vec2(-.14548,.98936);
-        vec2 deck = pos.xy-vec2(-.511,.437);
+        vec2 deck = pos.xy-vec2(-.575,.437);
         local = vec2(dot(deck,vec2(back.y,-back.x)),pos.z-.81);
         mat2 turn = mat2(hinge.x,hinge.y,-hinge.y,hinge.x);
         vec2 arm = vec2(dot(deck,back)-.176,pos.z-.795);
@@ -159,7 +159,7 @@ async function createRoomRenderer(canvas) {
         if (material == 12) color *= 1.-.26*local.x;
         if (material == 35 && pos.z > .8) {
           // Concentric grooves are invariant under rotation.
-          float radius = length(pos.xy-vec2(-.56038,.43458));
+          float radius = length(pos.xy-vec2(-.62438,.43458));
           color += vec3(.91,.83,1.)*(.018+.016*cos(radius*840.));
         }
         if (material == 16) {
@@ -185,16 +185,18 @@ async function createRoomRenderer(canvas) {
         // R/G correspond to the open and closed positions of the dust cover.
         vec2 irradiancePair = material < 15 ? texture(lampMap,baked.xy).rg : direct;
         float exposure = mix(irradiancePair.x,irradiancePair.y,lidClosed);
-        vec3 toBulb = vec3(-.8606,.3553,1.060)-pos;
+        vec3 toBulb = vec3(.83486,.68695,1.060)-pos;
         float distance2 = dot(toBulb,toBulb);
         vec3 L = toBulb*inversesqrt(max(.00001,distance2));
         float beam = smoothstep(-.04,.39,L.z);
         vec3 tungsten = vec3(1.,.763,.475);
         float falloff = .34/(distance2+.049);
         float directLight = exposure*falloff*beam;
+        // Soften the brightest part of the pool on the nearby white wall.
+        if (material == 0) directLight /= 1.+.39*directLight;
         // Diffuse bounce from the enamel and the pool of light on the desk.
-        float indirect = .3*exp(-2.8*length(pos-vec3(-.79,.396,.798)));
-        indirect += .22*exp(-3.2*length(pos-vec3(-.87,.961,1.025)));
+        float indirect = .3*exp(-2.8*length(pos-vec3(.801,.602,.798)));
+        indirect += .22*exp(-3.2*length(pos-vec3(.823,.961,1.025)));
         float gloss = max(0.,dot(ray,L));
         float spec = pow(gloss,material==59 || material==9 ? 26. : 9.);
         if (material == 37) {
@@ -216,7 +218,7 @@ async function createRoomRenderer(canvas) {
         float depth = dot(toBulb,eye);
         if (depth > 0.) {
           vec3 halo = toBulb - eye*depth;
-          vec3 tube = vec3(.22875,.97348,0.);
+          vec3 tube = vec3(-.85169,.52404,0.);
           tube -= eye*dot(tube,eye);
           halo += tube*clamp(-dot(halo,tube)/max(.001,dot(tube,tube)),-.063,.063);
           color += lamp*vec3(.39,.228,.076)*exp(-29.*length(halo));
@@ -262,12 +264,12 @@ async function createRoomRenderer(canvas) {
     return img;
   }
   const [geometry, surfaces, light, lampMap] = await Promise.all([
-    fetch('./assets/room/room.bin?v=lid-2').then(r => {
+    fetch('./assets/room/room.bin?v=right-1').then(r => {
       if (!r.ok) throw new Error('Missing room geometry');
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),
-    image('./assets/room/surfaces.webp'), image('./assets/room/light.webp?v=lid-2'),
-    image('./assets/room/lamp.webp?v=lid-2')
+    image('./assets/room/surfaces.webp'), image('./assets/room/light.webp?v=right-1'),
+    image('./assets/room/lamp.webp?v=right-1')
   ]);
   const [vertices, count] = new Uint32Array(geometry, 0, 2);
   // Tag keycaps once in the unused range of the material byte. Their original

@@ -28,7 +28,7 @@ function createRoomProps(wake, reduced) {
   let held = -1, released = 0, pressed = 0;
   let closed = false, position = 0, tilt = 0, last;
   let playing = false, cue = 0;
-  const pivot = [-.383923,.555397,.8229];
+  const pivot = [-.447923,.555397,.8229];
   const arm = new Float32Array([1,0,0, 0,1,0, 0,0,1]);
   let lampOn = false, switchTravel = 0, light = 0;
 
@@ -96,7 +96,7 @@ function createRoomProps(wake, reduced) {
   const deckAngle = .146;
   const c = Math.cos(deckAngle), s = Math.sin(deckAngle);
   const across = [c*.001,s*.001,0];
-  const deck = (x,y,z) => [-.511+x*c-y*s,.437+x*s+y*c,z];
+  const deck = (x,y,z) => [-.575+x*c-y*s,.437+x*s+y*c,z];
   // Lift the stylus before swinging in, then lower it to the record surface.
   // A single reversible path keeps rapid play/pause clicks continuous.
   function ease(t) {
@@ -119,7 +119,7 @@ function createRoomProps(wake, reduced) {
   }
   function place(project, still) {
     // A generous hit target centred on the physical toggle at the base.
-    project(lamp,[-.931,.36,.905],[.001,0,0],[0,0,-.001]);
+    project(lamp,[.777,.69,.898],[.001,0,0],[0,0,-.001]);
     project(camera,[-.616,.008,.88],[.000802,.000598,0],[0,0,-.001]);
     project(keyboard,[-.168,.314,.794],[.001,0,0],[0,-.001,-.00019]);
     project(disc,deck(-.1992,.1548,.819),across,[s*.001,-c*.001,0]);
