@@ -39,15 +39,6 @@ body[data-view="moving"] { cursor: none; }
 .scene { opacity: 0; image-rendering: pixelated; }
 .rendering .scene { opacity: 1; }
 .rendering .still { visibility: hidden; }
-.rendering .figure-blur:not([hidden]) {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: .84em;
-  height: 1.24em;
-  backdrop-filter: blur(.027em);
-  mask-image: radial-gradient(ellipse closest-side, #000 68%, transparent);
-}
 
 .projection, .monitor, .bloom {
   position: absolute;

@@ -205,8 +205,8 @@ async function check(browser, width, height) {
   await command('credits');
   assert(await page.locator('#credits').isVisible());
   const sources = page.locator('#credits li .source');
-  assert.equal(await sources.count(), 18);
-  assert.equal(await sources.evaluateAll(links => new Set(links.map(a => a.href)).size), 18);
+  assert.equal(await sources.count(), 14);
+  assert.equal(await sources.evaluateAll(links => new Set(links.map(a => a.href)).size), 14);
   await sources.last().scrollIntoViewIfNeeded();
   assert(await sources.last().isVisible());
   if (width === 360 || width === 1366) {

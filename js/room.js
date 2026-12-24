@@ -4,14 +4,6 @@
   const body = document.body;
   const canvas = document.querySelector('.scene');
   const poster = document.querySelector('.still');
-  // The two shelf figures share the camera projection. Soften their silhouettes
-  // locally without running a full-screen blur pass over the WebGL scene.
-  const figures = [[-.328,.761,1.523],[.211,.772,1.512]].map(top => {
-    const veil = document.createElement('span');
-    veil.className = 'figure-blur';
-    canvas.after(veil);
-    return { top, veil };
-  });
   const paper = document.querySelector('.paper');
   const note = document.querySelector('#about');
   const enter = document.querySelector('.monitor');
@@ -71,15 +63,6 @@
     function project(point, vector=false) {
       const [a,b,z] = rows.map(row => dot(row,point)+(vector ? 0 : row[3]));
       return [a*f+z*(width/2-(render ? slide : 0)), z*height/2-b*f, z];
-    }
-    if (render) for (const { top, veil } of figures) {
-      const [x,y,z] = project(top);
-      const [,base,depth] = project([top[0],top[1],1.398]);
-      veil.hidden = z <= 0 || depth <= 0 || base/depth < 0;
-      if (veil.hidden) continue;
-      const size = base/depth - y/z;
-      veil.style.transform = `translate(${x/z}px,${y/z+size/2}px) translate(-50%,-50%)`;
-      veil.style.fontSize = size+'px';
     }
     const tl = project(glass), dx = project([.3474,0,0],true), dy = project([0,0,-.2268],true);
     const c = Math.cos(paperAngle), s = Math.sin(paperAngle);
