@@ -256,6 +256,10 @@
     panX = Math.min(1, Math.max(-1, drag.offset + dx));
     wake();
   });
+  // A native fling after a room pan can consume the next tap on the switch.
+  body.addEventListener('touchmove', e => {
+    if (drag?.moved && e.touches.length === 1 && e.cancelable) e.preventDefault();
+  }, {passive:false});
   for (const type of ['pointerup','pointercancel']) {
     window.addEventListener(type, e => {
       if (e.pointerId === drag?.id) drag = null;

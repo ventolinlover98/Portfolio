@@ -289,6 +289,23 @@ async function check(browser, width, height) {
     await page.waitForSelector('body[data-view="room"]:not(.ready)', { timeout: 15000 });
     assert(await page.locator('.screen').isHidden());
   }
+  if (width === 360) {
+    // Reveal the right edge in one quick swipe. The very first tap must toggle the lamp.
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction(() => document.querySelector('.lamp').getBoundingClientRect().right > innerWidth);
+    const cdp = await page.context().newCDPSession(page);
+    const swipe = (type, x) => cdp.send('Input.dispatchTouchEvent', {
+      type, touchPoints: x == null ? [] : [{ x, y: 110 }]
+    });
+    await swipe('touchStart', 330);
+    for (const x of [270, 210, 150, 90, 30]) await swipe('touchMove', x);
+    await swipe('touchEnd');
+    await cdp.detach();
+    const lamp = page.locator('.lamp');
+    await page.waitForFunction(() => document.querySelector('.lamp').getBoundingClientRect().right <= innerWidth);
+    await action(lamp);
+    assert.equal(await lamp.getAttribute('aria-pressed'), 'true');
+  }
   assert.deepEqual(errors, []);
   console.log('Passed', width, height, touch ? 'touch' : 'mouse');
   await page.close();
