@@ -105,8 +105,9 @@ function createRoomProps(wake, reduced) {
   }
   function poseArm() {
     const yaw = deckAngle - .55*ease((cue-.2)/.58);
-    // The grooves sit 8.7 mm above the stylus at rest.
-    const lift = .091*ease(cue/.2) - .0533*ease((cue-.78)/.22);
+    // Keep clearance under the closed cover even if it shuts mid-swing.
+    // The final pitch still seats the stylus 8.7 mm above its rest height.
+    const lift = .078*ease(cue/.2) - .0403*ease((cue-.78)/.22);
     const x = Math.cos(yaw), y = Math.sin(yaw);
     const a = Math.cos(lift), b = Math.sin(lift);
     // Rotate around the deck's local X axis, then swing around world Z.

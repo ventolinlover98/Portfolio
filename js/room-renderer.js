@@ -17,7 +17,7 @@ async function createRoomRenderer(canvas) {
     uniform mat3 arm;
     uniform vec3 pivot;
     uniform float travel[44];
-    uniform float rocker;
+    uniform float rocker, lidClosed;
     out vec2 local;
     out vec2 direct;
     out vec3 pos, norm;
@@ -45,6 +45,12 @@ async function createRoomRenderer(canvas) {
         pos = centre + v*cos(a) + cross(axis,v)*sin(a) + axis*dot(axis,v)*(1.-cos(a));
         norm = norm*cos(a) + cross(axis,norm)*sin(a) + axis*dot(axis,norm)*(1.-cos(a));
       } else if (material == 57) {
+        // The opaque cover fully encloses the arm and its counterweight.
+        // Keep tracking the play position in JS while the cover is shut.
+        if (lidClosed >= 1.) {
+          gl_Position = vec4(0.,0.,2.,1.);
+          return;
+        }
         // The arm and counterweight share the deck texture and bearing.
         material = 15;
         pos = pivot + arm*(pos-pivot);
@@ -256,12 +262,12 @@ async function createRoomRenderer(canvas) {
     return img;
   }
   const [geometry, surfaces, light, lampMap] = await Promise.all([
-    fetch('./assets/room/room.bin?v=lamp-1').then(r => {
+    fetch('./assets/room/room.bin?v=lid-2').then(r => {
       if (!r.ok) throw new Error('Missing room geometry');
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),
-    image('./assets/room/surfaces.webp'), image('./assets/room/light.webp?v=lamp-1'),
-    image('./assets/room/lamp.webp?v=lamp-1')
+    image('./assets/room/surfaces.webp'), image('./assets/room/light.webp?v=lid-2'),
+    image('./assets/room/lamp.webp?v=lid-2')
   ]);
   const [vertices, count] = new Uint32Array(geometry, 0, 2);
   // Tag keycaps once in the unused range of the material byte. Their original
