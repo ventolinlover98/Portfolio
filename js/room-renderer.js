@@ -1,7 +1,7 @@
 // Blender coordinates, in metres. Moving parts share the static room buffer.
 async function createRoomRenderer(canvas) {
   const gl = canvas.getContext('webgl2', {
-    alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: true
+    alpha: false, antialias: false, powerPreference: 'low-power'
   });
   if (!gl) throw new Error('WebGL 2 unavailable');
 
@@ -235,7 +235,7 @@ async function createRoomRenderer(canvas) {
   texture(0, 'surfaces', surfaces, gl.LINEAR);
   texture(1, 'light', light, gl.LINEAR);
 
-  return (view, strength, width, height, props, region) => {
+  return (view, strength, width, height, props) => {
     const scale = Math.min(devicePixelRatio, 1440/width, 1080/height);
     const w = Math.round(width * scale), h = Math.round(height * scale);
     if (canvas.width !== w || canvas.height !== h) {
@@ -243,13 +243,8 @@ async function createRoomRenderer(canvas) {
       canvas.height = h;
       gl.viewport(0, 0, w, h);
     }
-    // Keep the rest of the last frame when only the vinyl is spinning.
-    // Scissor also limits the depth clear, so the stylus stays above the disc.
-    if (region) {
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(Math.floor(region.left*scale)-3, h-Math.ceil(region.bottom*scale)-3,
-        Math.ceil(region.width*scale)+6, Math.ceil(region.height*scale)+6);
-    }
+    // Always present a complete frame. A partial clear can leave a black
+    // rectangle around the record on some WebGL backends.
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(projection, false, view.matrix);
     gl.uniform3fv(camera, view.eye);
@@ -260,6 +255,5 @@ async function createRoomRenderer(canvas) {
     gl.uniform1f(paperFocus, view.paperFocus);
     gl.uniform1f(paperEdge, view.paperHover ? Math.max(1.35, 1.8*scale) : 0);
     gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
-    if (region) gl.disable(gl.SCISSOR_TEST);
   };
 }

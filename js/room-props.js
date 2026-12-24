@@ -121,7 +121,7 @@ function createRoomProps(wake, reduced) {
     return moving && visible;
   }
   return {
-    keys, place, update, disc,
+    keys, place, update,
     get tilt() { return tilt; },
     get angle() { return currentAngle; },
     get spinning() { return playing && !closed; }

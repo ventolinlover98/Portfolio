@@ -27,7 +27,7 @@
   paper.style.height = paperHeight * 1000 + 'px';
   let inspecting = false;
   let width, height, render, lastTime, frame, lastFocus;
-  let spinFrame, lastDraw, restingCamera, recordBounds;
+  let spinFrame, lastDraw, restingCamera;
   let panX = 0, panY = 0, x = 0, y = 0, progress = 0, target = 0;
 
   function view(zoom) {
@@ -126,10 +126,7 @@
     const camera = view(zoom);
     const lit = body.classList.contains('ready');
     camera.paperHover = body.dataset.view === 'room' && paper.matches(':hover, :focus-visible, :active');
-    if (!zoom) {
-      restingCamera = camera;
-      recordBounds = null;
-    }
+    if (!zoom) restingCamera = camera;
     if (!zoom || !render) props.place(camera.place);
     render?.(camera, lit ? 1 : 0, width, height, props);
     if (!zoom || (inspecting && !render)) {
@@ -194,8 +191,7 @@
     if (frame || !render || target || !props.spinning) return;
     if (time-lastDraw >= 32) {
       props.update(time, true);
-      recordBounds ??= props.disc.getBoundingClientRect();
-      render(restingCamera, body.classList.contains('ready') ? 1 : 0, width, height, props, recordBounds);
+      render(restingCamera, body.classList.contains('ready') ? 1 : 0, width, height, props);
       lastDraw = time;
     }
     spinFrame = requestAnimationFrame(spin);
