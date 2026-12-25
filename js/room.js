@@ -288,7 +288,7 @@
     if (!lampPoster) {
       lampPoster = new Image();
       lampPoster.alt = '';
-      lampPoster.src = './assets/room/desk-lit.webp?v=shelf-1';
+      lampPoster.src = './assets/room/desk-lit.webp?v=shelf-2';
       poster.append(lampPoster);
     }
     paint();

@@ -233,12 +233,17 @@ async function createRoomRenderer(canvas) {
           color += lamp*vec3(.39,.228,.076)*exp(-29.*length(halo));
         }
       }
-      // The shelf top is a single quad with vertex lighting. Add contact at the two bases.
+      // The shelf top is a single quad. Add contact shadows under the figures and books.
       if (material == 21 && pos.z > 1.397 && n.z > .99) {
         vec2 killjoy = (pos.xy - vec2(-.328,.765)) / vec2(.055,.042);
         vec2 cole = (pos.xy - vec2(.211,.773)) / vec2(.048,.029);
         float distance2 = min(dot(killjoy,killjoy), dot(cole,cole));
         color *= .48 + .52 * smoothstep(.08,1.3,distance2);
+        // In the books' local frame only the lower edge of the leaning volume touches the shelf.
+        vec2 books = mat2(.9895,.1445,-.1445,.9895) * (pos.xy - vec2(-.064,.758));
+        float side = min(abs(books.x+.033)-.022, abs(books.x-.041)-.003);
+        float contact = length(max(vec2(side,abs(books.y-.065)-.065),0.));
+        color *= .39 + .61 * smoothstep(.0,.028,contact);
       }
       if (material == 17 && paperEdge > 0.) {
         // UVs cover only the paper. Measure the inset in screen pixels so
@@ -280,11 +285,11 @@ async function createRoomRenderer(canvas) {
     return img;
   }
   const [geometry, surfaces, light, lampMap, gear] = await Promise.all([
-    fetch('./assets/room/room.bin?v=shelf-1').then(r => {
+    fetch('./assets/room/room.bin?v=shelf-2').then(r => {
       if (!r.ok) throw new Error('Missing room geometry');
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),
-    image('./assets/room/surfaces.webp?v=shelf-1'), image('./assets/room/light.webp?v=shelf-1'),
+    image('./assets/room/surfaces.webp?v=shelf-2'), image('./assets/room/light.webp?v=shelf-2'),
     image('./assets/room/lamp.webp?v=shelf-1'), image('./assets/room/gear.webp?v=climb-1')
   ]);
   const [vertices, count] = new Uint32Array(geometry, 0, 2);

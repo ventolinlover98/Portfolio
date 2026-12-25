@@ -26,8 +26,8 @@ je v RGB osvětlení místnosti a v alfa kanálu příspěvek zapnuté obrazovky
 `lamp.webp` obsahuje předpočítané stíny lampy pro otevřené a zavřené víko
 gramofonu. Drobnější předměty používají světlo uložené přímo ve vrcholech.
 Taška a obě lezečky sdílejí texturu `gear.webp` o rozměrech 256 × 192 px.
-Figurky Killjoy a Cole ZX na polici, osm karet Pokémon na zdi a plechovka
-Bloxy Cola vedle sluchátek využívají volné místo v textuře `surfaces.webp`.
+Figurky Killjoy a Cole ZX, tři svazky mangy na polici, osm karet Pokémon na zdi
+a plechovka Bloxy Cola vedle sluchátek využívají volné místo v textuře `surfaces.webp`.
 Bez WebGL 2 nebo podpory dekomprese se podle stavu vypínače prolínají
 snímky stejné scény `desk.webp` a `desk-lit.webp`.
 Kamera a promítnutí plochy
