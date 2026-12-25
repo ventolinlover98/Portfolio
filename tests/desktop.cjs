@@ -375,8 +375,11 @@ async function check(browser, width, height) {
   await command('credits');
   assert(await page.locator('#credits').isVisible());
   const sources = page.locator('#credits li .source');
-  assert.equal(await sources.count(), 19);
-  assert.equal(await sources.evaluateAll(links => new Set(links.map(a => a.href)).size), 19);
+  assert.equal(await sources.count(), 23);
+  assert.equal(await sources.evaluateAll(links => new Set(links.map(a => a.href)).size), 23);
+  for (const title of ['Pokémon Cards', 'Soda & Energy Drink Pack', 'Valorant Chibi', 'Lego Ninjago']) {
+    assert.match(await sources.filter({ hasText: title }).getAttribute('href'), /^https:\/\/sketchfab\.com\/3d-models\//);
+  }
   for (const [title, id] of [
     ['Retro Table Lamp', 'oEqsp'], ['Hook Rack Hanger', 'pxxOA'],
     ['bag made by untying a coat', 'orFQU'], ['Climbing shoe: OCUN', '6Xnrw'],

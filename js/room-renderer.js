@@ -233,6 +233,13 @@ async function createRoomRenderer(canvas) {
           color += lamp*vec3(.39,.228,.076)*exp(-29.*length(halo));
         }
       }
+      // The shelf top is a single quad with vertex lighting. Add contact at the two bases.
+      if (material == 21 && pos.z > 1.397 && n.z > .99) {
+        vec2 killjoy = (pos.xy - vec2(-.328,.765)) / vec2(.055,.042);
+        vec2 cole = (pos.xy - vec2(.211,.773)) / vec2(.048,.029);
+        float distance2 = min(dot(killjoy,killjoy), dot(cole,cole));
+        color *= .48 + .52 * smoothstep(.08,1.3,distance2);
+      }
       if (material == 17 && paperEdge > 0.) {
         // UVs cover only the paper. Measure the inset in screen pixels so
         // the foreshortened edges stay as thin as the sides at every angle.
@@ -273,12 +280,12 @@ async function createRoomRenderer(canvas) {
     return img;
   }
   const [geometry, surfaces, light, lampMap, gear] = await Promise.all([
-    fetch('./assets/room/room.bin?v=climb-2').then(r => {
+    fetch('./assets/room/room.bin?v=shelf-1').then(r => {
       if (!r.ok) throw new Error('Missing room geometry');
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),
-    image('./assets/room/surfaces.webp'), image('./assets/room/light.webp?v=climb-2'),
-    image('./assets/room/lamp.webp?v=climb-2'), image('./assets/room/gear.webp?v=climb-1')
+    image('./assets/room/surfaces.webp?v=shelf-1'), image('./assets/room/light.webp?v=shelf-1'),
+    image('./assets/room/lamp.webp?v=shelf-1'), image('./assets/room/gear.webp?v=climb-1')
   ]);
   const [vertices, count] = new Uint32Array(geometry, 0, 2);
   // Tag keycaps once in the unused range of the material byte. Their original
