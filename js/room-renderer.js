@@ -285,11 +285,11 @@ async function createRoomRenderer(canvas) {
     return img;
   }
   const [geometry, surfaces, light, lampMap, gear] = await Promise.all([
-    fetch('./assets/room/room.bin?v=shelf-3').then(r => {
+    fetch('./assets/room/room.bin?v=shelf-4').then(r => {
       if (!r.ok) throw new Error('Missing room geometry');
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),
-    image('./assets/room/surfaces.webp?v=shelf-2'), image('./assets/room/light.webp?v=shelf-3'),
+    image('./assets/room/surfaces.webp?v=shelf-4'), image('./assets/room/light.webp?v=shelf-3'),
     image('./assets/room/lamp.webp?v=shelf-1'), image('./assets/room/gear.webp?v=climb-1')
   ]);
   const [vertices, count] = new Uint32Array(geometry, 0, 2);
