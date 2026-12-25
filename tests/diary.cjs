@@ -3,10 +3,9 @@ const assert = require('node:assert/strict');
 const { chromium, firefox, webkit } = require('playwright-core');
 const [, , url = 'http://127.0.0.1:4173/', engine = 'chromium'] = process.argv;
 
-async function checkDemo(section, activate) {
-  await activate(section.locator('[data-demo]'));
-  const phone = section.locator('.phone');
-  const categories = phone.locator('[data-category]');
+async function checkDemo(lists, activate) {
+  const phone = lists.locator('.phone');
+  const categories = phone.locator('button[data-category]');
   await categories.nth(9).waitFor();
   assert.equal(await categories.count(), 10);
   await activate(categories.first());
@@ -22,8 +21,16 @@ async function checkDemo(section, activate) {
   await activate(checkbox);
   await row.getByRole('checkbox', { checked: true }).waitFor();
   await activate(row.locator('[data-delete]'));
-  await activate(section.locator('[data-confirm]'));
+  await activate(phone.locator('[data-confirm]'));
   await row.waitFor({ state: 'detached' });
+
+  await activate(lists.locator('[data-start]'));
+  // The intro may advance by itself. Advance it only if the film is still showing.
+  await phone.locator('.trip-film, [data-skip]').first().waitFor();
+  await phone.evaluate((el) => el.querySelector('.trip-film')?.click());
+  await activate(phone.locator('[data-skip]'));
+  await categories.nth(9).waitFor();
+  assert.equal(await categories.count(), 10);
 }
 
 async function checkReader(win, activate) {
@@ -47,6 +54,12 @@ async function checkReader(win, activate) {
   const prev = tools.locator('.page-prev');
   assert.equal(await picker.locator('option').count(), 4);
   assert(await prev.isDisabled());
+  const cover = sections.first();
+  const poster = cover.locator('.trip-film img');
+  await poster.waitFor();
+  await poster.evaluate((image) => image.decode());
+  assert.match(await poster.getAttribute('src'), /\/splash\.webp(?:\?|$)/);
+  assert.equal(await cover.locator('[data-start]').count(), 0);
   // Check clipping at normal zoom only. Zooming in allows intentional horizontal scrolling.
   for (const element of [reader, tools]) {
     assert(await element.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), 'Horizontal overflow');
@@ -54,15 +67,32 @@ async function checkReader(win, activate) {
   await activate(next);
   await picker.locator('option:nth-child(2):checked').waitFor({ state: 'attached' });
   assert(await reader.evaluate((el) => el.scrollTop > 0));
+  const intro = sections.nth(1);
+  assert.equal(await intro.locator('.trip-steps > div').count(), 4);
+  assert.equal(
+    await intro.locator('button, a[href], input, select, [role="button"], [data-step]').count(),
+    0
+  );
+  assert.doesNotMatch(await intro.innerText(), /Vyber si obrazovku/i);
   await activate(prev);
   await picker.locator('option:first-child:checked').waitFor({ state: 'attached' });
   await picker.selectOption({ index: 3 });
   await tools.locator('.page-next:disabled').waitFor();
+  const art = sections.nth(3);
+  assert.equal(await art.locator('figure').count(), 5);
+  const images = await art
+    .locator('figure img')
+    .evaluateAll((nodes) => nodes.map((img) => new URL(img.src).pathname.split('/').pop()));
+  for (const name of ['homepage.svg', 'logo_appka.svg', 'vyber.svg']) {
+    assert(images.includes(name), 'Missing illustration: ' + name);
+  }
   await picker.selectOption({ index: 0 });
   await activate(tools.locator('.zoom-in'));
   await activate(tools.locator('.zoom-out'));
   await tools.locator('.zoom-out:disabled').waitFor();
-  await checkDemo(sections.first(), activate);
+  await activate(cover.locator('[data-demo]'));
+  await picker.locator('option:nth-child(3):checked').waitFor({ state: 'attached' });
+  await checkDemo(reader.locator('.diary-pages > .trip-lists'), activate);
 }
 
 async function check(browser, width, height) {

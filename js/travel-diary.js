@@ -66,7 +66,8 @@ const intro = [
   ['notes', 'Vítej ve svém cestovním deníčku'],
 ];
 
-const image = (name, alt = '') => `<img draggable="false" alt="${alt}" src="${root}${name}.png">`;
+const image = (name, alt = '', extension = 'png') =>
+  `<img draggable="false" alt="${alt}" src="${root}${name}.${extension}">`;
 const arrow = '<i class="trip-arrow" aria-hidden="true"></i>';
 const label = (n, text) => `<p class="trip-label"><b>0${n}</b> ${text}</p>`;
 const menu = categories
@@ -75,7 +76,7 @@ const menu = categories
       `<button type="button" data-category="${index}">${image(icon)}<span>${title}</span></button>`
   )
   .join('');
-const banner = image('homepage', 'Přidávej položky, na které nesmíš zapomenout, pomocí pluska.');
+const banner = image('homepage', 'Přidávej položky, na které nesmíš zapomenout, pomocí pluska.', 'svg');
 const stepArt = (index) => image(...intro[index]);
 const nextLabel = (index) => (index === intro.length - 1 ? 'Začínáme' : 'Další');
 
@@ -83,30 +84,22 @@ function boards() {
   return `
     <section class="trip-cover" aria-label="Cestovní deníček">
       <div class="trip-text">
-        <p class="trip-kicker"><img src="${root}compass.webp" alt="">Aplikace pro Android</p>
+        <p class="trip-kicker">${image('logo_appka', '', 'svg')}Aplikace pro Android</p>
         <h2>Cestovní<br>deníček</h2>
         <p>Co zařídit před odjezdem, kde přespat a kolik utratit? Deset seznamů pro jednu cestu.</p>
         <div class="trip-actions">
           <button type="button" data-demo>Vyzkoušet aplikaci ${arrow}</button>
-          <button type="button" data-start>Spustit od začátku</button>
         </div>
       </div>
-      <div class="phone" role="group" aria-label="Interaktivní ukázka aplikace"></div>
+      <div class="phone trip-film">
+        <img src="${poster}" alt="Cyklistka projíždí horskou krajinou">
+      </div>
       <p class="trip-caption">Android Studio <i></i> Java <i></i> Room</p>
     </section>
     <section class="trip-intro" aria-label="První spuštění">
-      ${label(2, 'Úvodní obrazovky')}
       <h2>První spuštění</h2>
-      <p>Vyber si obrazovku a pokračuj z ní v aplikaci.</p>
       <div class="trip-steps">
-        ${intro
-          .map(
-            (entry, index) => `
-          <button type="button" data-step="${index}" aria-label="Otevřít obrazovku – ${entry[1]}">
-            ${stepArt(index)}<span>${nextLabel(index)}</span>
-          </button>`
-          )
-          .join('')}
+        ${intro.map((entry, index) => `<div>${image(...entry)}<span>${nextLabel(index)}</span></div>`).join('')}
       </div>
     </section>
     <section class="trip-lists" aria-label="Seznamy na cestu">
@@ -116,7 +109,10 @@ function boards() {
         <p>Vyber kategorii, přidej vlastní položku a odškrtni si ji. Změny zůstanou v ukázce do zavření projektu.</p>
         <div class="trip-icons">${menu}</div>
       </div>
-      <div class="phone" role="group" aria-label="Ukázka seznamu"></div>
+      <div class="trip-app">
+        <div class="phone" role="group" aria-label="Interaktivní ukázka aplikace"></div>
+        <button type="button" data-start>Spustit od začátku</button>
+      </div>
     </section>
     <section class="trip-art" aria-label="Ilustrace">
       <div>${label(4, 'Vizuální prvky')}<h2>Ilustrace</h2></div>
@@ -124,34 +120,34 @@ function boards() {
         <figure>${banner}<figcaption>Úvodní obrázek kategorií</figcaption></figure>
         <figure>${image('plus_pan', 'Cestovatel ukazuje na přidání vzpomínky')}<figcaption>Nápověda pro přidání vzpomínky</figcaption></figure>
         <figure>${image('upload_image', 'Obrázek s horami a symbolem plus')}<figcaption>Přidání fotky</figcaption></figure>
-        <figure><img alt="Kompas" src="${root}compass.webp"><figcaption>Ikona aplikace</figcaption></figure>
-        <figure>${image('vyber', 'Lupa')}<figcaption>Hledání</figcaption></figure>
-        <figure>${image('mracek', 'Obláček s nápisem Načítání')}<figcaption>Načítání</figcaption></figure>
+        <figure>${image('logo_appka', 'Kompas', 'svg')}<figcaption>Ikona aplikace</figcaption></figure>
+        <figure>${image('vyber', 'Lupa', 'svg')}<figcaption>Hledání</figcaption></figure>
       </div>
     </section>`;
 }
 
-// No network writes or local persistence. Both phones share the same in-memory lists.
+// Only the phone on the third page is interactive. Lists live until the project closes.
 export function mount(pages, reader, jump) {
   pages.classList.add('diary-pages');
   pages.innerHTML = boards();
   const [cover, , lists] = pages.children;
-  const phone = cover.querySelector('.phone');
-  const example = lists.querySelector('.phone');
+  const film = cover.querySelector('.trip-film img');
+  const app = lists.querySelector('.trip-app');
+  const phone = app.querySelector('.phone');
+  const icons = lists.querySelectorAll('.trip-icons button');
   const records = categories.map(([, , ...items]) => items.map((text) => ({ text, checked: false })));
   let active = false;
-  let visible = false;
-  let animation;
-  let paused = false;
+  let coverVisible = false;
+  let phoneVisible = false;
   let timer;
-  let remaining = 0;
+  let remaining;
   let started;
-  let step = -1;
+  let step;
 
-  function scrollToPhone(frame) {
-    // Limit automatic scrolling to the document viewer, including when zoomed.
+  function scrollToPhone() {
+    // Limit automatic scrolling to the viewer. Keep the restart action in sight when possible.
     const host = reader.getBoundingClientRect();
-    const box = frame.getBoundingClientRect();
+    const box = (app.offsetHeight <= host.height ? app : phone).getBoundingClientRect();
     if (box.top < host.top || box.bottom > host.bottom) {
       reader.scrollTop += box.top - host.top - Math.max(0, (host.height - box.height) / 2);
     }
@@ -160,11 +156,15 @@ export function mount(pages, reader, jump) {
     }
   }
 
-  function draw(frame, markup, focus = true) {
-    frame.innerHTML = `<div class="trip-view">${markup}</div>`;
+  function draw(markup, focus = true, category = -1) {
+    stopTimer();
+    for (const button of icons) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.category) === category));
+    }
+    phone.innerHTML = `<div class="trip-view">${markup}</div>`;
     if (focus) {
-      frame.querySelector('button')?.focus({ preventScroll: true });
-      scrollToPhone(frame);
+      phone.querySelector('button')?.focus({ preventScroll: true });
+      scrollToPhone();
     }
   }
 
@@ -176,78 +176,61 @@ export function mount(pages, reader, jump) {
   }
 
   function syncSplash() {
-    if (!animation) return;
-    const play = active && visible && !paused;
-    const source = play ? splash : poster;
-    if (animation.getAttribute('src') !== source) animation.src = source;
-    if (play && step === 0 && !timer) {
+    const source = active && coverVisible && !reduce.matches ? splash : poster;
+    if (film.getAttribute('src') !== source) film.src = source;
+    if (step !== 0) return;
+    const play = active && phoneVisible;
+    const introFilm = phone.querySelector('.trip-film img');
+    introFilm.src = play && !reduce.matches ? splash : poster;
+    if (play && !timer) {
       started = performance.now();
       timer = setTimeout(() => showStep(1), remaining);
     } else if (!play) stopTimer();
   }
 
   const observer = new IntersectionObserver(
-    ([entry]) => {
-      visible = entry.isIntersecting;
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.target === film) coverVisible = entry.isIntersecting;
+        if (entry.target === phone) phoneVisible = entry.isIntersecting;
+      }
       syncSplash();
     },
     { root: reader }
   );
+  observer.observe(film);
   observer.observe(phone);
+  reduce.addEventListener('change', syncSplash);
 
   function showStep(index) {
-    stopTimer();
-    delete phone.dataset.list;
     step = index;
-    animation = null;
-    if (index === intro.length + 1) {
-      showMenu(phone);
+    if (index > intro.length) {
+      showMenu();
     } else if (index > 0) {
-      draw(
-        phone,
-        `<div class="trip-screen">
+      draw(`<div class="trip-screen">
           ${stepArt(index - 1)}
           <button type="button" data-next>${nextLabel(index - 1)}</button>
           <button type="button" data-skip>Přeskočit</button>
-        </div>`
-      );
+        </div>`);
     } else {
-      paused = reduce.matches && index < 0;
-      remaining = 3003;
-      draw(
-        phone,
-        `<button type="button" data-next class="trip-film" aria-label="Pokračovat na úvodní obrazovku">
+      draw(`<button type="button" data-next class="trip-film" aria-label="Pokračovat na úvodní obrazovku">
         <img src="${poster}" alt="Cyklistka projíždí horskou krajinou">
-      </button>
-      <button type="button" class="trip-toggle" aria-label="${paused ? 'Přehrát' : 'Pozastavit'} animaci" aria-pressed="${!paused}"></button>`,
-        index === 0
-      );
-      animation = phone.querySelector('.trip-film img');
+      </button>`);
+      remaining = 3003;
       syncSplash();
     }
   }
 
-  function showMenu(frame) {
-    if (frame === phone) {
-      stopTimer();
-      animation = null;
-      step = intro.length + 1;
-    } else {
-      lists.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
-    }
-    delete frame.dataset.list;
-    draw(frame, `<div class="trip-home">${banner}<div class="trip-categories">${menu}</div></div>`);
+  function showMenu() {
+    step = null;
+    draw(`<div class="trip-home">${banner}<div class="trip-categories">${menu}</div></div>`);
   }
 
-  function showList(frame, index, focus = true) {
-    frame.dataset.list = index;
-    if (frame === example) {
-      for (const button of lists.querySelectorAll('.trip-icons button')) {
-        button.setAttribute('aria-pressed', String(Number(button.dataset.category) === index));
-      }
-    }
+  let items;
+  function showList(index, focus = true) {
+    step = null;
+    items = records[index];
     draw(
-      frame,
       `<div class="trip-list">
       <header><button type="button" data-menu aria-label="Zpět na kategorie">${arrow}</button>
         <strong>${categories[index][0]}</strong></header>
@@ -255,15 +238,16 @@ export function mount(pages, reader, jump) {
       <form><input type="text" aria-label="Nová položka" placeholder="Přidej novou položku" required maxlength="160" autocomplete="off">
         <button aria-label="Přidat položku" type="submit">+</button></form>
     </div>`,
-      focus
+      focus,
+      index
     );
-    renderRows(frame);
+    renderRows();
   }
 
-  function renderRows(frame) {
-    const list = frame.querySelector('ul');
+  function renderRows() {
+    const list = phone.querySelector('ul');
     list.replaceChildren();
-    for (const [index, item] of records[frame.dataset.list].entries()) {
+    for (const [index, item] of items.entries()) {
       const row = document.createElement('li');
       row.innerHTML = `<button type="button" data-delete="${index}">×</button>
         <label><span></span><input type="checkbox" data-item="${index}"></label>`;
@@ -275,25 +259,18 @@ export function mount(pages, reader, jump) {
     if (!list.childElementCount) list.textContent = 'Zde zatím nic není.';
   }
 
-  function refresh(frame) {
-    for (const view of [phone, example]) {
-      if (frame.dataset.list === view.dataset.list) renderRows(view);
-    }
-  }
-
-  function confirmDelete(frame, button) {
+  function confirmDelete(button) {
     const overlay = document.createElement('div');
     overlay.className = 'trip-dialog';
     overlay.setAttribute('role', 'alertdialog');
     overlay.setAttribute('aria-label', 'Vymazání položky');
     overlay.innerHTML = `<div><strong>Vymazání položky</strong><p></p><span>Opravdu chceš položku smazat?</span>
       <div><button type="button">Zrušit</button><button type="button" data-confirm>Ano</button></div></div>`;
-    const items = records[frame.dataset.list];
     const idx = Number(button.dataset.delete);
     overlay.querySelector('p').textContent = items[idx].text;
-    const view = frame.firstElementChild;
+    const view = phone.firstElementChild;
     view.inert = true;
-    frame.append(overlay);
+    phone.append(overlay);
     const cancel = overlay.querySelector('button');
     cancel.focus({ preventScroll: true });
     const close = (remove) => {
@@ -301,8 +278,8 @@ export function mount(pages, reader, jump) {
       view.inert = false;
       if (remove) {
         items.splice(idx, 1);
-        refresh(frame);
-        frame.querySelector('input[type="text"]').focus({ preventScroll: true });
+        renderRows();
+        phone.querySelector('input[type="text"]').focus({ preventScroll: true });
       } else button.focus({ preventScroll: true });
     };
     overlay.addEventListener('keydown', (event) => {
@@ -328,24 +305,15 @@ export function mount(pages, reader, jump) {
   pages.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
-    const frame = button.closest('.phone');
     const data = button.dataset;
-    if ('demo' in data || 'skip' in data) showMenu(phone);
-    if ('start' in data) showStep(0);
-    if ('step' in data) {
-      jump(0);
-      showStep(1 + Number(data.step));
-    }
-    if ('next' in data) showStep(Math.max(1, step + 1));
-    if (button.classList.contains('trip-toggle')) {
-      paused = !paused;
-      button.setAttribute('aria-pressed', String(!paused));
-      button.setAttribute('aria-label', (paused ? 'Přehrát' : 'Pozastavit') + ' animaci');
-      syncSplash();
-    }
-    if ('menu' in data) showMenu(frame);
-    if ('category' in data) showList(frame || example, Number(data.category));
-    if ('delete' in data) confirmDelete(frame, button);
+    if ('demo' in data) {
+      jump(2);
+      showMenu();
+    } else if ('start' in data) showStep(0);
+    else if ('next' in data) showStep(step + 1);
+    else if ('skip' in data || 'menu' in data) showMenu();
+    else if ('category' in data) showList(Number(data.category));
+    else if ('delete' in data) confirmDelete(button);
   });
   pages.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -356,28 +324,19 @@ export function mount(pages, reader, jump) {
       input.focus();
       return;
     }
-    const frame = input.closest('.phone');
-    records[frame.dataset.list].push({ text, checked: false });
+    items.push({ text, checked: false });
     input.value = '';
-    refresh(frame);
-    const list = frame.querySelector('ul');
+    renderRows();
+    const list = phone.querySelector('ul');
     list.scrollTop = list.scrollHeight;
   });
   pages.addEventListener('change', (event) => {
     const checkbox = event.target;
     if (!checkbox.matches('[data-item]')) return;
-    const frame = checkbox.closest('.phone');
-    const index = checkbox.dataset.item;
-    records[frame.dataset.list][index].checked = checkbox.checked;
-    for (const view of [phone, example]) {
-      if (view.dataset.list === frame.dataset.list) {
-        view.querySelectorAll('li input')[index].checked = checkbox.checked;
-      }
-    }
+    items[checkbox.dataset.item].checked = checkbox.checked;
   });
 
-  showStep(-1);
-  showList(example, 0, false);
+  showList(0, false);
   return {
     pause() {
       active = false;
@@ -390,6 +349,7 @@ export function mount(pages, reader, jump) {
     destroy() {
       stopTimer();
       observer.disconnect();
+      reduce.removeEventListener('change', syncSplash);
     },
   };
 }

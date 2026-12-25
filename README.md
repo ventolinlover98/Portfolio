@@ -92,8 +92,9 @@ a tlačítko Zpět vrátí přehled projektů.
 ### Cestovní deníček
 
 Ve Školních projektech otevři Cestovní deníček. Volbou **Vyzkoušet aplikaci**
-přejdeš rovnou na deset kategorií. Přes **Spustit od začátku** si projdeš
-animaci a úvodní obrazovky. Telefon na třetí straně pracuje se stejnými seznamy.
+přejdeš z animované obálky rovnou ke kategoriím na třetí straně. Na druhé
+straně jsou statické náhledy úvodních obrazovek. Tlačítkem **Spustit od začátku**
+pod telefonem na třetí straně si projdeš celý úvod. Na čtvrté straně najdeš ilustrace.
 Položky zůstávají jen v paměti do zavření projektu. Formulář nic neodesílá.
 
 Webovou ukázku podle původní aplikace pro Android řídí `js/travel-diary.js`.
