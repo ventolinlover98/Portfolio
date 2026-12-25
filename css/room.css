@@ -55,6 +55,7 @@ body[data-view='moving'] {
   position: absolute;
   inset: 0;
   width: 100%;
+  height: auto;
 }
 .scene {
   opacity: 0;

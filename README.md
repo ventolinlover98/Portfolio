@@ -2,7 +2,7 @@
 
 [Otevřít 3D pokoj na GitHub Pages](https://ventolinlover98.github.io/Portfolio/)
 
-Statický web v HTML, CSS a JavaScriptu bez sestavování a knihoven v prohlížeči.
+Statický web v HTML, CSS a JavaScriptu. Zdrojové soubory fungují přímo v prohlížeči.
 Pro místní náhled spusť v kořeni projektu `python3 -m http.server 4173` a otevři
 [localhost:4173](http://localhost:4173/).
 
@@ -23,7 +23,8 @@ lze tažením po volném místě prohlédnout i obě strany stolu.
 Lampa zůstane ve zvoleném stavu i po návratu z plochy počítače.
 Přejetím prstem doleva na úzkém displeji uvidíš i věšák s taškou a párem lezeček.
 
-Geometrii z Blenderu ukládá `assets/room/room.bin` s kompresí gzip. WebGL 2 vykreslí
+Geometrii z Blenderu ukládá `assets/room/room.bin` v bezeztrátovém formátu RMG1
+s kompresí gzip. WebGL 2 vykreslí
 pokoj jedním voláním, jen při změně pohledu nebo světla. V souboru `light.webp`
 je v RGB osvětlení místnosti a v alfa kanálu příspěvek zapnuté obrazovky.
 `lamp.webp` obsahuje předpočítané stíny lampy pro otevřené a zavřené víko
@@ -38,7 +39,8 @@ v repozitáři nejsou.
 Bez WebGL 2 nebo podpory dekomprese se podle stavu vypínače prolínají
 snímky stejné scény `desk.webp` a `desk-lit.webp`.
 Kamera a promítnutí plochy
-jsou v `js/room.js`, vykreslení v `js/room-renderer.js`. Na popisky interaktivních
+jsou v `js/room.js`, vykreslení v `js/room-renderer.js` a shadery v `js/room-shaders.js`.
+Na popisky interaktivních
 objektů použij třídu `.interaction-label` s písmem Tereza Hand z autorského rukopisu.
 
 ## Ovládání
@@ -121,12 +123,15 @@ v `assets/player.svg`. Rozložení přehrávače uprav v `css/player.css`.
   (`--rgb-shift`) a délku zapnutí (`--power-time`). Systémová volba omezení
   pohybu vypne animaci zapnutí, kolísání jasu i animace minimalizace a obnovení.
 - `assets/desktop.webp` je tapeta z Desktop.svg v původním rozlišení 1170 × 832
-  převedená do WebP s kvalitou 95. Při změně názvu uprav i preload v HTML.
+  převedená do WebP s kvalitou 95. Cestu určuje `data-src` u obrázku `.wallpaper`
+  v HTML. Tapeta se začíná načítat při prvním zájmu o monitor.
   Grafika Start a ikony jsou samostatné části dodaných SVG. `assets/cursors/`
   obsahuje optimalizované PNG. Písmo `assets/world.woff` obsahuje jen znaky
   z předlohy Hello world.svg. Pro delší české texty použij systémové písmo
   nebo doplň plnou znakovou sadu.
-- `js/main.js` spouští plochu po načtení grafiky a písma. `js/window-manager.js`
+- `js/main.js` propojuje pokoj, plochu a zvuk. `js/desktop.js` ovládá načtení
+  plochy, zapnutí, vypnutí a restart. `js/motion.js` sdílí funkce pro animace
+  a nastavení omezeného pohybu. `js/window-manager.js`
   spravuje pozici, pořadí, tlačítka, přesouvání, změny rozměrů a dolní lištu.
 - `js/sound.js` přehrává `assets/click.mp3` a přepíná ikony `sound_on.svg`
   a `sound_off.svg`. Při optimalizaci ponech dodané soubory beze změny
@@ -175,14 +180,41 @@ Pro změnu šířky konkrétního okna nastav jeho CSS proměnnou `--window-widt
 
 ## Publikování a ověření
 
-V nastavení Pages je zdrojem GitHub Actions. Po odeslání do větve `main`
-workflow publikuje jen `index.html`, `assets/`, `css/` a `js/` a otestuje
-výslednou adresu v Chromu. Při přidání nové složky s obsahem ji zahrň i do
-kroku kopírování v `.github/workflows/pages.yml`.
+Po odeslání do větve `main` sestaví GitHub Actions web, publikuje složku
+`_site/` na Pages a otestuje výslednou adresu v Chromu. Větev `optimization`
+pouští testy v Chromiu, Firefoxu a WebKitu bez publikování. Nastavení je
+v `.github/workflows/pages.yml`.
 
-Pro volitelné testy s lokálním serverem použij Node.js, Google Chrome a příkazy
-`npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.58.2`
-a `node tests/desktop.cjs`. Alternativní cestu k Chromiu nastav přes `CHROME_BIN`.
+Skript `tools/build.mjs` zkopíruje obrázky a další soubory z `assets/`,
+spojí moduly od `js/main.js` a styly od `css/main.css` a upraví cesty v kopii
+`index.html`. Názvy balíčků závisí na jejich obsahu. Úpravy dělej ve zdrojových
+souborech, složku `_site/` do Gitu nepřidávej.
+
+Pro místní kontrolu produkční verze použij Node.js 22 nebo novější.
+
+```sh
+npm ci --ignore-scripts
+npm run format:check
+npm run build
+python3 -m http.server 4173 --directory _site
+```
+
+Ve druhém terminálu spusť `npm test` s nainstalovaným Chromem. Pro jinou
+cestu k Chromiu nastav proměnnou `CHROME_BIN`. Test dotyku a otočení displeje
+spustíš příkazem `npm run test:mobile -- http://127.0.0.1:4173/ webkit`.
+Místo `webkit` lze zadat `firefox` nebo `chromium`. Příslušný prohlížeč pro
+Playwright stáhneš např. přes `node node_modules/playwright-core/cli.js install webkit`.
+
+## Geometrie pokoje
+
+`js/room-geometry.js` rozbaluje data do původního pořadí bajtů před předáním
+do WebGL. Kontrola ověří, že opakované zabalení a rozbalení je bezeztrátové.
+
+```sh
+node tools/room-geometry.mjs
+node tools/room-geometry.mjs unpack assets/room/room.bin raw.bin
+node tools/room-geometry.mjs pack raw.bin assets/room/room.bin
+```
 
 ## Autoři 3D modelů
 

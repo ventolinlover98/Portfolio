@@ -17,7 +17,8 @@ jobs:
   # This branch never deploys to Pages.
   preview:
     if: github.ref == 'refs/heads/optimization'
-    runs-on: ubuntu-latest
+    # Playwright 1.58 provides Firefox and WebKit binaries for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
