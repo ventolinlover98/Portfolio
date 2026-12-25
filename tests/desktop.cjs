@@ -383,7 +383,14 @@ async function check(browser, width, height) {
   assert(await page.locator('#credits').isVisible());
   const sources = page.locator('#credits li .source');
   assert.equal(await sources.count(), 25);
-  assert.equal(await sources.evaluateAll(links => new Set(links.map(a => a.href)).size), 25);
+  const modelLinks = await sources.evaluateAll(links => links.map(a => a.href));
+  assert.equal(new Set(modelLinks).size, 25);
+  if (width === 1366) {
+    const credits = await page.request.get(await page.locator('link[rel="author"]').evaluate(el => el.href));
+    assert(credits.ok());
+    const text = await credits.text();
+    for (const link of modelLinks) assert(text.includes(link), link);
+  }
   for (const title of ['Pokémon Cards', 'Soda & Energy Drink Pack', 'Valorant Chibi', 'Lego Ninjago']) {
     assert.match(await sources.filter({ hasText: title }).getAttribute('href'), /^https:\/\/sketchfab\.com\/3d-models\//);
   }

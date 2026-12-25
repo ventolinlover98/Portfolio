@@ -186,5 +186,6 @@ a `node tests/desktop.cjs`. Alternativní cestu k Chromiu nastav přes `CHROME_B
 [Autoři, zdroje a popis úprav](assets/room/credits.txt) jsou dostupní i na ploše přes
 **Start → Credits**. Použité modely ze Sketchfabu mají licenci
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-Černý stůl vychází z rozměrů UTESPELARE. Bedýnka s deskami je vlastní
-nízkopolygonový model. Odkaz na sken od Ellipsoid je uveden zvlášť jako reference.
+Černý stůl vychází z rozměrů UTESPELARE. Bedýnka s deskami i herní židle jsou vlastní
+nízkopolygonové modely. Sken od Ellipsoid a židle od Vlada jsou uvedené jako reference.
+Černobílá ilustrace na první desce vychází z dodaného snímku obalu alba.
