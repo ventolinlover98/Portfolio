@@ -45,7 +45,7 @@ objektů použij třídu `.interaction-label` s písmem Tereza Hand z autorskéh
 
 ## Ovládání
 
-Na ploše jsou čtyři ikony. **Hello World**, **Video**, **Školní projekty** a **Grafika** otevřou svá okna
+Na ploše jsou čtyři ikony. **Grafika**, **Školní projekty**, **Video** a **Hello World** otevřou svá okna
 jedním kliknutím, klepnutím nebo klávesou Enter. Stejně je obnovíš po minimalizaci.
 Animaci spustíš najetím myší,
 přidržením prstu nebo přechodem tabulátorem. Při omezení pohybu v systému

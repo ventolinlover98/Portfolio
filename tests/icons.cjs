@@ -1,10 +1,10 @@
 const assert = require('node:assert/strict');
 
 const motions = {
+  paper_picture: ['draw'],
   school_hat: ['swing'],
   youtube: ['press', 'switch-symbol'],
   globe: [],
-  paper_picture: ['draw'],
 };
 
 module.exports = async function checkIcons(page, touch, reduced) {
@@ -14,10 +14,10 @@ module.exports = async function checkIcons(page, touch, reduced) {
   const names = Object.keys(motions);
   assert.deepEqual(await icons.evaluateAll((list) => list.map((el) => el.dataset.icon)), names);
   assert.deepEqual(await panel.locator('.caption').allTextContents(), [
+    'Grafika',
     'Školní projekty',
     'Video',
     'Hello World',
-    'Grafika',
   ]);
   assert.equal(await panel.locator('svg').count(), 3);
   assert.equal(await panel.locator('img').count(), 1);

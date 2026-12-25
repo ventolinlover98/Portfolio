@@ -39,6 +39,10 @@
             <img src="./assets/sound_off.svg" width="563" height="457" alt="" draggable="false">
           </button>
           <div class="shortcuts" role="group" aria-label="Ikony na ploše">
+            <button type="button" class="shortcut" data-icon="paper_picture" aria-controls="graphics">
+              <span class="art" aria-hidden="true"></span>
+              <span class="caption">Grafika</span>
+            </button>
             <button type="button" class="shortcut" data-icon="school_hat" aria-controls="school">
               <span class="art" aria-hidden="true"></span>
               <span class="caption">Školní projekty</span>
@@ -50,10 +54,6 @@
             <button type="button" class="shortcut" data-icon="globe" aria-controls="welcome">
               <span class="art" aria-hidden="true"><span class="sphere"><img src="./assets/icons/globe.png" width="62" height="31" alt="" draggable="false"></span></span>
               <span class="caption">Hello World</span>
-            </button>
-            <button type="button" class="shortcut" data-icon="paper_picture" aria-controls="graphics">
-              <span class="art" aria-hidden="true"></span>
-              <span class="caption">Grafika</span>
             </button>
           </div>
           <section class="window" hidden id="welcome" role="dialog" aria-labelledby="welcome-title"
@@ -140,16 +140,16 @@
           <section class="window player" hidden id="video" role="dialog" aria-labelledby="video-title" data-task="Video">
             <header class="titlebar" tabindex="0" role="group" aria-label="Přesunout okno šipkami">
               <h1 id="video-title" lang="en" aria-label="Hey, it's me:)">
-                <svg aria-hidden="true"><use href="./assets/player.svg#title"/></svg>
+                <svg aria-hidden="true"><use href="./assets/player.svg?v=2#title"/></svg>
               </h1>
               <button type="button" data-action="minimize" aria-label="Minimalizovat">
-                <svg aria-hidden="true"><use href="./assets/player.svg#minimize"/></svg>
+                <svg aria-hidden="true"><use href="./assets/player.svg?v=2#minimize"/></svg>
               </button>
               <button type="button" data-action="maximize" aria-label="Maximalizovat">
-                <svg aria-hidden="true"><use href="./assets/player.svg#maximize"/></svg>
+                <svg aria-hidden="true"><use href="./assets/player.svg?v=2#maximize"/></svg>
               </button>
               <button type="button" data-action="close" aria-label="Zavřít">
-                <svg aria-hidden="true"><use href="./assets/player.svg#close"/></svg>
+                <svg aria-hidden="true"><use href="./assets/player.svg?v=2#close"/></svg>
               </button>
             </header>
             <video playsinline preload="metadata" data-preview-duration="30" aria-label="Hey, it's me:)"></video>
@@ -160,27 +160,27 @@
             <div class="transport">
               <div class="playback">
                 <button type="button" data-media="play" aria-label="Přehrát">
-                  <svg aria-hidden="true"><use href="./assets/player.svg#play"/></svg>
+                  <svg aria-hidden="true"><use href="./assets/player.svg?v=2#play"/></svg>
                 </button>
                 <button type="button" data-media="pause" aria-label="Pozastavit">
-                  <svg aria-hidden="true"><use href="./assets/player.svg#pause"/></svg>
+                  <svg aria-hidden="true"><use href="./assets/player.svg?v=2#pause"/></svg>
                 </button>
                 <button type="button" data-media="stop" aria-label="Zastavit">
-                  <svg aria-hidden="true"><use href="./assets/player.svg#stop"/></svg>
+                  <svg aria-hidden="true"><use href="./assets/player.svg?v=2#stop"/></svg>
                 </button>
               </div>
               <div class="seek">
                 <button type="button" data-media="first" aria-label="Na začátek">
-                  <svg aria-hidden="true"><use href="./assets/player.svg#first"/></svg>
+                  <svg aria-hidden="true"><use href="./assets/player.svg?v=2#first"/></svg>
                 </button>
                 <button type="button" data-media="rewind" aria-label="O 5 sekund zpět">
-                  <svg aria-hidden="true"><use href="./assets/player.svg#rewind"/></svg>
+                  <svg aria-hidden="true"><use href="./assets/player.svg?v=2#rewind"/></svg>
                 </button>
                 <button type="button" data-media="forward" aria-label="O 5 sekund vpřed">
-                  <svg aria-hidden="true"><use href="./assets/player.svg#forward"/></svg>
+                  <svg aria-hidden="true"><use href="./assets/player.svg?v=2#forward"/></svg>
                 </button>
                 <button type="button" data-media="last" aria-label="Na konec">
-                  <svg aria-hidden="true"><use href="./assets/player.svg#last"/></svg>
+                  <svg aria-hidden="true"><use href="./assets/player.svg?v=2#last"/></svg>
                 </button>
               </div>
               <input class="volume" type="range" min="0" max="100" value="50" aria-label="Hlasitost">
