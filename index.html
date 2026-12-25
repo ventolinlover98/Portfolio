@@ -9,30 +9,13 @@
     <link rel="icon" href="./assets/info.svg">
     <link rel="preload" href="./assets/room/tereza.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="./assets/room/desk.webp?v=puppy-1" as="image" fetchpriority="high">
-    <link rel="preload" href="./assets/world.woff" as="font" type="font/woff" crossorigin>
-    <link rel="stylesheet" href="./css/desktop.css">
-    <link rel="stylesheet" href="./css/windows.css?v=studio-1">
-    <link rel="stylesheet" href="./css/player.css">
-    <link rel="stylesheet" href="./css/desktop-icons.css?v=studio-1">
-    <link rel="stylesheet" href="./css/icon-animations.css?v=studio-1">
-    <link rel="stylesheet" href="./css/crt.css">
-    <link rel="stylesheet" href="./css/room.css?v=studio-1">
-    <link rel="stylesheet" href="./css/gallery.css?v=manual-4">
-    <script defer src="./js/window-manager.js?v=galleries-2"></script>
-    <script defer src="./js/sound.js"></script>
-    <script defer src="./js/desktop-icons.js"></script>
-    <script defer src="./js/player.js"></script>
-    <script defer src="./js/room-props.js?v=right-1"></script>
-    <script defer src="./js/room-renderer.js?v=puppy-1"></script>
-    <script defer src="./js/main.js"></script>
-    <script defer src="./js/gallery.js?v=manual-5"></script>
-    <script defer src="./js/start.js"></script>
-    <script defer src="./js/room.js?v=puppy-1"></script>
+    <link rel="stylesheet" href="./css/main.css">
+    <script type="module" src="./js/main.js"></script>
   </head>
   <body data-view="room">
     <div class="room" aria-hidden="true">
       <div class="still">
-        <img draggable="false" alt="" src="./assets/room/desk.webp?v=puppy-1">
+        <img draggable="false" alt="" width="1540" height="1540" fetchpriority="high" src="./assets/room/desk.webp?v=puppy-1">
       </div>
       <canvas class="scene"></canvas>
     </div>
@@ -48,12 +31,12 @@
     </div>
     <div class="projection" inert>
       <div class="screen" tabindex="-1" inert>
-        <img class="wallpaper" src="./assets/desktop.webp" width="1170" height="832"
+        <img class="wallpaper" data-src="./assets/desktop.webp" width="1170" height="832"
              fetchpriority="high" draggable="false" alt="">
         <main class="desktop" aria-label="Pracovní plocha">
           <button type="button" class="sound-toggle" aria-label="Zvuk kliknutí" aria-pressed="true">
-            <img src="./assets/sound_on.svg" alt="" draggable="false">
-            <img src="./assets/sound_off.svg" alt="" draggable="false">
+            <img src="./assets/sound_on.svg" width="525" height="457" alt="" draggable="false">
+            <img src="./assets/sound_off.svg" width="563" height="457" alt="" draggable="false">
           </button>
           <div class="shortcuts" role="group" aria-label="Ikony na ploše">
             <button type="button" class="shortcut" data-icon="school_hat" aria-controls="school">
@@ -65,7 +48,7 @@
               <span class="caption">Video</span>
             </button>
             <button type="button" class="shortcut" data-icon="globe" aria-controls="welcome">
-              <span class="art" aria-hidden="true"><span class="sphere"><img src="./assets/icons/globe.png" alt="" draggable="false"></span></span>
+              <span class="art" aria-hidden="true"><span class="sphere"><img src="./assets/icons/globe.png" width="62" height="31" alt="" draggable="false"></span></span>
               <span class="caption">Hello World</span>
             </button>
             <button type="button" class="shortcut" data-icon="paper_picture" aria-controls="graphics">
@@ -301,7 +284,7 @@
           <div class="tasks" role="group" aria-label="Spuštěná okna"></div>
         </footer>
         <button type="button" class="leave" aria-label="Zavřít portfolio a vrátit se do pokoje" aria-keyshortcuts="Escape">
-          <img src="./assets/Esc.svg" alt="Esc" draggable="false"> k zavření
+          <img src="./assets/Esc.svg" width="509" height="254" alt="Esc" draggable="false"> k zavření
         </button>
         <div class="crt" aria-hidden="true"></div>
       </div>

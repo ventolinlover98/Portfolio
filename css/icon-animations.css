@@ -3,49 +3,126 @@
   --lift: -5px;
   --return-ms: 280ms;
 }
-[data-icon="school_hat"]    { --cycle: 1.8s; }
-[data-icon="youtube"]       { --cycle: 2.6s; }
-[data-icon="globe"]         { --cycle: 7s; }
-[data-icon="paper_picture"] { --cycle: 2.8s; }
-
-.running .art { animation: levitate var(--float-time) ease-in-out infinite; }
-@keyframes levitate {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(var(--lift)); }
+[data-icon='school_hat'] {
+  --cycle: 1.8s;
+}
+[data-icon='youtube'] {
+  --cycle: 2.6s;
+}
+[data-icon='globe'] {
+  --cycle: 7s;
+}
+[data-icon='paper_picture'] {
+  --cycle: 2.8s;
 }
 
-.tassel { transform-origin: 1.5px 6px; }
-.running .tassel { animation: swing var(--cycle) infinite; }
+.running .art {
+  animation: levitate var(--float-time) ease-in-out infinite;
+}
+@keyframes levitate {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(var(--lift));
+  }
+}
+
+.tassel {
+  transform-origin: 1.5px 6px;
+}
+.running .tassel {
+  animation: swing var(--cycle) infinite;
+}
 @keyframes swing {
-  0%, 50%, 100% { transform: rotate(0); animation-timing-function: ease-out; }
-  25% { transform: rotate(18deg); animation-timing-function: ease-in; }
-  75% { transform: rotate(-17deg); animation-timing-function: ease-in; }
+  0%,
+  50%,
+  100% {
+    transform: rotate(0);
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: rotate(18deg);
+    animation-timing-function: ease-in;
+  }
+  75% {
+    transform: rotate(-17deg);
+    animation-timing-function: ease-in;
+  }
 }
 
 /* Swap the glyph at the bottom of each press, half a cycle apart. */
-.video-key { transform-origin: 10px 10px; }
-.running .video-key { animation: press var(--cycle) ease-in-out infinite; }
-.running .video-key path { animation: switch-symbol var(--cycle) steps(1) infinite; }
-.running .video-key .stop { animation-delay: calc(var(--cycle) * -.5); }
+.video-key {
+  transform-origin: 10px 10px;
+}
+.running .video-key {
+  animation: press var(--cycle) ease-in-out infinite;
+}
+.running .video-key path {
+  animation: switch-symbol var(--cycle) steps(1) infinite;
+}
+.running .video-key .stop {
+  animation-delay: calc(var(--cycle) * -0.5);
+}
 @keyframes press {
-  0%, 16%, 25%, 66%, 75%, 100% { transform: none; }
-  20%, 70% { transform: translateY(1px) scale(.86); }
+  0%,
+  16%,
+  25%,
+  66%,
+  75%,
+  100% {
+    transform: none;
+  }
+  20%,
+  70% {
+    transform: translateY(1px) scale(0.86);
+  }
 }
 @keyframes switch-symbol {
-  0%, 70%, 100% { visibility: visible; }
-  20% { visibility: hidden; }
+  0%,
+  70%,
+  100% {
+    visibility: visible;
+  }
+  20% {
+    visibility: hidden;
+  }
 }
 
-.pencil { transform-origin: 10px 18px; }
-.running .pencil { animation: draw var(--cycle) ease-in-out infinite; }
+.pencil {
+  transform-origin: 10px 18px;
+}
+.running .pencil {
+  animation: draw var(--cycle) ease-in-out infinite;
+}
 @keyframes draw {
-  0%, 100% { transform: translate(0,0) rotate(0); }
-  12% { transform: translate(-2px,-1px) rotate(-7deg); }
-  24% { transform: translate(-3.5px,.2px) rotate(-5deg); }
-  30% { transform: translate(-3px,-.8px) rotate(-8deg); }
-  44% { transform: translate(-1px,.35px) rotate(1deg); }
-  50% { transform: translate(-.5px,-.6px) rotate(3deg); }
-  62% { transform: translate(1px,.25px) rotate(5deg); }
-  71% { transform: translate(2px,-1px) rotate(7deg); }
-  83% { transform: translate(3px,-.35px) rotate(3deg); }
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  12% {
+    transform: translate(-2px, -1px) rotate(-7deg);
+  }
+  24% {
+    transform: translate(-3.5px, 0.2px) rotate(-5deg);
+  }
+  30% {
+    transform: translate(-3px, -0.8px) rotate(-8deg);
+  }
+  44% {
+    transform: translate(-1px, 0.35px) rotate(1deg);
+  }
+  50% {
+    transform: translate(-0.5px, -0.6px) rotate(3deg);
+  }
+  62% {
+    transform: translate(1px, 0.25px) rotate(5deg);
+  }
+  71% {
+    transform: translate(2px, -1px) rotate(7deg);
+  }
+  83% {
+    transform: translate(3px, -0.35px) rotate(3deg);
+  }
 }

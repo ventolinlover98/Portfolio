@@ -1,6 +1,6 @@
 @font-face {
-  font-family: "Pixelify Sans";
-  src: url("../assets/pixelify-sans.woff2") format("woff2");
+  font-family: 'Pixelify Sans';
+  src: url('../assets/pixelify-sans.woff2') format('woff2');
   font-weight: 600;
   font-display: swap;
 }
@@ -11,7 +11,7 @@
   --size: clamp(50px, 7.2dvh, 84px);
   position: absolute;
   isolation: isolate;
-  inset: 72px 0 6px clamp(4px, .7vw, 14px);
+  inset: 72px 0 6px clamp(4px, 0.7vw, 14px);
   display: grid;
   font-size: clamp(17px, 1.28vw, 21px);
   grid-auto-flow: column;
@@ -36,12 +36,20 @@
   -webkit-touch-callout: none;
   touch-action: none;
   color: white;
-  font: 600 1em/1.1 "Pixelify Sans", Tahoma, sans-serif;
+  font:
+    600 1em/1.1 'Pixelify Sans',
+    Tahoma,
+    sans-serif;
 }
 
-.shortcut[data-dragging] { z-index: 1; will-change: translate; }
+.shortcut[data-dragging] {
+  z-index: 1;
+  will-change: translate;
+}
 /* Animated artwork can leave the hit box without enlarging it. */
-.shortcut > * { pointer-events: none; }
+.shortcut > * {
+  pointer-events: none;
+}
 .shortcut .art {
   display: grid;
   place-items: center;
@@ -49,7 +57,9 @@
   height: var(--size);
   filter: drop-shadow(1px 2px 0 #19183c99);
 }
-.art > img { width: 100%; }
+.art > img {
+  width: 100%;
+}
 .art svg {
   display: block;
   width: 100%;
@@ -64,7 +74,10 @@
   overflow: hidden;
   image-rendering: pixelated;
 }
-.sphere img { width: 200%; height: 100%; }
+.sphere img {
+  width: 200%;
+  height: 100%;
+}
 .sphere canvas {
   position: absolute;
   inset: 0;
@@ -73,13 +86,24 @@
   opacity: 0;
   transition: opacity var(--return-ms) ease-out;
 }
-.running .sphere canvas { opacity: 1; transition-duration: 120ms; }
+.running .sphere canvas {
+  opacity: 1;
+  transition-duration: 120ms;
+}
 .caption {
   text-wrap: balance;
-  text-shadow: 1px 2px 0 #131732, 0 0 3px #10102e, 0 0 5px #142441;
+  text-shadow:
+    1px 2px 0 #131732,
+    0 0 3px #10102e,
+    0 0 5px #142441;
 }
-.shortcut:focus-visible { outline: none; }
-.shortcut:focus-visible .art { outline: 1px dotted white; outline-offset: 2px; }
+.shortcut:focus-visible {
+  outline: none;
+}
+.shortcut:focus-visible .art {
+  outline: 1px dotted white;
+  outline-offset: 2px;
+}
 
 @media (max-width: 700px), (max-height: 580px) {
   .shortcuts {
@@ -104,15 +128,29 @@
     font-size: 14px;
     top: 62px;
   }
-  .shortcut { gap: 3px; }
+  .shortcut {
+    gap: 3px;
+  }
 }
 @media (max-height: 499px) and (max-width: 510px) {
-  .shortcuts { --size: min(40px, var(--slot) - 36px); font-size: 13px; }
+  .shortcuts {
+    --size: min(40px, var(--slot) - 36px);
+    font-size: 13px;
+  }
 }
 @media (max-height: 320px) {
-  .shortcuts { top: 4px; left: 64px; grid-auto-columns: min(8.35em, 25%); font-size: clamp(12px, 3.5vw, 14px); }
+  .shortcuts {
+    top: 4px;
+    left: 64px;
+    grid-auto-columns: min(8.35em, 25%);
+    font-size: clamp(12px, 3.5vw, 14px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shortcut[data-active] .art { filter: brightness(1.2) drop-shadow(0 0 3px white); }
-  .shortcut .sphere canvas { transition: none; }
+  .shortcut[data-active] .art {
+    filter: brightness(1.2) drop-shadow(0 0 3px white);
+  }
+  .shortcut .sphere canvas {
+    transition: none;
+  }
 }

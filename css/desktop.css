@@ -9,11 +9,13 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
-  --arrow: url("../assets/cursors/mouse_pointer.png") 0 0, default;
-  --hand: url("../assets/cursors/hand_pointer.png") 11 1, pointer;
+  --arrow: url('../assets/cursors/mouse_pointer.png') 0 0, default;
+  --hand: url('../assets/cursors/hand_pointer.png') 11 1, pointer;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -22,13 +24,19 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
   color: var(--ink);
-  font: 16px Tahoma, Verdana, sans-serif;
+  font:
+    16px Tahoma,
+    Verdana,
+    sans-serif;
   cursor: var(--arrow);
   -webkit-tap-highlight-color: transparent;
 }
 
-body:has(.power) { cursor: none; }
-body.dragging, body.dragging * {
+body:has(.power) {
+  cursor: none;
+}
+body.dragging,
+body.dragging * {
   cursor: var(--arrow);
   -webkit-user-select: none;
   user-select: none;
@@ -73,9 +81,14 @@ button {
   user-select: none;
 }
 
-[aria-busy="true"] { cursor: url("../assets/cursors/loading.png") 11 18, wait; }
+[aria-busy='true'] {
+  cursor:
+    url('../assets/cursors/loading.png') 11 18,
+    wait;
+}
 
-button:focus-visible, .titlebar:focus-visible {
+button:focus-visible,
+.titlebar:focus-visible {
   outline: 2px dotted #131029;
   outline-offset: -5px;
 }
@@ -98,14 +111,20 @@ button:focus-visible, .titlebar:focus-visible {
   filter: drop-shadow(1px 2px 0 #111433b3);
 }
 
-.sound-toggle[aria-pressed="true"] img:last-child,
-.sound-toggle[aria-pressed="false"] img:first-child { display: none; }
-
-@media (any-hover: hover) {
-  .sound-toggle:hover img { filter: drop-shadow(1px 2px 0 #111433) drop-shadow(0 0 4px #fff9); }
+.sound-toggle[aria-pressed='true'] img:last-child,
+.sound-toggle[aria-pressed='false'] img:first-child {
+  display: none;
 }
 
-.sound-toggle:active img { transform: translate(1px, 2px); }
+@media (any-hover: hover) {
+  .sound-toggle:hover img {
+    filter: drop-shadow(1px 2px 0 #111433) drop-shadow(0 0 4px #fff9);
+  }
+}
+
+.sound-toggle:active img {
+  transform: translate(1px, 2px);
+}
 
 .taskbar {
   position: absolute;
@@ -117,7 +136,9 @@ button:focus-visible, .titlebar:focus-visible {
   gap: 8px;
   color: var(--bar-dark);
   background: var(--bar);
-  box-shadow: inset 2px 0 var(--bar-shadow), 0 -1px var(--bloom-size) #ebf9ff88;
+  box-shadow:
+    inset 2px 0 var(--bar-shadow),
+    0 -1px var(--bloom-size) #ebf9ff88;
   user-select: none;
 }
 
@@ -130,7 +151,8 @@ button:focus-visible, .titlebar:focus-visible {
   scrollbar-width: none;
 }
 
-.start-mark, .tasks button {
+.start-mark,
+.tasks button {
   background: var(--bar);
   border: 2px solid;
   border-color: var(--bar-light) var(--bar-dark) var(--bar-dark) var(--bar-light);
@@ -139,7 +161,7 @@ button:focus-visible, .titlebar:focus-visible {
 
 .start-mark {
   width: 93px;
-  background: var(--bar) url("../assets/start.svg") center / 80% auto no-repeat;
+  background: var(--bar) url('../assets/start.svg') center / 80% auto no-repeat;
 }
 
 .tasks button {
@@ -153,7 +175,8 @@ button:focus-visible, .titlebar:focus-visible {
   text-align: left;
 }
 
-.tasks button[aria-pressed="true"], .tasks button:active {
+.tasks button[aria-pressed='true'],
+.tasks button:active {
   border-color: var(--bar-dark) var(--bar-light) var(--bar-light) var(--bar-dark);
   box-shadow: inset 1px 1px var(--bar-shadow);
   background-color: #e2eff5;
@@ -161,23 +184,36 @@ button:focus-visible, .titlebar:focus-visible {
 }
 
 @media (any-hover: hover) {
-  .tasks button:hover { background-color: #f0faff; }
+  .tasks button:hover {
+    background-color: #f0faff;
+  }
 }
 
-.tasks button:active { background-color: #a4c3d2; }
+.tasks button:active {
+  background-color: #a4c3d2;
+}
 
 @media (pointer: coarse), (max-width: 600px) {
-  :root { --bar-height: 53px; }
-  .start-mark { width: 84px; }
+  :root {
+    --bar-height: 53px;
+  }
+  .start-mark {
+    width: 84px;
+  }
 }
 
 @media (max-aspect-ratio: 3/4) {
-  .wallpaper { object-position: 43% bottom; }
+  .wallpaper {
+    object-position: 43% bottom;
+  }
 }
 
 /* The Start menu proportions and lettering come directly from nabidka.svg. */
-.taskbar { z-index: 500; }
-.start-mark[aria-expanded="true"], .start-mark:active {
+.taskbar {
+  z-index: 500;
+}
+.start-mark[aria-expanded='true'],
+.start-mark:active {
   border-color: var(--bar-dark) var(--bar-light) var(--bar-light) var(--bar-dark);
   background-position: 55% 60%;
 }
@@ -187,15 +223,28 @@ button:focus-visible, .titlebar:focus-visible {
   bottom: calc(100% + 1px);
   width: min(clamp(262px, 22vw, 345px), 95vw, 143dvh);
   aspect-ratio: 379 / 193;
-  background: url("../assets/nabidka.svg") center / 100% 100% no-repeat;
-  box-shadow: 2px 3px 0 #1613334a, 0 0 0 1px #23212945;
+  background: url('../assets/nabidka.svg') center / 100% 100% no-repeat;
+  box-shadow:
+    2px 3px 0 #1613334a,
+    0 0 0 1px #23212945;
 }
 #start-menu:not([hidden]) {
   display: grid;
   grid-template-rows: 33.6% 32.2% 34.2%;
 }
-#start-menu button { border: 0; background: none; }
-#start-menu button:is(:hover, :focus-visible) { background: #347ac34a; }
-#start-menu button:active { background: #347ac37a; }
-body[data-switching] .projection { background: black; }
-body[data-switching] { cursor: none; }
+#start-menu button {
+  border: 0;
+  background: none;
+}
+#start-menu button:is(:hover, :focus-visible) {
+  background: #347ac34a;
+}
+#start-menu button:active {
+  background: #347ac37a;
+}
+body[data-switching] .projection {
+  background: black;
+}
+body[data-switching] {
+  cursor: none;
+}

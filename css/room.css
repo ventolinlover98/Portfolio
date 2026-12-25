@@ -1,20 +1,34 @@
 @font-face {
-  font-family: "Tereza Hand";
-  src: url("../assets/room/tereza.woff2") format("woff2");
+  font-family: 'Tereza Hand';
+  src: url('../assets/room/tereza.woff2') format('woff2');
   font-display: swap;
 }
 
 :root {
-  --room-cursor: url("../assets/cursors/dot.svg") 9 9, crosshair;
-  --glass: polygon(2.6% 0,97.4% 0,100% 5%,100% 95%,97.4% 100%,2.6% 100%,0 95%,0 5%);
+  --room-cursor: url('../assets/cursors/dot.svg') 9 9, crosshair;
+  --glass: polygon(2.6% 0, 97.4% 0, 100% 5%, 100% 95%, 97.4% 100%, 2.6% 100%, 0 95%, 0 5%);
 }
 
-html { overflow: hidden; }
-body { position: relative; }
-body[data-view="room"], .monitor { cursor: var(--room-cursor); }
-body[data-view="room"] { touch-action: pan-y pinch-zoom; }
-body[data-view="moving"] { cursor: none; }
-.room, .scene, .projection, .room::after {
+html {
+  overflow: hidden;
+}
+body {
+  position: relative;
+}
+body[data-view='room'],
+.monitor {
+  cursor: var(--room-cursor);
+}
+body[data-view='room'] {
+  touch-action: pan-y pinch-zoom;
+}
+body[data-view='moving'] {
+  cursor: none;
+}
+.room,
+.scene,
+.projection,
+.room::after {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -26,8 +40,8 @@ body[data-view="moving"] { cursor: none; }
   background: #16141d;
 }
 .room::after {
-  content: "";
-  background: radial-gradient(ellipse at 50% 43%, transparent 36%, rgba(12,9,24,.24) 100%);
+  content: '';
+  background: radial-gradient(ellipse at 50% 43%, transparent 36%, rgba(12, 9, 24, 0.24) 100%);
 }
 .still {
   position: absolute;
@@ -37,15 +51,31 @@ body[data-view="moving"] { cursor: none; }
   transform-origin: center;
   max-width: none;
 }
-.still img { position: absolute; inset: 0; width: 100%; }
-.scene { opacity: 0; image-rendering: pixelated; }
-.rendering .scene { opacity: 1; }
-.rendering .still { visibility: hidden; }
+.still img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.scene {
+  opacity: 0;
+  image-rendering: pixelated;
+}
+.rendering .scene {
+  opacity: 1;
+}
+.rendering .still {
+  visibility: hidden;
+}
 
 /* These controls are projected onto the objects. Keep the room cursor and
    let a tap or click be the only visual cue. */
-body:not([data-view="room"]) .props { display: none; }
-body[data-view="moving"]:not(.rendering) .props { display: block; pointer-events: none; }
+body:not([data-view='room']) .props {
+  display: none;
+}
+body[data-view='moving']:not(.rendering) .props {
+  display: block;
+  pointer-events: none;
+}
 .props > * {
   position: absolute;
   left: 0;
@@ -57,11 +87,19 @@ body[data-view="moving"]:not(.rendering) .props { display: block; pointer-events
   cursor: var(--room-cursor);
   touch-action: pan-y pinch-zoom;
 }
-.props button:focus-visible { box-shadow: inset 0 0 42px #f1e7d34a; }
-.props .lamp { width: 143px; height: 164px; }
-.props .camera { width: 193px; height: 158px; }
+.props button:focus-visible {
+  box-shadow: inset 0 0 42px #f1e7d34a;
+}
+.props .lamp {
+  width: 143px;
+  height: 164px;
+}
+.props .camera {
+  width: 193px;
+  height: 158px;
+}
 .camera::before {
-  content: "";
+  content: '';
   opacity: 0;
   pointer-events: none;
   position: absolute;
@@ -75,10 +113,22 @@ body[data-view="moving"]:not(.rendering) .props { display: block; pointer-events
     radial-gradient(circle, #fff 6%, #fbfcffed 10%, #bfe2ff85 21%, #9ac6ef30 41%, transparent 68%);
   mix-blend-mode: screen;
 }
-.camera.flashing::before { animation: camera-flash 175ms ease-out; }
-@keyframes camera-flash { from { opacity: 1; } to { opacity: 0; } }
+.camera.flashing::before {
+  animation: camera-flash 175ms ease-out;
+}
+@keyframes camera-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .camera.flashing::before { animation-duration: 100ms; filter: opacity(.35); }
+  .camera.flashing::before {
+    animation-duration: 100ms;
+    filter: opacity(0.35);
+  }
 }
 .props .vinyl {
   width: 300px;
@@ -87,85 +137,135 @@ body[data-view="moving"]:not(.rendering) .props { display: block; pointer-events
   overflow: hidden;
   clip-path: circle(50%);
 }
-.props .lid { width: 422px; height: 344px; }
-.lid-front { width: 422px; height: 57px; }
-.lid-side { width: 57px; height: 344px; }
-.props .keys { width: 387px; height: 108px; }
+.props .lid {
+  width: 422px;
+  height: 344px;
+}
+.lid-front {
+  width: 422px;
+  height: 57px;
+}
+.lid-side {
+  width: 57px;
+  height: 344px;
+}
+.props .keys {
+  width: 387px;
+  height: 108px;
+}
 /* The still image omits the movable cover. Its projected replica uses the
    same hinge and gesture handling if WebGL is unavailable. */
 body:not(.rendering) .lid {
-  background: linear-gradient(58deg, transparent 62%, #e8cdb21c 68%, transparent 74%),
-    linear-gradient(#48424a,#292430);
-  box-shadow: inset 0 0 0 5px #62555b, inset 0 0 0 10px #49414a;
+  background:
+    linear-gradient(58deg, transparent 62%, #e8cdb21c 68%, transparent 74%),
+    linear-gradient(#48424a, #292430);
+  box-shadow:
+    inset 0 0 0 5px #62555b,
+    inset 0 0 0 10px #49414a;
   border-radius: 7px;
 }
-body:not(.rendering) .lid-front { background: linear-gradient(90deg,#423942,#5a4f54,#463b43); }
-body:not(.rendering) .lid-side { background: #3c353d; }
+body:not(.rendering) .lid-front {
+  background: linear-gradient(90deg, #423942, #5a4f54, #463b43);
+}
+body:not(.rendering) .lid-side {
+  background: #3c353d;
+}
 /* The same transparent print and highlights turn on the projected disc in
    both renderers. Only this circular layer moves at 33⅓ RPM. */
 .vinyl::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   background:
     linear-gradient(#e9bd80 0 0) 158px center / 24px 16px no-repeat,
-    conic-gradient(from 45deg, transparent, #e8dcff1b 22deg, transparent 44deg 180deg, #e8dcff1b 202deg, transparent 224deg);
+    conic-gradient(
+      from 45deg,
+      transparent,
+      #e8dcff1b 22deg,
+      transparent 44deg 180deg,
+      #e8dcff1b 202deg,
+      transparent 224deg
+    );
   animation: record-spin 1.8s linear infinite paused;
   pointer-events: none;
 }
-.vinyl[aria-pressed="true"]::before { animation-play-state: running; }
-.vinyl[data-covered]::before { visibility: hidden; }
-@keyframes record-spin { to { rotate: 1turn; } }
-.props .tonearm { display: none; pointer-events: none; }
+.vinyl[aria-pressed='true']::before {
+  animation-play-state: running;
+}
+.vinyl[data-covered]::before {
+  visibility: hidden;
+}
+@keyframes record-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+.props .tonearm {
+  display: none;
+  pointer-events: none;
+}
 body:not(.rendering) .vinyl:not([data-covered]) + .tonearm {
   display: block;
   z-index: 1;
   width: 64px;
   height: 300px;
-  background: url("../assets/room/tonearm.webp") center / contain no-repeat;
+  background: url('../assets/room/tonearm.webp') center / contain no-repeat;
   filter: drop-shadow(1px 5px 1px #08080bb3);
 }
 body:not(.rendering) .keys::before {
-  content: "";
+  content: '';
   pointer-events: none;
   position: absolute;
   top: var(--key-y);
   left: var(--key-x);
   width: var(--key-w);
   height: 24px;
-  opacity: var(--press,0);
+  opacity: var(--press, 0);
   background: #17111e70;
-  box-shadow: inset 0 6px 2px #19131f, inset 0 -3px 0 #f4eddd44;
+  box-shadow:
+    inset 0 6px 2px #19131f,
+    inset 0 -3px 0 #f4eddd44;
 }
 
-.projection, .monitor, .bloom {
+.projection,
+.monitor,
+.bloom {
   position: absolute;
   left: 0;
   top: 0;
   transform-origin: 0 0;
 }
-.projection { isolation: isolate; }
-body:not(.ready) .projection { visibility: hidden; }
-body:not([data-view="desktop"]) .projection {
+.projection {
+  isolation: isolate;
+}
+body:not(.ready) .projection {
+  display: none;
+}
+body:not([data-view='desktop']) .projection {
   pointer-events: none;
   clip-path: var(--glass);
 }
-body[data-view="desktop"] .room,
-body[data-view="desktop"] .bloom { display: none; }
-body[data-view="desktop"] .projection { transform: none !important; }
-body:not([data-view="desktop"]) .projection .screen {
+body[data-view='desktop'] .room,
+body[data-view='desktop'] .bloom {
+  display: none;
+}
+body[data-view='desktop'] .projection {
+  transform: none !important;
+}
+body:not([data-view='desktop']) .projection .screen {
   transform: scaleX(var(--portrait, 1));
 }
 @media (max-aspect-ratio: 5/4) {
-  body:not([data-view="desktop"]) .projection {
+  body:not([data-view='desktop']) .projection {
     background: radial-gradient(ellipse, #294263, #0d1424 84%);
   }
 }
-body[data-view="room"] .projection .screen {
-  filter: blur(clamp(1.8px,.28vw,5px)) saturate(1.13) brightness(1.09);
+body[data-view='room'] .projection .screen {
+  filter: blur(clamp(1.8px, 0.28vw, 5px)) saturate(1.13) brightness(1.09);
 }
-.monitor, .bloom {
+.monitor,
+.bloom {
   width: 347px;
   height: 227px;
   pointer-events: none;
@@ -181,35 +281,50 @@ body[data-view="room"] .projection .screen {
   touch-action: manipulation;
   outline: none;
 }
-body[data-view="room"] .monitor { pointer-events: auto; }
-body:not([data-view="room"]) .monitor { display: none; }
+body[data-view='room'] .monitor {
+  pointer-events: auto;
+}
+body:not([data-view='room']) .monitor {
+  display: none;
+}
 /* Let the compositor pulse the projected surfaces without redrawing the room. */
-body[data-view="room"] :is(.paper, .monitor):not([data-visited])::before {
-  content: "";
+body[data-view='room'] :is(.paper, .monitor):not([data-visited])::before {
+  content: '';
   position: absolute;
   pointer-events: none;
   inset: 0;
   background: linear-gradient(140deg, #fff4a8a6, #ffcb525c);
-  box-shadow: inset 0 0 20px #fff3a978, 0 0 26px 4px #ffda6580, 0 0 74px 13px #ffc34252;
-  opacity: .48;
+  box-shadow:
+    inset 0 0 20px #fff3a978,
+    0 0 26px 4px #ffda6580,
+    0 0 74px 13px #ffc34252;
+  opacity: 0.48;
   animation: discover 3.8s ease-in-out infinite;
 }
-body[data-view="room"] .monitor:not([data-visited])::before {
+body[data-view='room'] .monitor:not([data-visited])::before {
   border-radius: inherit;
   background: radial-gradient(ellipse at 42% 38%, #fff2a54a, #ffd25a66);
-  animation-delay: -.55s;
+  animation-delay: -0.55s;
 }
 @keyframes discover {
-  0%, 100% { opacity: .045; }
-  50% { opacity: .86; }
+  0%,
+  100% {
+    opacity: 0.045;
+  }
+  50% {
+    opacity: 0.86;
+  }
 }
-body[data-view="room"] :is(.paper, .monitor):is(:hover, :focus-visible, :active)::before {
+body[data-view='room'] :is(.paper, .monitor):is(:hover, :focus-visible, :active)::before {
   visibility: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-view="room"] :is(.paper, .monitor):not([data-visited])::before { animation: none; }
+  body[data-view='room'] :is(.paper, .monitor):not([data-visited])::before {
+    animation: none;
+  }
 }
-.monitor svg, .interaction-label {
+.monitor svg,
+.interaction-label {
   opacity: 0;
   pointer-events: none;
   transition: opacity 115ms;
@@ -226,39 +341,60 @@ body[data-view="room"] :is(.paper, .monitor):is(:hover, :focus-visible, :active)
   filter: drop-shadow(0 0 5px #fff8);
 }
 .interaction-label {
-  font: 55px/1 "Tereza Hand", cursive;
-  text-shadow: 0 2px 6px #0e1020, 0 0 20px #0008;
+  font:
+    55px/1 'Tereza Hand',
+    cursive;
+  text-shadow:
+    0 2px 6px #0e1020,
+    0 0 20px #0008;
   transform: rotate(-4deg);
-  padding-bottom: .19em;
+  padding-bottom: 0.19em;
 }
-.monitor:is(:hover:not([data-resting]), :focus-visible, :active) > * { opacity: 1; }
+.monitor:is(:hover:not([data-resting]), :focus-visible, :active) > * {
+  opacity: 1;
+}
 .monitor:is(:hover:not([data-resting]), :focus-visible) .interaction-label {
   animation: hand-drift 1.15s steps(2) infinite;
 }
 @keyframes hand-drift {
-  0%, 100% { transform: translate(-1px,0) rotate(-4deg); }
-  20% { transform: translate(1px,-1px) rotate(-3.3deg); }
-  40% { transform: translate(-.5px,-2.5px) rotate(-4.4deg); }
-  60% { transform: translate(1.4px,-1.7px) rotate(-3.8deg); }
-  80% { transform: translate(0,1.3px) rotate(-4.6deg); }
+  0%,
+  100% {
+    transform: translate(-1px, 0) rotate(-4deg);
+  }
+  20% {
+    transform: translate(1px, -1px) rotate(-3.3deg);
+  }
+  40% {
+    transform: translate(-0.5px, -2.5px) rotate(-4.4deg);
+  }
+  60% {
+    transform: translate(1.4px, -1.7px) rotate(-3.8deg);
+  }
+  80% {
+    transform: translate(0, 1.3px) rotate(-4.6deg);
+  }
 }
 .bloom {
   opacity: 0;
   border-radius: 6%;
-  box-shadow: 0 0 13px 2px #beefff96, 0 0 52px 7px #65caff68, 0 0 110px 24px #518ffa35;
-  background: repeating-linear-gradient(#04122b31 0 1px, transparent 1px 3px),
+  box-shadow:
+    0 0 13px 2px #beefff96,
+    0 0 52px 7px #65caff68,
+    0 0 110px 24px #518ffa35;
+  background:
+    repeating-linear-gradient(#04122b31 0 1px, transparent 1px 3px),
     radial-gradient(ellipse, transparent 55%, #18366138);
   mix-blend-mode: screen;
 }
 .bloom::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   background: repeating-linear-gradient(180deg, #1556973d 0 1px, transparent 1px 3px);
 }
 body:not(.rendering) .bloom::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 72% -55% -131%;
   background: radial-gradient(ellipse, #86dcff50, transparent 66%);
@@ -274,24 +410,55 @@ body:not(.rendering) .bloom::before {
   background: none;
   border: 0;
   color: var(--chrome);
-  font: 600 clamp(17px, 1.28vw, 21px)/1.1 "Pixelify Sans", Tahoma, sans-serif;
-  text-shadow: 1px 2px 0 #131732, 0 0 3px #10102e, 0 0 5px #142441;
+  font:
+    600 clamp(17px, 1.28vw, 21px) / 1.1 'Pixelify Sans',
+    Tahoma,
+    sans-serif;
+  text-shadow:
+    1px 2px 0 #131732,
+    0 0 3px #10102e,
+    0 0 5px #142441;
 }
-.leave img { width: 48px; filter: drop-shadow(1px 2px 0 #131732); }
-.leave:active { translate: 1px 2px; }
-.leave:focus-visible { outline-color: white; outline-offset: 3px; }
-body:not([data-view="desktop"]) .leave { visibility: hidden; }
+.leave img {
+  width: 48px;
+  height: auto;
+  filter: drop-shadow(1px 2px 0 #131732);
+}
+.leave:active {
+  translate: 1px 2px;
+}
+.leave:focus-visible {
+  outline-color: white;
+  outline-offset: 3px;
+}
+body:not([data-view='desktop']) .leave {
+  visibility: hidden;
+}
 /* A window dragged into this corner must keep its own close button clickable. */
-.desktop { isolation: auto; }
-.crt { z-index: 1000; }
-.desktop:has(.window[data-maximized]:not([hidden])) { top: calc(60px + var(--safe-top)); }
+.desktop {
+  isolation: auto;
+}
+.crt {
+  z-index: 1000;
+}
+.desktop:has(.window[data-maximized]:not([hidden])) {
+  top: calc(60px + var(--safe-top));
+}
 @media (max-width: 700px), (max-height: 580px) {
-  .leave { font-size: 16px; }
-  .leave img { width: 42px; }
+  .leave {
+    font-size: 16px;
+  }
+  .leave img {
+    width: 42px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .monitor:is(:hover:not([data-resting]), :focus-visible) .interaction-label { animation: none; }
-  .monitor > * { transition: none; }
+  .monitor:is(:hover:not([data-resting]), :focus-visible) .interaction-label {
+    animation: none;
+  }
+  .monitor > * {
+    transition: none;
+  }
 }
 
 .credits {
@@ -299,12 +466,18 @@ body:not([data-view="desktop"]) .leave { visibility: hidden; }
   bottom: 1rem;
   left: 1rem;
   background: #16141d;
-  padding: .5rem;
+  padding: 0.5rem;
   color: #fffdf6;
 }
-.credits:not(:focus-visible) { clip-path: inset(50%); }
-body:not([data-view="room"]) .credits { display: none; }
-.screen:focus { outline: none; }
+.credits:not(:focus-visible) {
+  clip-path: inset(50%);
+}
+body:not([data-view='room']) .credits {
+  display: none;
+}
+.screen:focus {
+  outline: none;
+}
 
 .paper {
   position: absolute;
@@ -324,22 +497,29 @@ body:not([data-view="room"]) .credits { display: none; }
   line-height: 1;
   white-space: nowrap;
   scale: 1 1.65;
-  text-shadow: 0 0 6px #211421, 0 1px 3px #211421;
+  text-shadow:
+    0 0 6px #211421,
+    0 1px 3px #211421;
 }
-body:not([data-view="room"]) .paper { display: none; }
-.paper:focus-visible { outline: none; }
+body:not([data-view='room']) .paper {
+  display: none;
+}
+.paper:focus-visible {
+  outline: none;
+}
 /* WebGL draws on the sheet itself. Keep the still image's stroke inside too. */
-body[data-view="room"]:not(.rendering) .paper:is(:hover, :focus-visible, :active) {
+body[data-view='room']:not(.rendering) .paper:is(:hover, :focus-visible, :active) {
   box-shadow: inset 0 0 0 4px white;
   background: #42252a88;
 }
-body[data-view="room"] .paper:is(:hover, :focus-visible, :active) .interaction-label { opacity: 1; }
+body[data-view='room'] .paper:is(:hover, :focus-visible, :active) .interaction-label {
+  opacity: 1;
+}
 @media (prefers-reduced-motion: no-preference) {
-  body[data-view="room"] .paper:is(:hover,:focus-visible) .interaction-label {
+  body[data-view='room'] .paper:is(:hover, :focus-visible) .interaction-label {
     animation: hand-drift 1.15s steps(2) infinite;
   }
 }
-
 
 #about {
   display: none;
@@ -352,10 +532,13 @@ body[data-view="room"] .paper:is(:hover, :focus-visible, :active) .interaction-l
   background: transparent;
   cursor: var(--room-cursor);
 }
-body[data-view="paper"] #about { display: block; }
+body[data-view='paper'] #about {
+  display: block;
+}
 body.inspecting:not(.rendering) .paper {
   display: block;
-  background: linear-gradient(89deg, transparent 48%, #84683d20 49.8%, #fff8 50%, transparent 52%),
+  background:
+    linear-gradient(89deg, transparent 48%, #84683d20 49.8%, #fff8 50%, transparent 52%),
     linear-gradient(1deg, #eddfc7, #f8efdb 48%, #e8dcc5 50%, #faf0db 50.3%, #f6e8d0);
   box-shadow: 2px 3px 14px #15111a8a;
 }

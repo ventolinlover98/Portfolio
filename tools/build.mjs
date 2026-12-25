@@ -1,0 +1,31 @@
+// Dev works directly from index.html. Pages only ships bundled browser code and assets.
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { build } from 'esbuild';
+
+const outdir = '_site';
+await mkdir(outdir, { recursive: true });
+
+const { metafile } = await build({
+  entryPoints: ['css/main.css', 'js/main.js'],
+  outbase: '.',
+  outdir,
+  entryNames: '[dir]/[name]-[hash]',
+  bundle: true,
+  format: 'esm',
+  target: 'es2022',
+  minify: true,
+  // Keep the original media, relative URLs and pixel-art cursors as authored.
+  external: ['../assets/*'],
+  metafile: true,
+});
+
+let html = await readFile('index.html', 'utf8');
+for (const [file, { entryPoint, bytes }] of Object.entries(metafile.outputs)) {
+  if (!entryPoint) continue;
+  const url = file.slice(outdir.length + 1);
+  if (!html.includes('./' + entryPoint)) throw new Error('Missing HTML entry: ' + entryPoint);
+  html = html.replace('./' + entryPoint, './' + url);
+  console.log(url, bytes, 'bytes');
+}
+await cp('assets', outdir + '/assets', { recursive: true });
+await writeFile(outdir + '/index.html', html);

@@ -1,8 +1,11 @@
+import { clamp, reducedMotion } from './motion.js';
+
 // SVG parts share the page's styles. The originals in sources/ never ship.
-const iconsReady = Promise.allSettled(
-  Array.from(document.querySelectorAll('.shortcut'), setupShortcut)
-);
-enableIconDrag(document.querySelector('.shortcuts'));
+export function setupIcons() {
+  const panel = document.querySelector('.shortcuts');
+  enableIconDrag(panel);
+  return Promise.allSettled(Array.from(panel.querySelectorAll('.shortcut'), setupShortcut));
+}
 
 async function setupShortcut(button) {
   const name = button.dataset.icon;
@@ -27,14 +30,15 @@ async function setupShortcut(button) {
     }
   }
 
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const style = getComputedStyle(button);
-  let hover = false, keyboard = false, held = false;
+  let hover = false,
+    keyboard = false,
+    held = false;
   function update() {
     const active = hover || keyboard || held;
     button.toggleAttribute('data-active', active);
-    const play = active && !reduced.matches;
-    if (reduced.matches) art.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    const play = active && !reducedMotion.matches;
+    if (reducedMotion.matches) art.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     if (button.classList.contains('running') === play) return;
 
     // Sample the current pose before removing the CSS loops. A transition
@@ -42,7 +46,7 @@ async function setupShortcut(button) {
     const blend = new Map();
     for (const animation of art.getAnimations({ subtree: true })) {
       const node = animation.effect.target;
-      if (node instanceof HTMLCanvasElement || reduced.matches) continue;
+      if (node instanceof HTMLCanvasElement || reducedMotion.matches) continue;
       const { transform, opacity } = getComputedStyle(node);
       blend.set(node, { transform, opacity });
       if (!(animation instanceof CSSAnimation)) animation.cancel();
@@ -50,7 +54,8 @@ async function setupShortcut(button) {
     button.classList.toggle('running', play);
     for (const [node, pose] of blend) {
       node.animate([pose, {}], {
-        duration: parseFloat(style.getPropertyValue('--return-ms')), easing: 'ease-out'
+        duration: parseFloat(style.getPropertyValue('--return-ms')),
+        easing: 'ease-out',
       });
     }
     if (sphere) {
@@ -59,48 +64,71 @@ async function setupShortcut(button) {
     }
   }
 
-  button.addEventListener('pointerenter', e => {
-    if (e.pointerType === 'mouse') { hover = true; update(); }
+  button.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') {
+      hover = true;
+      update();
+    }
   });
-  button.addEventListener('pointerleave', () => { hover = false; update(); });
-  button.addEventListener('pointerdown', e => {
+  button.addEventListener('pointerleave', () => {
+    hover = false;
+    update();
+  });
+  button.addEventListener('pointerdown', (e) => {
     keyboard = false;
     if (e.pointerType !== 'mouse') held = true;
     update();
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    button.addEventListener(event, () => { held = false; update(); });
+    button.addEventListener(event, () => {
+      held = false;
+      update();
+    });
   }
-  button.addEventListener('contextmenu', e => { if (held) e.preventDefault(); });
-  button.addEventListener('focus', () => { keyboard = button.matches(':focus-visible'); update(); });
-  button.addEventListener('blur', () => { keyboard = false; update(); });
-  window.addEventListener('blur', () => { hover = keyboard = held = false; update(); });
-  reduced.addEventListener('change', update);
+  button.addEventListener('contextmenu', (e) => {
+    if (held) e.preventDefault();
+  });
+  button.addEventListener('focus', () => {
+    keyboard = button.matches(':focus-visible');
+    update();
+  });
+  button.addEventListener('blur', () => {
+    keyboard = false;
+    update();
+  });
+  function stop() {
+    hover = keyboard = held = false;
+    update();
+  }
+  window.addEventListener('blur', stop);
+  window.addEventListener('desktop-leave', stop);
+  reducedMotion.addEventListener('change', update);
 
   // A real click can bring the next press forward without restarting the float.
   const key = art.querySelector('.video-key');
-  if (key) button.addEventListener('click', () => {
-    if (!button.classList.contains('running')) return;
-    const playing = getComputedStyle(key.querySelector('.play')).visibility === 'visible';
-    for (const anim of key.getAnimations({ subtree: true })) {
-      if (anim instanceof CSSAnimation) {
-        anim.currentTime = anim.effect.getTiming().duration * (playing ? .17 : .67);
+  if (key)
+    button.addEventListener('click', () => {
+      if (!button.classList.contains('running')) return;
+      const playing = getComputedStyle(key.querySelector('.play')).visibility === 'visible';
+      for (const anim of key.getAnimations({ subtree: true })) {
+        if (anim instanceof CSSAnimation) {
+          anim.currentTime = anim.effect.getTiming().duration * (playing ? 0.17 : 0.67);
+        }
       }
-    }
-  });
+    });
 }
 
 // Keep the default grid intact. Only the button moves, independently of its artwork.
 function enableIconDrag(panel) {
   const desktop = panel.parentElement;
   const speaker = desktop.querySelector('.sound-toggle');
+  const leave = document.querySelector('.leave');
   const positions = new Map();
-  const box = el => el.getBoundingClientRect();
-  const clamp = (v, min, max) => Math.max(min, Math.min(v, max));
+  const box = (el) => el.getBoundingClientRect();
   let drag, suppressClick;
 
   function move(button, origin, x, y) {
-    button.style.translate = (x - origin.x) + 'px ' + (y - origin.y) + 'px';
+    button.style.translate = x - origin.x + 'px ' + (y - origin.y) + 'px';
   }
 
   // Only test the requested point and nearby edges when dropping or resizing.
@@ -109,31 +137,44 @@ function enableIconDrag(panel) {
     button.style.translate = '';
     const origin = box(button);
     const { width, height } = origin;
-    const occupied = [speaker, document.querySelector('.leave'), ...panel.children].filter(el => el !== button).map(box);
-    const xs = [x], ys = [y];
+    const occupied = [speaker, leave, ...panel.children].filter((el) => el !== button).map(box);
+    const xs = [x],
+      ys = [y];
     for (const b of occupied) {
       xs.push(b.left - width, b.right);
       ys.push(b.top - height, b.bottom);
     }
-    let best, distance = Infinity;
-    for (const left of xs) for (const top of ys) {
-      const d = (left - x) ** 2 + (top - y) ** 2;
-      if (d >= distance || left < desk.left || top < desk.top ||
-          left + width > desk.right || top + height > desk.bottom) continue;
-      if (occupied.some(b => left < b.right && left + width > b.left &&
-          top < b.bottom && top + height > b.top)) continue;
-      best = { left, top };
-      distance = d;
-    }
+    let best,
+      distance = Infinity;
+    for (const left of xs)
+      for (const top of ys) {
+        const d = (left - x) ** 2 + (top - y) ** 2;
+        if (
+          d >= distance ||
+          left < desk.left ||
+          top < desk.top ||
+          left + width > desk.right ||
+          top + height > desk.bottom
+        )
+          continue;
+        if (
+          occupied.some(
+            (b) => left < b.right && left + width > b.left && top < b.bottom && top + height > b.top
+          )
+        )
+          continue;
+        best = { left, top };
+        distance = d;
+      }
     if (!best) return;
     move(button, origin, best.left, best.top);
     positions.set(button, {
       x: (best.left - desk.left) / Math.max(1, desk.width - width),
-      y: (best.top - desk.top) / Math.max(1, desk.height - height)
+      y: (best.top - desk.top) / Math.max(1, desk.height - height),
     });
   }
 
-  panel.addEventListener('pointerdown', e => {
+  panel.addEventListener('pointerdown', (e) => {
     if (drag || !e.isPrimary || e.button !== 0) return;
     const button = e.target.closest('.shortcut');
     if (!button) return;
@@ -144,26 +185,43 @@ function enableIconDrag(panel) {
     const origin = box(button);
     button.style.translate = previous;
     button.setPointerCapture(e.pointerId);
-    drag = { button, origin, previous, start, desk: box(desktop), id: e.pointerId,
-      x: e.clientX, y: e.clientY, threshold: e.pointerType === 'mouse' ? 5 : 9 };
+    drag = {
+      button,
+      origin,
+      previous,
+      start,
+      desk: box(desktop),
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      threshold: e.pointerType === 'mouse' ? 5 : 9,
+    };
   });
-  panel.addEventListener('pointermove', e => {
+  panel.addEventListener('pointermove', (e) => {
     if (e.pointerId !== drag?.id || !(e.buttons & 1)) return;
     const { button, origin, start, desk } = drag;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
     if (!drag.moving) {
       if (Math.hypot(dx, dy) < drag.threshold) return;
       drag.moving = true;
       button.toggleAttribute('data-dragging', true);
     }
-    move(button, origin,
+    move(
+      button,
+      origin,
       clamp(start.x + dx, desk.left, desk.right - start.width),
-      clamp(start.y + dy, desk.top, desk.bottom - start.height));
+      clamp(start.y + dy, desk.top, desk.bottom - start.height)
+    );
   });
   // Don't let a fast swipe consume the next tap as a request to stop scrolling.
-  panel.addEventListener('touchmove', e => {
-    if (drag?.moving && e.cancelable) e.preventDefault();
-  }, { passive: false });
+  panel.addEventListener(
+    'touchmove',
+    (e) => {
+      if (drag?.moving && e.cancelable) e.preventDefault();
+    },
+    { passive: false }
+  );
 
   function finish(drop) {
     if (!drag) return;
@@ -179,17 +237,21 @@ function enableIconDrag(panel) {
     if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    panel.addEventListener(type, e => {
+    panel.addEventListener(type, (e) => {
       if (e.pointerId === drag?.id) finish(type === 'pointerup');
     });
   }
-  panel.addEventListener('click', e => {
-    if (e.detail && e.target === suppressClick) {
-      e.preventDefault();
-      e.stopPropagation();
-      suppressClick = null;
-    }
-  }, true);
+  panel.addEventListener(
+    'click',
+    (e) => {
+      if (e.detail && e.target === suppressClick) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressClick = null;
+      }
+    },
+    true
+  );
   window.addEventListener('blur', () => finish(false));
   window.addEventListener('desktop-leave', () => finish(false));
   window.addEventListener('desktop-reset', () => {
@@ -208,11 +270,17 @@ function enableIconDrag(panel) {
     for (const button of positions.keys()) button.style.translate = '';
     for (const [button, pos] of positions) {
       const { width, height } = box(button);
-      place(button, desk, desk.x + pos.x * (desk.width - width),
-        desk.y + pos.y * (desk.height - height));
+      place(
+        button,
+        desk,
+        desk.x + pos.x * (desk.width - width),
+        desk.y + pos.y * (desk.height - height)
+      );
     }
   }
-  window.addEventListener('desktop-enter', () => { if (needsLayout) layout(); });
+  window.addEventListener('desktop-enter', () => {
+    if (needsLayout) layout();
+  });
   new ResizeObserver(layout).observe(panel);
 }
 
@@ -239,12 +307,14 @@ function makeGlobe(sphere) {
     // The exported north and south edges are half a cell off center.
     const radius = right - left;
     const depth = [];
-    for (let x = -radius + .5; x < radius; x++) depth.push(Math.sqrt(radius ** 2 - x ** 2));
+    for (let x = -radius + 0.5; x < radius; x++) depth.push(Math.sqrt(radius ** 2 - x ** 2));
     rows.push({ offset, left, right, radius, depth });
   }
   sphere.append(canvas);
 
-  let request, phase = 0, stopped = -Infinity;
+  let request,
+    phase = 0,
+    stopped = -Infinity;
   return (play, duration) => {
     cancelAnimationFrame(request);
     const now = performance.now();
@@ -258,10 +328,11 @@ function makeGlobe(sphere) {
     function draw(now) {
       phase = ((now - start) / duration) % 1;
       const angle = phase * Math.PI * 2;
-      const sin = Math.sin(angle), cos = Math.cos(angle);
+      const sin = Math.sin(angle),
+        cos = Math.cos(angle);
       for (const { offset, left, right, radius, depth } of rows) {
         for (let i = 0; i < depth.length; i++) {
-          const x = i - radius + .5;
+          const x = i - radius + 0.5;
           const back = depth[i] * cos < x * sin;
           const u = (x * cos + depth[i] * sin) * (back ? -1 : 1);
           const col = Math.min(right - 1, left + Math.floor((radius + u) / 2));

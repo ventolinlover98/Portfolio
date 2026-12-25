@@ -4,14 +4,23 @@
   container-name: player;
 }
 .player .titlebar {
-  margin: .726cqw 1.07cqw 0 .62cqw;
+  margin: 0.726cqw 1.07cqw 0 0.62cqw;
   min-height: max(40px, min(5.78cqw, 74px));
-  padding: 0 .3cqw 0 1.65cqw;
+  padding: 0 0.3cqw 0 1.65cqw;
   gap: 0;
 }
-.player h1 { width: clamp(122px, 22.5cqw, 288px); aspect-ratio: 253/39; }
-.player svg { display: block; width: 100%; height: 100%; pointer-events: none; }
-.player button, .player button:active {
+.player h1 {
+  width: clamp(122px, 22.5cqw, 288px);
+  aspect-ratio: 253/39;
+}
+.player svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.player button,
+.player button:active {
   display: grid;
   place-items: center;
   border: none;
@@ -20,16 +29,23 @@
   width: max(36px, min(5.7cqw, 72px));
   height: max(36px, min(5.7cqw, 72px));
 }
-.player .titlebar button::after { content: none; }
+.player .titlebar button::after {
+  content: none;
+}
 .player button svg {
   width: clamp(28px, 4.6cqw, 58px);
   height: auto;
   aspect-ratio: 1;
 }
-.player button:active svg { transform: translate(1px, 1px); filter: brightness(.83); }
-.player button:focus-visible { outline-offset: -2px; }
-.player[data-maximized] [data-action="maximize"]::after {
-  content: "";
+.player button:active svg {
+  transform: translate(1px, 1px);
+  filter: brightness(0.83);
+}
+.player button:focus-visible {
+  outline-offset: -2px;
+}
+.player[data-maximized] [data-action='maximize']::after {
+  content: '';
   position: absolute;
   width: clamp(9px, 1.7cqw, 21px);
   height: clamp(8px, 1.5cqw, 19px);
@@ -47,11 +63,13 @@
   margin: min(1.17cqw, 14px) auto 0;
   cursor: var(--hand);
 }
-.player[data-maximized] video { width: 98%; }
+.player[data-maximized] video {
+  width: 98%;
+}
 .timeline {
   flex: none;
   width: 91.3%;
-  margin: min(.89cqw, 10px) auto 0;
+  margin: min(0.89cqw, 10px) auto 0;
   height: clamp(38px, 6.23cqw, 78px);
   position: relative;
 }
@@ -61,14 +79,20 @@
   right: 0;
   padding: 2px 6px;
   background: var(--bar-dark);
-  font: 600 16px "Pixelify Sans", monospace;
+  font:
+    600 16px 'Pixelify Sans',
+    monospace;
   color: white;
   pointer-events: none;
   visibility: hidden;
 }
-.timeline input:is(:active, :focus-visible) + output { visibility: visible; }
+.timeline input:is(:active, :focus-visible) + output {
+  visibility: visible;
+}
 @media (hover: hover) {
-  .timeline:hover output { visibility: visible; }
+  .timeline:hover output {
+    visibility: visible;
+  }
 }
 .transport {
   display: grid;
@@ -78,60 +102,75 @@
   height: clamp(42px, 7cqw, 88px);
   margin-bottom: min(5cqw, 5dvh);
 }
-.playback, .seek {
+.playback,
+.seek {
   display: flex;
   align-items: center;
   justify-content: space-evenly;
   height: 100%;
 }
-.playback { padding-inline: .5cqw; }
+.playback {
+  padding-inline: 0.5cqw;
+}
 .seek {
   position: relative;
   padding-inline: 3cqw 4cqw;
   justify-content: space-between;
 }
-.seek::before, .seek::after {
-  content: "";
+.seek::before,
+.seek::after {
+  content: '';
   position: absolute;
   top: 0;
   left: 0;
-  width: clamp(2px, .35cqw, 4px);
+  width: clamp(2px, 0.35cqw, 4px);
   height: 118%;
   background: white;
-  box-shadow: clamp(2px, .35cqw, 4px) 0 var(--shadow);
+  box-shadow: clamp(2px, 0.35cqw, 4px) 0 var(--shadow);
 }
-.seek::after { left: 100%; }
-.seek button { width: 7cqw; }
-.seek button svg { width: clamp(26px, 5.34cqw, 66px); aspect-ratio: 60/28.2; }
-.seek button:nth-child(2) { margin-right: 2.5cqw; }
+.seek::after {
+  left: 100%;
+}
+.seek button {
+  width: 7cqw;
+}
+.seek button svg {
+  width: clamp(26px, 5.34cqw, 66px);
+  aspect-ratio: 60/28.2;
+}
+.seek button:nth-child(2) {
+  margin-right: 2.5cqw;
+}
 .player input {
   --track: clamp(9px, 2.16cqw, 27px);
   --groove: linear-gradient(var(--shadow), var(--shadow)) center / 43% 74% no-repeat;
   --thumb-width: clamp(19px, 2.85cqw, 36px);
   --thumb-height: clamp(29px, 4.6cqw, 58px);
-  --bevel: clamp(3px, .51cqw, 6px);
+  --bevel: clamp(3px, 0.51cqw, 6px);
   appearance: none;
   margin: 0;
-  background: linear-gradient(black,black) center / 100% var(--track) no-repeat;
+  background: linear-gradient(black, black) center / 100% var(--track) no-repeat;
   width: 100%;
   height: 100%;
   cursor: var(--hand);
   touch-action: none;
 }
 .player input.volume {
-  --track: clamp(2px, .35cqw, 5px);
+  --track: clamp(2px, 0.35cqw, 5px);
   --groove: none;
   width: 73%;
   margin-left: 9%;
 }
-.player input:focus-visible { outline: 1px dotted black; }
+.player input:focus-visible {
+  outline: 1px dotted black;
+}
 .player input::-webkit-slider-thumb {
   appearance: none;
   width: var(--thumb-width);
   height: var(--thumb-height);
   background: var(--groove) var(--face);
   border: var(--bevel) solid;
-  border-inline-width: calc(var(--bevel) * .68);
+  border-inline-width: calc(var(--bevel) * 0.68);
   border-color: var(--light) var(--shadow) var(--shadow) var(--light);
 }
 .player input::-moz-range-thumb {
@@ -140,27 +179,54 @@
   height: var(--thumb-height);
   background: var(--groove) var(--face);
   border: var(--bevel) solid;
-  border-inline-width: calc(var(--bevel) * .68);
+  border-inline-width: calc(var(--bevel) * 0.68);
   border-color: var(--light) var(--shadow) var(--shadow) var(--light);
   border-radius: 0;
 }
 @container player (max-width: 610px) {
-  .player .titlebar { min-height: 44px; }
-  .player button { width: 42px; height: 42px; }
+  .player .titlebar {
+    min-height: 44px;
+  }
+  .player button {
+    width: 42px;
+    height: 42px;
+  }
   .transport {
     grid-template-columns: 43% 57%;
     height: auto;
     margin-bottom: 6px;
   }
-  .seek { padding: 0 1cqw; }
-  .seek button:nth-child(2) { margin: 0; }
-  .seek::before, .seek::after { display: none; }
-  .player input.volume { grid-column: span 2; width: 44%; margin: auto; height: 38px; }
-  .timeline { height: 43px; }
+  .seek {
+    padding: 0 1cqw;
+  }
+  .seek button:nth-child(2) {
+    margin: 0;
+  }
+  .seek::before,
+  .seek::after {
+    display: none;
+  }
+  .player input.volume {
+    grid-column: span 2;
+    width: 44%;
+    margin: auto;
+    height: 38px;
+  }
+  .timeline {
+    height: 43px;
+  }
 }
 @media (max-height: 480px) {
-  .player .titlebar { min-height: 36px; }
-  .player button { height: 36px; }
-  .timeline { height: 34px; }
-  .transport { margin-bottom: 3px; }
+  .player .titlebar {
+    min-height: 36px;
+  }
+  .player button {
+    height: 36px;
+  }
+  .timeline {
+    height: 34px;
+  }
+  .transport {
+    margin-bottom: 3px;
+  }
 }

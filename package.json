@@ -1,0 +1,18 @@
+{
+  "name": "tereza-portfolio",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tools/room-geometry.mjs && node tests/desktop.cjs",
+    "test:mobile": "node tests/mobile.cjs",
+    "format": "prettier --write js css tools tests",
+    "format:check": "prettier --check js css tools tests"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.58.2",
+    "prettier": "3.6.2"
+  }
+}

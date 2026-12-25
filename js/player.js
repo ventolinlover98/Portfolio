@@ -1,18 +1,24 @@
 // With a video source the browser owns the clock. Until then only the slider moves.
-function setupPlayer(win) {
+export function setupPlayer(win) {
   const media = win.querySelector('video');
   const timeline = win.querySelector('.timeline input');
   const clock = win.querySelector('output');
   const volume = win.querySelector('.volume');
   const preview = !media.hasAttribute('src') && !media.querySelector('source');
-  let position = 0, started = null, frame;
-  const duration = () => preview ? Number(media.dataset.previewDuration) : media.duration || 0;
-  const playing = () => preview ? started !== null : !media.paused;
-  const time = () => preview
-    ? position + (started === null ? 0 : (performance.now() - started) / 1000)
-    : media.currentTime;
-  const format = seconds => [Math.floor(seconds / 60), Math.floor(seconds % 60)]
-    .map(n => String(n).padStart(2, '0')).join(':');
+  let position = 0,
+    started = null,
+    frame;
+  let displayedSecond, displayedDuration;
+  const duration = () => (preview ? Number(media.dataset.previewDuration) : media.duration || 0);
+  const playing = () => (preview ? started !== null : !media.paused);
+  const time = () =>
+    preview
+      ? position + (started === null ? 0 : (performance.now() - started) / 1000)
+      : media.currentTime;
+  const format = (seconds) =>
+    [Math.floor(seconds / 60), Math.floor(seconds % 60)]
+      .map((n) => String(n).padStart(2, '0'))
+      .join(':');
 
   function render() {
     cancelAnimationFrame(frame);
@@ -23,8 +29,12 @@ function setupPlayer(win) {
       position = end;
     }
     timeline.value = now;
-    const label = format(now) + ' / ' + format(end);
-    if (clock.value !== label) {
+    // The slider moves every frame, but its accessible label changes only once per second.
+    const second = Math.floor(now);
+    if (displayedSecond !== second || displayedDuration !== end) {
+      displayedSecond = second;
+      displayedDuration = end;
+      const label = format(second) + ' / ' + format(end);
       clock.value = label;
       timeline.setAttribute('aria-valuetext', label);
     }
@@ -56,8 +66,14 @@ function setupPlayer(win) {
     render();
   }
 
-  function stop() { pause(); seek(0); }
-  function toggle() { if (playing()) pause(); else play(); }
+  function stop() {
+    pause();
+    seek(0);
+  }
+  function toggle() {
+    if (playing()) pause();
+    else play();
+  }
   function setVolume() {
     media.volume = volume.valueAsNumber / 100;
     media.muted = media.volume === 0;
@@ -69,9 +85,13 @@ function setupPlayer(win) {
   }
 
   const controls = {
-    play, pause, stop,
-    first: () => seek(0), last: () => seek(duration()),
-    rewind: () => seek(time() - 5), forward: () => seek(time() + 5)
+    play,
+    pause,
+    stop,
+    first: () => seek(0),
+    last: () => seek(duration()),
+    rewind: () => seek(time() - 5),
+    forward: () => seek(time() + 5),
   };
   for (const button of win.querySelectorAll('[data-media]')) {
     button.addEventListener('click', controls[button.dataset.media]);
@@ -80,7 +100,7 @@ function setupPlayer(win) {
   timeline.addEventListener('input', () => seek(timeline.valueAsNumber));
   volume.addEventListener('input', setVolume);
   win.addEventListener('windowclose', stop);
-  win.addEventListener('keydown', e => {
+  win.addEventListener('keydown', (e) => {
     if (e.target.closest('button, .titlebar, .volume')) return;
     const action = { ArrowLeft: controls.rewind, ArrowRight: controls.forward, ' ': toggle }[e.key];
     if (action) {
@@ -95,4 +115,3 @@ function setupPlayer(win) {
   syncDuration();
   setVolume();
 }
-setupPlayer(document.getElementById('video'));

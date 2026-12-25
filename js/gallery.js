@@ -1,4 +1,4 @@
-(() => {
+export function setupGalleries(screenElement) {
   // The actual scrollTop is the single source of truth for both the grid and the reader.
   function installScrollbar(win) {
     const sheet = win.querySelector('.gallery-sheet');
@@ -9,7 +9,10 @@
     const thumb = track.firstElementChild;
     const [up, down] = rail.querySelectorAll('button');
     let viewport = content;
-    let limit = 0, travel = 0, drag, timer;
+    let limit = 0,
+      travel = 0,
+      drag,
+      timer;
 
     function sync() {
       const ratio = limit ? Math.max(0, Math.min(1, viewport.scrollTop / limit)) : 0;
@@ -22,7 +25,10 @@
     function measure() {
       const height = track.clientHeight;
       limit = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-      const size = Math.min(height, Math.max(36, height * viewport.clientHeight / (viewport.scrollHeight || 1)));
+      const size = Math.min(
+        height,
+        Math.max(36, (height * viewport.clientHeight) / (viewport.scrollHeight || 1))
+      );
       travel = limit ? height - size : 0;
       thumb.style.height = limit ? size + 'px' : '';
       track.tabIndex = limit ? 0 : -1;
@@ -34,10 +40,11 @@
     function follow(target) {
       cancel();
       viewport.removeEventListener('scroll', sync);
+      observer.disconnect();
       viewport = target;
+      if (win.hidden) return;
       viewport.addEventListener('scroll', sync);
       track.setAttribute('aria-controls', viewport.id);
-      observer.disconnect();
       observer.observe(track);
       observer.observe(viewport);
       if (viewport.firstElementChild) observer.observe(viewport.firstElementChild);
@@ -48,7 +55,7 @@
       drag = null;
       clearTimeout(timer);
     }
-    rail.addEventListener('pointerdown', event => {
+    rail.addEventListener('pointerdown', (event) => {
       if (!limit || !event.isPrimary || event.button !== 0) return;
       const button = event.target.closest('button');
       if (button?.disabled) return;
@@ -68,34 +75,55 @@
       } else if (thumb.contains(event.target)) {
         drag = { id: event.pointerId, y: event.clientY, top: viewport.scrollTop };
       } else {
-        viewport.scrollTop += viewport.clientHeight * (event.clientY < thumb.getBoundingClientRect().top ? -.9 : .9);
+        viewport.scrollTop +=
+          viewport.clientHeight * (event.clientY < thumb.getBoundingClientRect().top ? -0.9 : 0.9);
       }
     });
-    track.addEventListener('pointermove', event => {
+    track.addEventListener('pointermove', (event) => {
       if (drag?.id !== event.pointerId || !travel) return;
-      viewport.scrollTop = drag.top + (event.clientY - drag.y) * limit / travel;
+      viewport.scrollTop = drag.top + ((event.clientY - drag.y) * limit) / travel;
     });
-    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) rail.addEventListener(type, cancel);
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      rail.addEventListener(type, cancel);
     window.addEventListener('blur', cancel);
     window.addEventListener('desktop-leave', cancel);
-    win.addEventListener('windowclose', cancel);
-    rail.addEventListener('click', event => {
+    win.addEventListener('windowclose', () => follow(content));
+    rail.addEventListener('click', (event) => {
       // Keyboard and assistive activation have no preceding pointerdown.
       if (event.detail === 0 && event.target.closest('button')) {
         viewport.scrollTop += event.target.closest('button') === up ? -54 : 54;
       }
     });
-    rail.addEventListener('wheel', event => {
-      if (event.ctrlKey || !limit) return;
-      event.preventDefault();
-      viewport.scrollTop += event.deltaY * [1, 18, viewport.clientHeight][event.deltaMode];
-    }, { passive: false });
-    document.addEventListener('keydown', event => {
+    rail.addEventListener(
+      'wheel',
+      (event) => {
+        if (event.ctrlKey || !limit) return;
+        event.preventDefault();
+        viewport.scrollTop += event.deltaY * [1, 18, viewport.clientHeight][event.deltaMode];
+      },
+      { passive: false }
+    );
+    document.addEventListener('keydown', (event) => {
       // Reaching an end disables its arrow, which can return focus to the body.
-      if (!limit || !win.hasAttribute('data-active') || document.body.dataset.view !== 'desktop' ||
-          event.defaultPrevented || event.target.matches('select') || event.altKey || event.ctrlKey || event.metaKey) return;
-      const step = { ArrowUp: -54, ArrowDown: 54, PageUp: -viewport.clientHeight * .9,
-        PageDown: viewport.clientHeight * .9, Home: -limit, End: limit }[event.key];
+      if (
+        !limit ||
+        !win.hasAttribute('data-active') ||
+        document.body.dataset.view !== 'desktop' ||
+        event.defaultPrevented ||
+        event.target.matches('select') ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return;
+      const step = {
+        ArrowUp: -54,
+        ArrowDown: 54,
+        PageUp: -viewport.clientHeight * 0.9,
+        PageDown: viewport.clientHeight * 0.9,
+        Home: -limit,
+        End: limit,
+      }[event.key];
       if (step === undefined) return;
       event.preventDefault();
       viewport.scrollTop += step;
@@ -127,27 +155,39 @@
     'classic-fitness': {
       revision: 2,
       pages: [
-        'Obálka', 'Hlavní znak', 'Stavba znaku', 'Varianty loga', 'Ochranná zóna',
-        'Barevné varianty', 'Chybné použití', 'Paleta barev', 'Teko', 'Barlow',
-        'Permanentka', 'Vizualizace permanentky', 'Instagram',
-        'Tričko a lahev', 'Animace – rotace znaku', 'Animace – písmena a koruna', 'Tiráž'
+        'Obálka',
+        'Hlavní znak',
+        'Stavba znaku',
+        'Varianty loga',
+        'Ochranná zóna',
+        'Barevné varianty',
+        'Chybné použití',
+        'Paleta barev',
+        'Teko',
+        'Barlow',
+        'Permanentka',
+        'Vizualizace permanentky',
+        'Instagram',
+        'Tričko a lahev',
+        'Animace – rotace znaku',
+        'Animace – písmena a koruna',
+        'Tiráž',
       ],
       photos: [1, 12, 13, 14],
-      videos: [15, 16]
-    }
+      videos: [15, 16],
+    },
   };
 
   let opener, pages, zoom, current, previousScroll, jumpTop;
-  const playing = new Set();
+  const visibleVideos = new Set();
 
   function playback(video) {
     const button = video.nextElementSibling;
-    if (!playing.has(video) || document.hidden || document.body.dataset.view !== 'desktop' ||
-        button.classList.contains('paused')) {
+    if (!visibleVideos.has(video) || button.classList.contains('paused')) {
       video.pause();
       return;
     }
-    video.play().catch(error => {
+    video.play().catch((error) => {
       // A low-power browser may require a tap even for silent inline video.
       if (error.name === 'NotAllowedError') showPlay(button, true);
     });
@@ -155,32 +195,51 @@
 
   function showPlay(button, paused) {
     button.classList.toggle('paused', paused);
-    button.setAttribute('aria-label', (paused ? 'Přehrát' : 'Pozastavit') + ' – ' + button.dataset.title);
+    button.setAttribute(
+      'aria-label',
+      (paused ? 'Přehrát' : 'Pozastavit') + ' – ' + button.dataset.title
+    );
   }
 
-  // Preload the next page, but don't start a film for a rounded edge pixel.
-  const nearby = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting || !reader.contains(target)) continue;
-      nearby.unobserve(target);
-      if (!target.src) target.src = target.dataset.src;
-    }
-  }, { root: reader, rootMargin: '100% 0px' });
-  const visible = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
-      if (!reader.contains(target)) continue;
-      if (isIntersecting) {
-        if (!target.src) target.src = target.dataset.src;
-        playing.add(target);
-      } else {
-        playing.delete(target);
+  // One extra page rather than an entire viewport, which can span several
+  // pages on a phone. Wait for actual visibility before requesting a video.
+  const pageObserver = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (target.parentElement !== pages) continue;
+        const media = target.firstElementChild;
+        if (isIntersecting) {
+          if (!media.src) media.src = media.dataset.src;
+          const ahead = target.nextElementSibling?.firstElementChild;
+          if (ahead instanceof HTMLImageElement && !ahead.src) ahead.src = ahead.dataset.src;
+        }
+        if (!(media instanceof HTMLVideoElement)) continue;
+        if (isIntersecting) visibleVideos.add(media);
+        else visibleVideos.delete(media);
+        playback(media);
       }
-      playback(target);
-    }
-  }, { root: reader, rootMargin: '-2px 0px' });
-  window.addEventListener('desktop-leave', () => playing.forEach(video => video.pause()));
-  window.addEventListener('desktop-enter', () => playing.forEach(playback));
-  document.addEventListener('visibilitychange', () => playing.forEach(playback));
+    },
+    { root: reader, rootMargin: '-2px 0px' }
+  );
+
+  function suspendReader() {
+    pageObserver.disconnect();
+    pageObserver.takeRecords();
+    visibleVideos.forEach((video) => video.pause());
+    visibleVideos.clear();
+  }
+
+  function observePages() {
+    if (!pages || document.hidden || document.body.dataset.view !== 'desktop') return;
+    for (const page of pages.children) pageObserver.observe(page);
+  }
+
+  window.addEventListener('desktop-leave', suspendReader);
+  window.addEventListener('desktop-enter', observePages);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) suspendReader();
+    else observePages();
+  });
 
   function addPage(path, number, title, project) {
     const film = project.videos.includes(number);
@@ -205,7 +264,6 @@
         playback(media);
       });
       page.append(toggle);
-      visible.observe(media);
     } else {
       media.alt = number + '. ' + title;
       media.decoding = 'async';
@@ -213,14 +271,13 @@
     }
     // The cover is always visible on entry. Start it before the first observer callback.
     if (number === 1) media.src = media.dataset.src;
-    else nearby.observe(media);
     pages.append(page);
     picker.add(new Option(number + '. ' + title));
   }
 
   function select(index) {
     current = picker.selectedIndex = index;
-    counter.textContent = (index + 1) + ' / ' + pages.childElementCount;
+    counter.textContent = index + 1 + ' / ' + pages.childElementCount;
     prev.disabled = index === 0;
     next.disabled = index === pages.childElementCount - 1;
   }
@@ -245,7 +302,8 @@
     jumpTop = null;
     const step = pages.children[1]?.offsetTop - pages.firstElementChild.offsetTop;
     if (!step) return;
-    const atEnd = reader.scrollTop > 0 && reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 1;
+    const atEnd =
+      reader.scrollTop > 0 && reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 1;
     const index = atEnd ? pages.childElementCount - 1 : Math.round(reader.scrollTop / step);
     if (index !== current && pages.children[index]) select(index);
   });
@@ -257,7 +315,7 @@
   next.addEventListener('click', () => jump(current + 1));
   smaller.addEventListener('click', () => resize(zoom - 1));
   larger.addEventListener('click', () => resize(zoom + 1));
-  gallery.addEventListener('keydown', event => {
+  gallery.addEventListener('keydown', (event) => {
     if (!pages || event.target === picker || event.altKey || event.ctrlKey || event.metaKey) return;
     const delta = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!delta) return;
@@ -265,7 +323,7 @@
     jump(current + delta);
   });
 
-  grid.addEventListener('click', event => {
+  grid.addEventListener('click', (event) => {
     const card = event.target.closest('[data-project]');
     if (!card || pages) return;
     const project = projects[card.dataset.project];
@@ -284,17 +342,15 @@
     current = 0;
     resize(0);
     follow(reader);
+    observePages();
     reader.focus({ preventScroll: true });
   });
 
   function closeProject() {
     if (!pages) return;
     screenElement.append(crt);
-    nearby.disconnect();
-    visible.disconnect();
-    playing.clear();
+    suspendReader();
     for (const video of reader.querySelectorAll('video')) {
-      video.pause();
       video.removeAttribute('src');
       video.load();
     }
@@ -303,10 +359,12 @@
     pages = null;
     tools.hidden = reader.hidden = true;
     grid.hidden = false;
-    grid.parentElement.scrollTop = previousScroll;
-    follow(grid.parentElement);
-    if (!gallery.hidden) opener.focus({ preventScroll: true });
+    if (!gallery.hidden) {
+      grid.parentElement.scrollTop = previousScroll;
+      follow(grid.parentElement);
+      opener.focus({ preventScroll: true });
+    }
   }
   back.addEventListener('click', closeProject);
   gallery.addEventListener('windowclose', closeProject);
-})();
+}

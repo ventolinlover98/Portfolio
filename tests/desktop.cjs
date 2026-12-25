@@ -5,44 +5,70 @@ const checkPlayer = require('./player.cjs');
 const { chromium } = require('playwright-core');
 
 const url = process.argv[2] || 'http://127.0.0.1:4173/';
-const sizes = [[1920, 1080], [1366, 768], [1024, 768], [768, 1024], [390, 844], [360, 800]];
+const sizes = [
+  [1920, 1080],
+  [1366, 768],
+  [1024, 768],
+  [768, 1024],
+  [390, 844],
+  [360, 800],
+];
 
 async function checkManual(page, win, action) {
   const reader = win.locator('.reader');
   const rail = win.locator('.gallery-rail');
   const thumb = rail.locator('.scroll-thumb');
-  const top = () => reader.evaluate(el => el.scrollTop);
+  const top = () => reader.evaluate((el) => el.scrollTop);
   await action(win.locator('[data-project="classic-fitness"]'));
   const glass = win.locator('.crt');
   assert(await glass.isVisible());
   assert.deepEqual(await glass.boundingBox(), await win.boundingBox());
-  assert(await reader.evaluate(el => {
-    const overlay = el.closest('.gallery').querySelector('.crt');
-    const styles = getComputedStyle(el);
-    return styles.backgroundColor === 'rgba(0, 0, 0, 0)' &&
-      Number(styles.zIndex) > Number(getComputedStyle(overlay).zIndex);
-  }));
+  assert(
+    await reader.evaluate((el) => {
+      const overlay = el.closest('.gallery').querySelector('.crt');
+      const styles = getComputedStyle(el);
+      return (
+        styles.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+        Number(styles.zIndex) > Number(getComputedStyle(overlay).zIndex)
+      );
+    })
+  );
   assert.equal(await reader.locator('.reader-page').count(), 17);
   const labels = await win.locator('.page-picker option').allTextContents();
   assert.deepEqual(labels.slice(9), [
-    '10. Barlow', '11. Permanentka', '12. Vizualizace permanentky', '13. Instagram',
-    '14. Tričko a lahev', '15. Animace – rotace znaku', '16. Animace – písmena a koruna', '17. Tiráž'
+    '10. Barlow',
+    '11. Permanentka',
+    '12. Vizualizace permanentky',
+    '13. Instagram',
+    '14. Tričko a lahev',
+    '15. Animace – rotace znaku',
+    '16. Animace – písmena a koruna',
+    '17. Tiráž',
   ]);
   assert.equal(await win.locator('.page-picker span').textContent(), '1 / 17');
   const cover = reader.locator('img').first();
-  assert.match(await cover.evaluate(img => new URL(img.src).pathname), /\/01\.avif$/);
-  assert.equal(await cover.evaluate(async img => {
-    await img.decode();
-    return img.naturalWidth;
-  }), 1800);
-  assert(await reader.locator('video').evaluateAll(videos =>
-    videos.length === 2 && videos.every(v => !v.src && v.loop && v.muted && v.playsInline)));
+  assert.match(await cover.evaluate((img) => new URL(img.src).pathname), /\/01\.avif$/);
+  assert.equal(
+    await cover.evaluate(async (img) => {
+      await img.decode();
+      return img.naturalWidth;
+    }),
+    1800
+  );
+  assert(
+    await reader
+      .locator('video')
+      .evaluateAll(
+        (videos) =>
+          videos.length === 2 && videos.every((v) => !v.src && v.loop && v.muted && v.playsInline)
+      )
+  );
   const initial = await thumb.boundingBox();
   await action(rail.getByLabel('Posunout dolů'));
-  assert(await top() > 0);
+  assert((await top()) > 0);
   await page.keyboard.press('Home');
   await page.keyboard.press('ArrowDown');
-  assert(await top() > 0);
+  assert((await top()) > 0);
   await page.keyboard.press('ArrowUp');
   assert.equal(await top(), 0);
   if (page.viewportSize().width === 1366) {
@@ -51,15 +77,19 @@ async function checkManual(page, win, action) {
     await page.mouse.down();
     await page.mouse.move(x - 80, initial.y + 205);
     await page.mouse.up();
-    assert(await top() > 500);
+    assert((await top()) > 500);
   }
   for (const index of [14, 15]) {
     await win.locator('.page-picker select').selectOption({ index });
-    await page.waitForFunction(i => {
-      const v = document.querySelectorAll('#graphics video')[i];
-      return v.currentTime > 0 && !v.paused && v.videoWidth === 1800;
-    }, index - 14, { timeout: 15000 });
-    assert.equal(await win.locator('.page-picker span').textContent(), (index + 1) + ' / 17');
+    await page.waitForFunction(
+      (i) => {
+        const v = document.querySelectorAll('#graphics video')[i];
+        return v.currentTime > 0 && !v.paused && v.videoWidth === 1800;
+      },
+      index - 14,
+      { timeout: 15000 }
+    );
+    assert.equal(await win.locator('.page-picker span').textContent(), index + 1 + ' / 17');
     assert((await thumb.boundingBox()).y > initial.y + 100);
   }
   await action(win.locator('.page-next'));
@@ -73,7 +103,7 @@ async function checkManual(page, win, action) {
 
 // Exercise the grid before there are enough published projects to fill a screen.
 async function checkLongGrid(page, win, action) {
-  await win.locator('.project-grid').evaluate(grid => {
+  await win.locator('.project-grid').evaluate((grid) => {
     for (let i = 0; i < 24; i++) {
       const card = grid.firstElementChild.cloneNode(true);
       card.dataset.testCopy = '';
@@ -83,7 +113,7 @@ async function checkLongGrid(page, win, action) {
   const rail = win.locator('.gallery-rail');
   await rail.locator('[aria-disabled="false"]').waitFor();
   await action(rail.getByLabel('Posunout dolů'));
-  assert(await win.locator('.window-body').evaluate(el => el.scrollTop > 0));
+  assert(await win.locator('.window-body').evaluate((el) => el.scrollTop > 0));
   await page.keyboard.press('End');
   await rail.locator('[aria-valuenow="100"]').waitFor();
   // Leave the grid scrolled down for the close/reopen check.
@@ -95,7 +125,10 @@ async function checkGalleries(page, action) {
   const screen = await page.locator('.screen').boundingBox();
   const taskbar = page.locator('.taskbar');
   const leave = page.locator('.leave');
-  for (const [icon, name] of [['school_hat', 'Školní projekty'], ['paper_picture', 'Grafika']]) {
+  for (const [icon, name] of [
+    ['school_hat', 'Školní projekty'],
+    ['paper_picture', 'Grafika'],
+  ]) {
     const shortcut = page.locator(`[data-icon="${icon}"]`);
     const id = await shortcut.getAttribute('aria-controls');
     const win = page.locator('#' + id);
@@ -103,26 +136,42 @@ async function checkGalleries(page, action) {
       await action(shortcut);
       assert(await page.getByRole('dialog', { name, exact: true }).isVisible());
       assert.deepEqual(await win.boundingBox(), screen);
-      assert(await taskbar.isHidden() && await leave.isHidden());
+      assert((await taskbar.isHidden()) && (await leave.isHidden()));
       const sheet = await win.locator('.window-body').boundingBox();
       assert(sheet.width >= screen.width - 48 && sheet.height >= screen.height - 94);
       assert.equal(await win.locator('.titlebar button').count(), 1);
       assert.equal(await win.locator('.gallery-menu').count(), 0);
-      assert.equal(await win.locator('.window-body').evaluate(el => el.scrollTop), 0);
-      assert(await win.locator('.scroll-track').evaluate(track =>
-        Math.abs(track.firstElementChild.getBoundingClientRect().top - track.getBoundingClientRect().top) < 1));
-      assert(await win.locator('svg').evaluateAll(nodes => nodes.every(svg => svg.getBBox().width > 0)));
+      assert.equal(await win.locator('.window-body').evaluate((el) => el.scrollTop), 0);
+      assert(
+        await win
+          .locator('.scroll-track')
+          .evaluate(
+            (track) =>
+              Math.abs(
+                track.firstElementChild.getBoundingClientRect().top - track.getBoundingClientRect().top
+              ) < 1
+          )
+      );
+      assert(
+        await win.locator('svg').evaluateAll((nodes) => nodes.every((svg) => svg.getBBox().width > 0))
+      );
       if (id === 'graphics' && !attempt) {
-        await win.locator('.project img').first().evaluate(img => img.decode());
+        await win
+          .locator('.project img')
+          .first()
+          .evaluate((img) => img.decode());
         if ([1366, 390].includes(page.viewportSize().width)) {
           await checkManual(page, win, action);
           await checkLongGrid(page, win, action);
         }
       }
-      if (attempt) await win.locator('[data-test-copy]').evaluateAll(cards => cards.forEach(card => card.remove()));
+      if (attempt)
+        await win
+          .locator('[data-test-copy]')
+          .evaluateAll((cards) => cards.forEach((card) => card.remove()));
       await action(win.getByRole('button', { name: 'Zavřít' }));
       assert.deepEqual(await desktop.boundingBox(), before);
-      assert(await taskbar.isVisible() && await leave.isVisible());
+      assert((await taskbar.isVisible()) && (await leave.isVisible()));
       assert.equal(await page.locator('.tasks button').count(), 0);
     }
   }
@@ -131,31 +180,38 @@ async function checkGalleries(page, action) {
 async function check(browser, width, height) {
   const touch = width <= 1024;
   const page = await browser.newPage({
-    viewport: { width, height }, hasTouch: touch, isMobile: touch,
-    reducedMotion: width === 360 ? 'reduce' : 'no-preference'
+    viewport: { width, height },
+    hasTouch: touch,
+    isMobile: touch,
+    reducedMotion: width === 360 ? 'reduce' : 'no-preference',
   });
   const errors = [];
-  page.on('pageerror', err => errors.push(err.message));
-  page.on('response', r => {
+  page.on('pageerror', (err) => errors.push(err.message));
+  page.on('response', (r) => {
     if (r.status() >= 400) {
       console.error(r.status(), r.url());
       errors.push(r.url());
     }
   });
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
   page.setDefaultTimeout(7000);
   const globe = page.locator('[data-icon="globe"]');
   const win = page.locator('#welcome');
   const bar = win.locator('.titlebar');
   const task = page.locator('.tasks button');
   const sound = page.locator('.sound-toggle');
-  const action = locator => touch ? locator.tap() : locator.click();
+  const action = (locator) => (touch ? locator.tap() : locator.click());
   const monitor = page.locator('.monitor');
   const ready = async () => {
     await action(monitor);
     await page.waitForSelector('[data-view="desktop"] .screen:not([inert])', { timeout: 15000 });
     assert(await page.locator('.leave').isVisible());
-    assert.equal(await page.locator('.leave').evaluate(el => getComputedStyle(el).color), 'rgb(218, 217, 220)');
+    assert.equal(
+      await page.locator('.leave').evaluate((el) => getComputedStyle(el).color),
+      'rgb(218, 217, 220)'
+    );
   };
   const bounds = async () => {
     const w = await win.boundingBox();
@@ -163,8 +219,13 @@ async function check(browser, width, height) {
     const t = await page.locator('.taskbar').boundingBox();
     assert(w.x >= d.x && w.y >= d.y && w.x + w.width <= d.x + d.width);
     assert(w.y + w.height <= t.y && t.y + t.height <= page.viewportSize().height);
-    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
-      document.documentElement.scrollHeight <= innerHeight));
+    assert(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <= innerWidth &&
+          document.documentElement.scrollHeight <= innerHeight
+      )
+    );
     return w;
   };
 
@@ -172,22 +233,37 @@ async function check(browser, width, height) {
   assert.equal(res.status(), 200);
   assert(await page.locator('.screen').isHidden());
   assert(await monitor.isVisible());
-  const hints = () => page.locator('.monitor, .paper').evaluateAll(nodes =>
-    nodes.map(el => getComputedStyle(el, '::before').content !== 'none'));
+  const hints = () =>
+    page
+      .locator('.monitor, .paper')
+      .evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el, '::before').content !== 'none'));
   assert.deepEqual(await hints(), [true, true]);
   const paperFirst = width === 360 || width === 1366;
   if (width === 1366 || width === 1024) {
     const lamp = page.getByRole('button', { name: 'Stolní lampa' });
-    const lid = page.locator('.lid'), disc = page.locator('.vinyl');
-    const camera = page.locator('.camera'), keys = page.locator('.keys');
-    assert(await page.locator('.props button').evaluateAll(nodes =>
-      nodes.every(el => !el.textContent && getComputedStyle(el).outlineStyle === 'none')));
+    const lid = page.locator('.lid'),
+      disc = page.locator('.vinyl');
+    const camera = page.locator('.camera'),
+      keys = page.locator('.keys');
+    assert(
+      await page
+        .locator('.props button')
+        .evaluateAll((nodes) =>
+          nodes.every((el) => !el.textContent && getComputedStyle(el).outlineStyle === 'none')
+        )
+    );
     assert.equal(await lamp.getAttribute('aria-pressed'), 'false');
     await action(lamp);
     assert.equal(await lamp.getAttribute('aria-pressed'), 'true');
-    await camera.evaluate(el => el.addEventListener('animationstart', event => {
-      el.dataset.animation = event.animationName;
-    }, {once:true}));
+    await camera.evaluate((el) =>
+      el.addEventListener(
+        'animationstart',
+        (event) => {
+          el.dataset.animation = event.animationName;
+        },
+        { once: true }
+      )
+    );
     await action(camera);
     await page.waitForSelector('.camera[data-animation="camera-flash"]');
     await action(keys);
@@ -195,16 +271,16 @@ async function check(browser, width, height) {
     await action(disc);
     assert.equal(await disc.getAttribute('aria-pressed'), 'true');
     // Both renderers must spin the clipped decoration independently of WebGL.
-    const rotation = () => disc.evaluate(el => getComputedStyle(el, '::before').animationPlayState);
-    assert.match(await disc.evaluate(el => getComputedStyle(el).clipPath), /^circle\(/);
+    const rotation = () => disc.evaluate((el) => getComputedStyle(el, '::before').animationPlayState);
+    assert.match(await disc.evaluate((el) => getComputedStyle(el).clipPath), /^circle\(/);
     assert.equal(await rotation(), 'running');
-    const toggleLid = () => touch ? lid.tap({ timeout: 15000 }) : lid.click({ timeout: 15000 });
+    const toggleLid = () => (touch ? lid.tap({ timeout: 15000 }) : lid.click({ timeout: 15000 }));
     await toggleLid();
     assert.equal(await lid.getAttribute('aria-expanded'), 'false');
-    assert(await disc.evaluate(el => el.inert));
+    assert(await disc.evaluate((el) => el.inert));
     await page.waitForTimeout(650);
     await page.waitForSelector('.vinyl[data-covered]');
-    assert.equal(await disc.evaluate(el => getComputedStyle(el, '::before').visibility), 'hidden');
+    assert.equal(await disc.evaluate((el) => getComputedStyle(el, '::before').visibility), 'hidden');
     await toggleLid();
     assert.equal(await lid.getAttribute('aria-expanded'), 'true');
     assert.equal(await disc.getAttribute('aria-pressed'), 'true');
@@ -221,14 +297,21 @@ async function check(browser, width, height) {
   }
   if (paperFirst) {
     const paper = page.locator('.paper');
-    assert(await paper.evaluate(el => el.offsetHeight > el.offsetWidth));
+    assert(await paper.evaluate((el) => el.offsetHeight > el.offsetWidth));
     if (!touch) {
       await paper.hover();
-      await page.waitForFunction(() => getComputedStyle(document.querySelector('.paper .interaction-label')).opacity === '1');
-      assert(await paper.evaluate(el => {
-        const style = getComputedStyle(el);
-        return style.outlineStyle === 'none' && (style.boxShadow === 'none' || style.boxShadow.includes('inset'));
-      }));
+      await page.waitForFunction(
+        () => getComputedStyle(document.querySelector('.paper .interaction-label')).opacity === '1'
+      );
+      assert(
+        await paper.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return (
+            style.outlineStyle === 'none' &&
+            (style.boxShadow === 'none' || style.boxShadow.includes('inset'))
+          );
+        })
+      );
     }
     await action(paper);
     await page.waitForSelector('[data-view="paper"] #about', { timeout: 15000 });
@@ -238,15 +321,24 @@ async function check(browser, width, height) {
     await page.waitForSelector('[data-view="room"] .monitor', { timeout: 15000 });
   }
   assert.deepEqual(await hints(), [true, !paperFirst]);
-  assert.match(await monitor.evaluate(el => getComputedStyle(el).cursor), /dot\.svg/);
+  assert.match(await monitor.evaluate((el) => getComputedStyle(el).cursor), /dot\.svg/);
   if (!touch) {
     await monitor.hover();
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.interaction-label')).opacity === '1');
+    await page.waitForFunction(
+      () => getComputedStyle(document.querySelector('.interaction-label')).opacity === '1'
+    );
     assert(await page.evaluate(() => document.fonts.check('55px "Tereza Hand"')));
   }
   await ready();
-  assert(await page.evaluate(() => document.fonts.check('30px "World Pixel"') &&
-    [...document.images].every(img => img.loading === 'lazy' || (img.complete && img.naturalWidth > 0))));
+  assert(
+    await page.evaluate(
+      () =>
+        document.fonts.check('30px "World Pixel"') &&
+        [...document.images].every(
+          (img) => img.loading === 'lazy' || (img.complete && img.naturalWidth > 0)
+        )
+    )
+  );
   assert(await win.isHidden());
   assert.equal(await task.count(), 0);
   await checkIcons(page, touch, width === 360);
@@ -268,7 +360,8 @@ async function check(browser, width, height) {
   assert(await sound.locator('img[src$="sound_off.svg"]').isVisible());
 
   const handle = await bar.boundingBox();
-  const x = Math.round(handle.x + 29), y = Math.round(handle.y + 14);
+  const x = Math.round(handle.x + 29),
+    y = Math.round(handle.y + 14);
   if (touch) {
     const cdp = await page.context().newCDPSession(page);
     const send = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
@@ -351,7 +444,9 @@ async function check(browser, width, height) {
   await page.setViewportSize({ width: height, height: width });
   await page.waitForFunction(() => {
     const w = document.querySelector('#welcome').getBoundingClientRect();
-    return w.right <= innerWidth && w.bottom <= document.querySelector('.taskbar').getBoundingClientRect().top;
+    return (
+      w.right <= innerWidth && w.bottom <= document.querySelector('.taskbar').getBoundingClientRect().top
+    );
   });
   await bounds();
   await action(win.locator('.close'));
@@ -372,7 +467,7 @@ async function check(browser, width, height) {
   assert.equal(await task.count(), 0);
   await checkPlayer(page, action);
   const startButton = page.locator('.start-mark');
-  const command = async name => {
+  const command = async (name) => {
     await action(startButton);
     await action(page.locator('[data-command="' + name + '"]'));
   };
@@ -383,21 +478,30 @@ async function check(browser, width, height) {
   assert(await page.locator('#credits').isVisible());
   const sources = page.locator('#credits li .source');
   assert.equal(await sources.count(), 25);
-  const modelLinks = await sources.evaluateAll(links => links.map(a => a.href));
+  const modelLinks = await sources.evaluateAll((links) => links.map((a) => a.href));
   assert.equal(new Set(modelLinks).size, 25);
   if (width === 1366) {
-    const credits = await page.request.get(await page.locator('link[rel="author"]').evaluate(el => el.href));
+    const credits = await page.request.get(
+      await page.locator('link[rel="author"]').evaluate((el) => el.href)
+    );
     assert(credits.ok());
     const text = await credits.text();
     for (const link of modelLinks) assert(text.includes(link), link);
   }
   for (const title of ['Pokémon Cards', 'Soda & Energy Drink Pack', 'Valorant Chibi', 'Lego Ninjago']) {
-    assert.match(await sources.filter({ hasText: title }).getAttribute('href'), /^https:\/\/sketchfab\.com\/3d-models\//);
+    assert.match(
+      await sources.filter({ hasText: title }).getAttribute('href'),
+      /^https:\/\/sketchfab\.com\/3d-models\//
+    );
   }
   for (const [title, id] of [
-    ['Retro Table Lamp', 'oEqsp'], ['Hook Rack Hanger', 'pxxOA'],
-    ['bag made by untying a coat', 'orFQU'], ['Climbing shoe: OCUN', '6Xnrw'],
-    ['Carabiner', 'pv7NV'], ['Gaming chair', 'oE8u7'], ['Desktop Computer', 'oLMFq']
+    ['Retro Table Lamp', 'oEqsp'],
+    ['Hook Rack Hanger', 'pxxOA'],
+    ['bag made by untying a coat', 'orFQU'],
+    ['Climbing shoe: OCUN', '6Xnrw'],
+    ['Carabiner', 'pv7NV'],
+    ['Gaming chair', 'oE8u7'],
+    ['Desktop Computer', 'oLMFq'],
   ]) {
     assert.equal(await sources.filter({ hasText: title }).getAttribute('href'), 'https://skfb.ly/' + id);
   }
@@ -414,17 +518,23 @@ async function check(browser, width, height) {
   if (width === 360) {
     // Reveal the right edge in one quick swipe. The very first tap must toggle the lamp.
     await page.setViewportSize({ width, height });
-    await page.waitForFunction(() => document.querySelector('.lamp').getBoundingClientRect().right > innerWidth);
+    await page.waitForFunction(
+      () => document.querySelector('.lamp').getBoundingClientRect().right > innerWidth
+    );
     const cdp = await page.context().newCDPSession(page);
-    const swipe = (type, x) => cdp.send('Input.dispatchTouchEvent', {
-      type, touchPoints: x == null ? [] : [{ x, y: 110 }]
-    });
+    const swipe = (type, x) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: x == null ? [] : [{ x, y: 110 }],
+      });
     await swipe('touchStart', 330);
     for (const x of [270, 210, 150, 90, 30]) await swipe('touchMove', x);
     await swipe('touchEnd');
     await cdp.detach();
     const lamp = page.locator('.lamp');
-    await page.waitForFunction(() => document.querySelector('.lamp').getBoundingClientRect().right <= innerWidth);
+    await page.waitForFunction(
+      () => document.querySelector('.lamp').getBoundingClientRect().right <= innerWidth
+    );
     await action(lamp);
     assert.equal(await lamp.getAttribute('aria-pressed'), 'true');
   }
@@ -434,8 +544,9 @@ async function check(browser, width, height) {
 }
 
 async function run() {
-  const browser = await chromium.launch(process.env.CHROME_BIN ?
-    { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' });
+  const browser = await chromium.launch(
+    process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' }
+  );
   try {
     for (const [width, height] of sizes) await check(browser, width, height);
   } finally {
@@ -443,7 +554,7 @@ async function run() {
   }
 }
 
-run().catch(error => {
+run().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
