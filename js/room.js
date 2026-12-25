@@ -34,14 +34,14 @@
 
   function view(zoom) {
     // At rest aim just below the CRT, keeping the keyboard and desk in frame.
-    const focal = Math.max(.79*height, Math.min(.935*width,1.62*height));
+    const focal = Math.max(.79*height, Math.min(.902*width,1.55*height));
     const shift = (render ? 1-zoom : 0)*Math.min(1, width/height);
     // A small horizontal drag on a narrow phone can reveal either end of the desk.
     // Include the climbing gear beyond the lamp on tall phone displays.
     const overflow = Math.max(0, (x > 0 ? rightExtent : .38)*height-.5*width);
     const slide = x * (x > 0 ? overflow : Math.min(.26*width,overflow)) * (1-zoom);
     const start = [.604+x*.075*shift, -1.91, 1.62-y*.035*shift];
-    const aim = [.086+x*.057*shift, .396, .944-y*.039*shift];
+    const aim = [.086+x*.057*shift, .396, .93-y*.039*shift];
     const dir = unit(aim.map((a,i) => a-start[i]));
     const go = render ? zoom : 0;
     // Tilt down to the sheet without losing the right axis at the vertical pole.
@@ -175,7 +175,8 @@
 
   function tick(time) {
     frame = 0;
-    const dt = Math.min(112, Math.max(0,time-lastTime));
+    // Keep the pan and zoom close to real time on slower WebGL implementations.
+    const dt = Math.min(250, Math.max(0,time-lastTime));
     lastTime = time;
     const step = reduced.matches ? 1 : 1-Math.exp(-dt/145);
     const ease = (a,b) => Math.abs(a-b)<.001 ? b : mix(a,b,step);
@@ -197,8 +198,10 @@
   function travel(to, byKey) {
     if (to === target) return;
     if (!to && surface.contains(document.activeElement)) lastFocus = document.activeElement;
-    if (to) keyboard = byKey;
-    else if (!inspecting) {
+    if (to) {
+      keyboard = byKey;
+      (inspecting ? paper : enter).setAttribute('data-visited', '');
+    } else if (!inspecting) {
       window.dispatchEvent(new Event('desktop-leave'));
       enter.toggleAttribute('data-resting', true);
     }
@@ -288,7 +291,7 @@
     if (!lampPoster) {
       lampPoster = new Image();
       lampPoster.alt = '';
-      lampPoster.src = './assets/room/desk-lit.webp?v=shelf-4';
+      lampPoster.src = './assets/room/desk-lit.webp?v=studio-1';
       poster.append(lampPoster);
     }
     paint();

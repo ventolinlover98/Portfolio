@@ -155,6 +155,7 @@ async function check(browser, width, height) {
     await action(monitor);
     await page.waitForSelector('[data-view="desktop"] .screen:not([inert])', { timeout: 15000 });
     assert(await page.locator('.leave').isVisible());
+    assert.equal(await page.locator('.leave').evaluate(el => getComputedStyle(el).color), 'rgb(218, 217, 220)');
   };
   const bounds = async () => {
     const w = await win.boundingBox();
@@ -171,6 +172,10 @@ async function check(browser, width, height) {
   assert.equal(res.status(), 200);
   assert(await page.locator('.screen').isHidden());
   assert(await monitor.isVisible());
+  const hints = () => page.locator('.monitor, .paper').evaluateAll(nodes =>
+    nodes.map(el => getComputedStyle(el, '::before').content !== 'none'));
+  assert.deepEqual(await hints(), [true, true]);
+  const paperFirst = width === 360 || width === 1366;
   if (width === 1366 || width === 1024) {
     const lamp = page.getByRole('button', { name: 'Stolní lampa' });
     const lid = page.locator('.lid'), disc = page.locator('.vinyl');
@@ -214,7 +219,7 @@ async function check(browser, width, height) {
     assert.equal(await lamp.getAttribute('aria-pressed'), 'false');
     assert.equal(await page.locator('body').getAttribute('data-view'), 'room');
   }
-  if (width === 360 || width === 1366) {
+  if (paperFirst) {
     const paper = page.locator('.paper');
     assert(await paper.evaluate(el => el.offsetHeight > el.offsetWidth));
     if (!touch) {
@@ -232,6 +237,7 @@ async function check(browser, width, height) {
     else await page.keyboard.press('Escape');
     await page.waitForSelector('[data-view="room"] .monitor', { timeout: 15000 });
   }
+  assert.deepEqual(await hints(), [true, !paperFirst]);
   assert.match(await monitor.evaluate(el => getComputedStyle(el).cursor), /dot\.svg/);
   if (!touch) {
     await monitor.hover();
@@ -289,6 +295,7 @@ async function check(browser, width, height) {
   if (touch) await action(page.locator('.leave'));
   else await page.keyboard.press('Escape');
   await page.waitForSelector('[data-view="room"].ready .monitor', { timeout: 15000 });
+  assert.deepEqual(await hints(), [false, !paperFirst]);
   assert(await page.locator('.projection[inert]').isVisible());
   assert(await win.isVisible());
   assert(await page.locator('.leave').isHidden());
@@ -375,15 +382,15 @@ async function check(browser, width, height) {
   await command('credits');
   assert(await page.locator('#credits').isVisible());
   const sources = page.locator('#credits li .source');
-  assert.equal(await sources.count(), 23);
-  assert.equal(await sources.evaluateAll(links => new Set(links.map(a => a.href)).size), 23);
+  assert.equal(await sources.count(), 25);
+  assert.equal(await sources.evaluateAll(links => new Set(links.map(a => a.href)).size), 25);
   for (const title of ['Pokémon Cards', 'Soda & Energy Drink Pack', 'Valorant Chibi', 'Lego Ninjago']) {
     assert.match(await sources.filter({ hasText: title }).getAttribute('href'), /^https:\/\/sketchfab\.com\/3d-models\//);
   }
   for (const [title, id] of [
     ['Retro Table Lamp', 'oEqsp'], ['Hook Rack Hanger', 'pxxOA'],
     ['bag made by untying a coat', 'orFQU'], ['Climbing shoe: OCUN', '6Xnrw'],
-    ['Carabiner', 'pv7NV']
+    ['Carabiner', 'pv7NV'], ['Gaming chair', 'oE8u7'], ['Desktop Computer', 'oLMFq']
   ]) {
     assert.equal(await sources.filter({ hasText: title }).getAttribute('href'), 'https://skfb.ly/' + id);
   }

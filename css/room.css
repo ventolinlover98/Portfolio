@@ -172,9 +172,9 @@ body[data-view="room"] .projection .screen {
   user-select: none;
 }
 .monitor {
+  border-radius: 4% / 6%;
   display: grid;
   place-items: center;
-  clip-path: var(--glass);
   color: #fffdf6;
   border: none;
   background: transparent;
@@ -183,6 +183,32 @@ body[data-view="room"] .projection .screen {
 }
 body[data-view="room"] .monitor { pointer-events: auto; }
 body:not([data-view="room"]) .monitor { display: none; }
+/* Let the compositor pulse the projected surfaces without redrawing the room. */
+body[data-view="room"] :is(.paper, .monitor):not([data-visited])::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(140deg, #fff4a8a6, #ffcb525c);
+  box-shadow: inset 0 0 20px #fff3a978, 0 0 26px 4px #ffda6580, 0 0 74px 13px #ffc34252;
+  opacity: .48;
+  animation: discover 3.8s ease-in-out infinite;
+}
+body[data-view="room"] .monitor:not([data-visited])::before {
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 42% 38%, #fff2a54a, #ffd25a66);
+  animation-delay: -.55s;
+}
+@keyframes discover {
+  0%, 100% { opacity: .045; }
+  50% { opacity: .86; }
+}
+body[data-view="room"] :is(.paper, .monitor):is(:hover, :focus-visible, :active)::before {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-view="room"] :is(.paper, .monitor):not([data-visited])::before { animation: none; }
+}
 .monitor svg, .interaction-label {
   opacity: 0;
   pointer-events: none;
@@ -193,6 +219,7 @@ body:not([data-view="room"]) .monitor { display: none; }
   inset: 0;
   width: 100%;
   height: 100%;
+  clip-path: var(--glass);
   stroke: white;
   stroke-width: 7;
   fill: #0a071931;
@@ -246,7 +273,7 @@ body:not(.rendering) .bloom::before {
   height: 44px;
   background: none;
   border: 0;
-  color: white;
+  color: var(--chrome);
   font: 600 clamp(17px, 1.28vw, 21px)/1.1 "Pixelify Sans", Tahoma, sans-serif;
   text-shadow: 1px 2px 0 #131732, 0 0 3px #10102e, 0 0 5px #142441;
 }

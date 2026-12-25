@@ -1,12 +1,9 @@
 const assert = require('node:assert/strict');
 
 const motions = {
-  brush: ['stroke', 'ink'],
   school_hat: ['swing'],
-  coding: ['erase-right', 'erase-slash', 'erase-left', 'type'],
   youtube: ['press', 'switch-symbol'],
   globe: [],
-  robot: ['work', 'steam'],
   paper_picture: ['draw']
 };
 
@@ -17,8 +14,8 @@ module.exports = async function checkIcons(page, touch, reduced) {
   const names = Object.keys(motions);
   assert.deepEqual(await icons.evaluateAll(list => list.map(el => el.dataset.icon)), names);
   assert.deepEqual(await panel.locator('.caption').allTextContents(),
-    ['Ilustrace', 'Školní projekty', 'Kódování', 'Video', 'Hello World', 'AI', 'Grafika']);
-  assert.equal(await panel.locator('svg').count(), 6);
+    ['Školní projekty', 'Video', 'Hello World', 'Grafika']);
+  assert.equal(await panel.locator('svg').count(), 3);
   assert.equal(await panel.locator('img').count(), 1);
   assert(await page.evaluate(() => document.fonts.check('600 18px "Pixelify Sans"', 'Školní projekty')));
   const labelStyle = el => {

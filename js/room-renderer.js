@@ -110,7 +110,16 @@ async function createRoomRenderer(canvas) {
       if (material == 62) albedo = vec3(.155,.14,.164);
       if (material == 63) albedo = vec3(.244,.22,.228);
       // Slots 64–107 are moving keys. The two shoes share one painted tile.
-      if (material == 108 || material == 109) albedo = texture(gear,vec2(tex.x,1.-tex.y)).rgb;
+      // The upper 192 rows hold the bag and shoes. The last 96 hold
+      // the record sleeve and the swatches for the tower, cord and chair.
+      if (material == 108 || material == 109) {
+        albedo = texture(gear,vec2(tex.x,(1.-tex.y)*192./288.)).rgb;
+      }
+      if (material == 141 || material == 142) albedo = texture(gear, vec2(tex.x,1.-tex.y)).rgb;
+      if (material >= 124 && material <= 131) {
+        // Filter within each printed card, including the half-texel inset.
+        albedo = texture(surfaces, vec2(tex.x, 1.-tex.y)).rgb;
+      }
       if (material == 110) albedo = vec3(.51,.302,.173);
       if (material == 111) albedo = vec3(.527,.489,.47);
       if (material == 112) albedo = vec3(.31,.28,.266);
@@ -154,6 +163,7 @@ async function createRoomRenderer(canvas) {
         float bounce = exp(-3.1*length(pos-vec3(0.,.70,1.05)));
         if (material == 0) color *= vec3(.74,.74,.79);
         if (material == 19 || material == 20) color = albedo * (.82 + .48*irradiance.rgb);
+        if (material == 142) color = albedo * (.43 + .82 * irradiance.rgb);
         if (material == 16 || material == 18 || material == 23) {
           color += vec3(.17,.18,.22) * pow(1.-abs(dot(eye,n)), 3.);
         }
@@ -285,12 +295,12 @@ async function createRoomRenderer(canvas) {
     return img;
   }
   const [geometry, surfaces, light, lampMap, gear] = await Promise.all([
-    fetch('./assets/room/room.bin?v=shelf-4').then(r => {
+    fetch('./assets/room/room.bin?v=studio-1').then(r => {
       if (!r.ok) throw new Error('Missing room geometry');
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),
-    image('./assets/room/surfaces.webp?v=shelf-4'), image('./assets/room/light.webp?v=shelf-3'),
-    image('./assets/room/lamp.webp?v=shelf-1'), image('./assets/room/gear.webp?v=climb-1')
+    image('./assets/room/surfaces.webp?v=studio-1'), image('./assets/room/light.webp?v=studio-1'),
+    image('./assets/room/lamp.webp?v=shelf-1'), image('./assets/room/gear.webp?v=studio-1')
   ]);
   const [vertices, count] = new Uint32Array(geometry, 0, 2);
   // Tag keycaps once in the unused range of the material byte. Their original

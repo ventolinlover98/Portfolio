@@ -56,7 +56,7 @@ https://skfb.ly/orFQU
 Lezečky — Climbing shoe: OCUN
 PolarNick239 • https://sketchfab.com/PolarNick239
 https://skfb.ly/6Xnrw
-Zrcadlení jedné boty pro vytvoření páru, úprava textury a doplnění poutek.
+Zrcadlení boty do páru, nová textura bez loga a doplnění poutek.
 
 Karabina — Carabiner
 Nick_D1 (nickdesigner44) • https://sketchfab.com/nickdesigner44
@@ -81,7 +81,7 @@ Zarovnání spodní části a úprava objektivu.
 Karty — Vintage 1st Edition Pokémon Cards (1999)
 20001341 • https://sketchfab.com/20001341
 https://sketchfab.com/3d-models/vintage-1st-edition-pokemon-cards-1999-1d771488885748a4a6634281f22e0948
-Osm karet se zjednodušenými rohy a pixelovými ilustracemi.
+Osm karet se zjednodušenými rohy a jemně změkčeným tiskem.
 
 Papíroví jeřábi — Origami Paper Crane on String
 Ryley Burnett • https://sketchfab.com/ryleyburnett
@@ -108,10 +108,18 @@ Edoardo Galati • https://sketchfab.com/edoardogalati
 https://sketchfab.com/3d-models/polaroid-photo-sample-fe1d05e189dc4da197f6ba2717abe182
 Pět kopií rámečku s šedou plochou místo fotografie.
 
+Skříň počítače — Desktop Computer
+GeniusPilot2016 • https://skfb.ly/oLMFq
+Ze sestavy jsem použila skříň a přidala bílý napájecí kabel.
+
+Herní židle (předloha) — Gaming chair
+Vlad • https://skfb.ly/oE8u7
+Odkaz na předlohu. V pokoji je vlastní low-poly model židle.
+
 Prodlužovačka — european power strip
 ChoboiAssets • https://sketchfab.com/alsoliman905
 https://sketchfab.com/3d-models/european-power-strip-957f7edb60534e4589c97b46ad0db234
-Úprava povrchu a doplnění přívodu a tří zástrček.
+Úprava povrchu a doplnění přívodu a čtyř zástrček.
 
 Zásuvka — outlet
 Kellot • https://sketchfab.com/Kellot

@@ -163,24 +163,70 @@
   .greeting img { width: 44px; }
 }
 
-#credits { --window-width: min(94vw, 620px); }
-#credits h1, #credits h2, #credits li b {
+/* Model catalogue inside the same window chrome as the other desktop apps. */
+#credits { --window-width: min(94vw, 680px); }
+#credits h1, #credits h2, #credits li b, #credits .catalog a {
   font: 600 clamp(21px, 4.5cqw, 30px)/1.1 "Pixelify Sans", monospace;
 }
 #credits .window-body {
   margin: 1cqw;
-  padding: clamp(13px, 4cqw, 23px);
+  padding: clamp(12px, 3cqw, 21px);
+  height: min(59dvh, 550px);
+  border: 3px inset white;
+  color: #242139;
   background: #fffdf6;
-  border: 3px inset #fff;
-  height: min(51dvh, 480px);
   overflow-wrap: anywhere;
-  font: 16px/1.45 Tahoma, sans-serif;
+  font: 15px/1.45 Tahoma, sans-serif;
   user-select: text;
+  scrollbar-color: #709cc4 #dedde3;
 }
-#credits h2 { margin: 0; }
-#credits ul { padding: 0; list-style: none; }
-#credits li { border-top: 1px dashed #948d97; padding-block: 12px; }
+#credits h2 { margin: 0; color: #233868; }
+#credits a { cursor: var(--hand); color: #214e90; text-underline-offset: .15em; }
+#credits a:is(:hover, :focus-visible) { background: #214e90; color: white; }
+#credits .catalog {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding-bottom: 15px;
+}
+#credits .catalog a {
+  margin-left: auto;
+  padding: 4px 8px;
+  font-size: 17px;
+  border: 2px solid #214e90;
+  text-decoration: none;
+}
+#credits .catalog p { margin: 0; }
+#credits ul {
+  padding: 0;
+  margin: 0 0 18px;
+  border-block: 2px solid #48699a;
+  list-style: none;
+  counter-reset: model;
+}
+#credits li {
+  display: grid;
+  grid-template-columns: 2.1em 33% 1fr;
+  gap: 4px 10px;
+  align-items: baseline;
+  padding: 13px 10px;
+  counter-increment: model;
+}
+#credits li:nth-child(odd) { background: #e8eff6; }
+#credits li + li { border-top: 1px solid #aebdd0; }
+#credits li::before {
+  content: counter(model, decimal-leading-zero);
+  grid-row: 1 / 3;
+  color: #4a6080;
+  font: 600 18px/1 "Pixelify Sans", monospace;
+}
 #credits li b { font-size: 20px; }
-#credits a { cursor: var(--hand); color: #233885; }
-#credits .source, #credits small { display: block; margin-top: 4px; }
-#credits small { font-size: 14px; color: #484554; }
+#credits li a { justify-self: start; }
+#credits .source { grid-column: 3; grid-row: 1; }
+#credits small { font-size: 14px; color: #49465b; }
+@container (max-width: 535px) {
+  #credits li { grid-template-columns: 1.65em 1fr; gap: 4px 6px; padding: 12px 6px; }
+  #credits li::before { grid-row: 1 / 5; }
+  #credits .source { grid-area: auto / 2; }
+}

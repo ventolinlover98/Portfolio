@@ -5,34 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
     <title>Tereza Velikovská | Portfolio</title>
-    <link rel="author" href="./assets/room/credits.txt?v=shelf-4">
+    <link rel="author" href="./assets/room/credits.txt?v=studio-1">
     <link rel="icon" href="./assets/info.svg">
     <link rel="preload" href="./assets/room/tereza.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="./assets/room/desk.webp?v=shelf-4" as="image" fetchpriority="high">
+    <link rel="preload" href="./assets/room/desk.webp?v=studio-1" as="image" fetchpriority="high">
     <link rel="preload" href="./assets/world.woff" as="font" type="font/woff" crossorigin>
     <link rel="stylesheet" href="./css/desktop.css">
-    <link rel="stylesheet" href="./css/windows.css">
+    <link rel="stylesheet" href="./css/windows.css?v=studio-1">
     <link rel="stylesheet" href="./css/player.css">
-    <link rel="stylesheet" href="./css/desktop-icons.css">
-    <link rel="stylesheet" href="./css/icon-animations.css">
+    <link rel="stylesheet" href="./css/desktop-icons.css?v=studio-1">
+    <link rel="stylesheet" href="./css/icon-animations.css?v=studio-1">
     <link rel="stylesheet" href="./css/crt.css">
-    <link rel="stylesheet" href="./css/room.css?v=lamp-1">
+    <link rel="stylesheet" href="./css/room.css?v=studio-1">
     <link rel="stylesheet" href="./css/gallery.css?v=manual-4">
     <script defer src="./js/window-manager.js?v=galleries-2"></script>
     <script defer src="./js/sound.js"></script>
     <script defer src="./js/desktop-icons.js"></script>
     <script defer src="./js/player.js"></script>
     <script defer src="./js/room-props.js?v=right-1"></script>
-    <script defer src="./js/room-renderer.js?v=shelf-4"></script>
+    <script defer src="./js/room-renderer.js?v=studio-1"></script>
     <script defer src="./js/main.js"></script>
     <script defer src="./js/gallery.js?v=manual-5"></script>
     <script defer src="./js/start.js"></script>
-    <script defer src="./js/room.js?v=shelf-4"></script>
+    <script defer src="./js/room.js?v=studio-1"></script>
   </head>
   <body data-view="room">
     <div class="room" aria-hidden="true">
       <div class="still">
-        <img draggable="false" alt="" src="./assets/room/desk.webp?v=shelf-4">
+        <img draggable="false" alt="" src="./assets/room/desk.webp?v=studio-1">
       </div>
       <canvas class="scene"></canvas>
     </div>
@@ -56,17 +56,9 @@
             <img src="./assets/sound_off.svg" alt="" draggable="false">
           </button>
           <div class="shortcuts" role="group" aria-label="Ikony na ploše">
-            <button type="button" class="shortcut" data-icon="brush">
-              <span class="art" aria-hidden="true"></span>
-              <span class="caption">Ilustrace</span>
-            </button>
             <button type="button" class="shortcut" data-icon="school_hat" aria-controls="school">
               <span class="art" aria-hidden="true"></span>
               <span class="caption">Školní projekty</span>
-            </button>
-            <button type="button" class="shortcut" data-icon="coding">
-              <span class="art" aria-hidden="true"></span>
-              <span class="caption">Kódování</span>
             </button>
             <button type="button" class="shortcut" data-icon="youtube" aria-controls="video">
               <span class="art" aria-hidden="true"></span>
@@ -75,10 +67,6 @@
             <button type="button" class="shortcut" data-icon="globe" aria-controls="welcome">
               <span class="art" aria-hidden="true"><span class="sphere"><img src="./assets/icons/globe.png" alt="" draggable="false"></span></span>
               <span class="caption">Hello World</span>
-            </button>
-            <button type="button" class="shortcut" data-icon="robot">
-              <span class="art" aria-hidden="true"></span>
-              <span class="caption">AI</span>
             </button>
             <button type="button" class="shortcut" data-icon="paper_picture" aria-controls="graphics">
               <span class="art" aria-hidden="true"></span>
@@ -212,79 +200,89 @@
               <button type="button" class="close" data-action="close" aria-label="Zavřít"></button>
             </header>
             <div class="window-body" tabindex="0" role="region" aria-label="Autoři a licence">
-              <h2>3D modely</h2>
-              <p>Všechny uvedené modely mají licenci <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Pro web jsem upravila měřítko, osvětlení a optimalizovala geometrii a textury.</p>
+              <div class="catalog">
+                <h2>Autoři 3D modelů</h2>
+                <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+                <p>Modely ze Sketchfabu jsem pro pokoj upravila. Změnila jsem měřítko a osvětlení, zjednodušila geometrii a zmenšila textury.</p>
+              </div>
               <ul>
-                <li><b>Pokoj</b> · <a href="https://sketchfab.com/yaoz2" target="_blank" rel="noopener">Yao Zhong</a>
+                <li><b>Pokoj</b> <a href="https://sketchfab.com/yaoz2" target="_blank" rel="noopener">Yao Zhong</a>
                 <a class="source" href="https://sketchfab.com/3d-models/bedroom-empty-wip-56d51ffc593e4c74bc0e4f910bf23568" target="_blank" rel="noopener">Bedroom (Empty)  ----&gt; WIP</a>
                 <small>Odstranění okna, nové stěny, podlaha a povrchy.</small></li>
-                <li><b>Počítač</b> · <a href="https://sketchfab.com/BrushDip" target="_blank" rel="noopener">BrushDip</a>
+                <li><b>Počítač</b> <a href="https://sketchfab.com/BrushDip" target="_blank" rel="noopener">BrushDip</a>
                 <a class="source" href="https://sketchfab.com/3d-models/3d-computer-sketchfab-weekly-11-mar23-d9931a9aba7c4ea1bc12b2a59dcef16e" target="_blank" rel="noopener">3d computer  - Sketchfab Weekly - 11 Mar&#x27;23</a>
                 <small>Úprava barev, klávesnice, kabelů a obrazovky. Odstranění podstavce a animace.</small></li>
-                <li><b>Police</b> · <a href="https://sketchfab.com/lianhaggis" target="_blank" rel="noopener">lianhaggis</a>
+                <li><b>Police</b> <a href="https://sketchfab.com/lianhaggis" target="_blank" rel="noopener">lianhaggis</a>
                 <a class="source" href="https://sketchfab.com/3d-models/shelf-4ace7dd7c0394448944626773a99953d" target="_blank" rel="noopener">Shelf</a>
                 <small>Matný černý povrch a úprava rozměrů.</small></li>
-                <li><b>Myš</b> · <a href="https://sketchfab.com/harshvardhan.kr.dwivedi2005" target="_blank" rel="noopener">Har V Studio</a>
+                <li><b>Myš</b> <a href="https://sketchfab.com/harshvardhan.kr.dwivedi2005" target="_blank" rel="noopener">Har V Studio</a>
                 <a class="source" href="https://sketchfab.com/3d-models/ps1-style-old-mouse-4982ecb111c04ed293a441fdbf0dfc60" target="_blank" rel="noopener">PS1 Style Old Mouse</a>
                 <small>Černý povrch, úprava tvaru a kabelu.</small></li>
-                <li><b>Sluchátka</b> · <a href="https://sketchfab.com/a.aazhgirevich" target="_blank" rel="noopener">a.aazhgirevich</a>
+                <li><b>Sluchátka</b> <a href="https://sketchfab.com/a.aazhgirevich" target="_blank" rel="noopener">a.aazhgirevich</a>
                 <a class="source" href="https://sketchfab.com/3d-models/marshall-headphones-9c1a2bfb948f4a109f75c288fd8896c9" target="_blank" rel="noopener">Marshall Headphones</a>
                 <small>Nové materiály a poloha na stole.</small></li>
-                <li><b>Rámeček na šířku</b> · <a href="https://sketchfab.com/pedrohfds" target="_blank" rel="noopener">PedroFlorencio (pedrohfds)</a>
+                <li><b>Rámeček na šířku</b> <a href="https://sketchfab.com/pedrohfds" target="_blank" rel="noopener">PedroFlorencio (pedrohfds)</a>
                 <a class="source" href="https://sketchfab.com/3d-models/photo-frame-7c248d87fc644bcda9a061b64daea3ea" target="_blank" rel="noopener">Photo Frame</a>
                 <small>Nový povrch a vlastní fotka.</small></li>
-                <li><b>Rámeček na výšku</b> · <a href="https://sketchfab.com/VeritasCH" target="_blank" rel="noopener">Livia Chandra</a>
+                <li><b>Rámeček na výšku</b> <a href="https://sketchfab.com/VeritasCH" target="_blank" rel="noopener">Livia Chandra</a>
                 <a class="source" href="https://sketchfab.com/3d-models/photo-frame-of-dog-43ae709575004f36b6f622c5a439c998" target="_blank" rel="noopener">Photo Frame of Dog</a>
                 <small>Nový povrch a vlastní fotka.</small></li>
-                <li><b>Papír</b> · <a href="https://sketchfab.com/pozo3d" target="_blank" rel="noopener">pozo3d</a>
+                <li><b>Papír</b> <a href="https://sketchfab.com/pozo3d" target="_blank" rel="noopener">pozo3d</a>
                 <a class="source" href="https://sketchfab.com/3d-models/folded-wrinkled-paper-9a1d10ebb9a241ffa37b6f6df4adc1f0" target="_blank" rel="noopener">Folded Wrinkled Paper</a>
                 <small>Nová textura s náznakem rukopisu.</small></li>
-                <li><b>Věšák</b> · <a href="https://sketchfab.com/Boxroom_3D" target="_blank" rel="noopener">Boxroom 3D</a>
+                <li><b>Věšák</b> <a href="https://sketchfab.com/Boxroom_3D" target="_blank" rel="noopener">Boxroom 3D</a>
                 <a class="source" href="https://skfb.ly/pxxOA" target="_blank" rel="noopener">Hook Rack Hanger</a>
                 <small>Zjednodušení pěti háčků a úprava odstínu dřeva a kovu.</small></li>
-                <li><b>Taška</b> · <a href="https://sketchfab.com/ShadowAssetStore" target="_blank" rel="noopener">ShadowAssetsStore</a>
+                <li><b>Taška</b> <a href="https://sketchfab.com/ShadowAssetStore" target="_blank" rel="noopener">ShadowAssetsStore</a>
                 <a class="source" href="https://skfb.ly/orFQU" target="_blank" rel="noopener">コートを解いて作ったバッグ bag made by untying a coat.</a>
                 <small>Úprava popruhu pro zavěšení na háček a přidání poutka na karabinu.</small></li>
-                <li><b>Lezečky</b> · <a href="https://sketchfab.com/PolarNick239" target="_blank" rel="noopener">PolarNick239</a>
+                <li><b>Lezečky</b> <a href="https://sketchfab.com/PolarNick239" target="_blank" rel="noopener">PolarNick239</a>
                 <a class="source" href="https://skfb.ly/6Xnrw" target="_blank" rel="noopener">Climbing shoe: OCUN</a>
-                <small>Zrcadlení jedné boty pro vytvoření páru, úprava textury a doplnění poutek.</small></li>
-                <li><b>Karabina</b> · <a href="https://sketchfab.com/nickdesigner44" target="_blank" rel="noopener">Nick_D1 (nickdesigner44)</a>
+                <small>Zrcadlení boty do páru, nová textura bez loga a doplnění poutek.</small></li>
+                <li><b>Karabina</b> <a href="https://sketchfab.com/nickdesigner44" target="_blank" rel="noopener">Nick_D1 (nickdesigner44)</a>
                 <a class="source" href="https://skfb.ly/pv7NV" target="_blank" rel="noopener">Carabiner</a>
                 <small>Zjednodušení tvaru a úprava povrchu kovu a červené pojistky.</small></li>
-                <li><b>Stolní lampa</b> · <a href="https://sketchfab.com/SilkovM" target="_blank" rel="noopener">Maxim Silkov</a>
+                <li><b>Stolní lampa</b> <a href="https://sketchfab.com/SilkovM" target="_blank" rel="noopener">Maxim Silkov</a>
                 <a class="source" href="https://skfb.ly/oEqsp" target="_blank" rel="noopener">Retro Table Lamp</a>
                 <small>Krémový lak, zjednodušená geometrie, pohyblivý vypínač, kabel a osvětlení se stíny.</small></li>
-                <li><b>Gramofon</b> · <a href="https://sketchfab.com/AleixoAlonso" target="_blank" rel="noopener">AleixoAlonso</a>
+                <li><b>Gramofon</b> <a href="https://sketchfab.com/AleixoAlonso" target="_blank" rel="noopener">AleixoAlonso</a>
                 <a class="source" href="https://sketchfab.com/3d-models/yamaha-tt-300-record-player-3577a2a1a0c24218bd5d768beccf218e" target="_blank" rel="noopener">Yamaha TT-300 Record Player</a>
                 <small>Úprava krytu a přidání desky.</small></li>
-                <li><b>Fotoaparát</b> · <a href="https://sketchfab.com/antoineallardchoquette" target="_blank" rel="noopener">Paul (antoineallardchoquette)</a>
+                <li><b>Fotoaparát</b> <a href="https://sketchfab.com/antoineallardchoquette" target="_blank" rel="noopener">Paul (antoineallardchoquette)</a>
                 <a class="source" href="https://sketchfab.com/3d-models/sony-a6100-camera-game-props-485a9d31df964df4b3ddf75c8513eead" target="_blank" rel="noopener">Sony A6100 Camera Game Props</a>
                 <small>Zarovnání spodní části a úprava objektivu.</small></li>
-                <li><b>Karty</b> · <a href="https://sketchfab.com/20001341" target="_blank" rel="noopener">20001341</a>
+                <li><b>Karty</b> <a href="https://sketchfab.com/20001341" target="_blank" rel="noopener">20001341</a>
                 <a class="source" href="https://sketchfab.com/3d-models/vintage-1st-edition-pokemon-cards-1999-1d771488885748a4a6634281f22e0948" target="_blank" rel="noopener">Vintage 1st Edition Pokémon Cards (1999)</a>
-                <small>Osm karet se zjednodušenými rohy a pixelovými ilustracemi.</small></li>
-                <li><b>Papíroví jeřábi</b> · <a href="https://sketchfab.com/ryleyburnett" target="_blank" rel="noopener">Ryley Burnett</a>
+                <small>Osm karet se zjednodušenými rohy a jemně změkčeným tiskem.</small></li>
+                <li><b>Papíroví jeřábi</b> <a href="https://sketchfab.com/ryleyburnett" target="_blank" rel="noopener">Ryley Burnett</a>
                 <a class="source" href="https://sketchfab.com/3d-models/origami-paper-crane-on-string-7ad9809af0724773afc5f5ff49614a00" target="_blank" rel="noopener">Origami Paper Crane on String</a>
                 <small>Úprava závěsu, vzorů a barev papíru.</small></li>
-                <li><b>Plechovka</b> · <a href="https://sketchfab.com/Vo_plex" target="_blank" rel="noopener">Vlaxled</a>
+                <li><b>Plechovka</b> <a href="https://sketchfab.com/Vo_plex" target="_blank" rel="noopener">Vlaxled</a>
                 <a class="source" href="https://sketchfab.com/3d-models/soda-energy-drink-pack-low-poly-meme-props-00c7ef57a8544b9b9ba0c42fda7a47e2" target="_blank" rel="noopener">Soda &amp; Energy Drink Pack - Low Poly Meme Props</a>
                 <small>Bloxy Cola s osmibokým tělem, upraveným víčkem a pixelovým potiskem.</small></li>
-                <li><b>Figurka na polici</b> · <a href="https://sketchfab.com/ahmedeyt" target="_blank" rel="noopener">AhmedE</a>
+                <li><b>Figurka na polici</b> <a href="https://sketchfab.com/ahmedeyt" target="_blank" rel="noopener">AhmedE</a>
                 <a class="source" href="https://sketchfab.com/3d-models/valorant-chibi-keychain-cf22205dbf114765bf9d4657b55d0fb8" target="_blank" rel="noopener">Valorant Chibi (Keychain)</a>
                 <small>Výběr postavy Killjoy, zjednodušení tvarů a úprava barev.</small></li>
-                <li><b>Minifigurka</b> · <a href="https://sketchfab.com/Dr._Heinz_Doofenshmirtz" target="_blank" rel="noopener">Dr. Heinz Doofenshmirtz</a>
+                <li><b>Minifigurka</b> <a href="https://sketchfab.com/Dr._Heinz_Doofenshmirtz" target="_blank" rel="noopener">Dr. Heinz Doofenshmirtz</a>
                 <a class="source" href="https://sketchfab.com/3d-models/lego-ninjago-cole-zx-bdd72c5fc1d9478489eb1888f6c857bc" target="_blank" rel="noopener">Lego Ninjago - Cole ZX.</a>
                 <small>Nové tvary rukou, ramen a bot, tlumené barvy a pixelový potisk.</small></li>
-                <li><b>Polaroidy</b> · <a href="https://sketchfab.com/edoardogalati" target="_blank" rel="noopener">Edoardo Galati</a>
+                <li><b>Polaroidy</b> <a href="https://sketchfab.com/edoardogalati" target="_blank" rel="noopener">Edoardo Galati</a>
                 <a class="source" href="https://sketchfab.com/3d-models/polaroid-photo-sample-fe1d05e189dc4da197f6ba2717abe182" target="_blank" rel="noopener">Polaroid Photo Sample</a>
                 <small>Pět kopií rámečku s šedou plochou místo fotografie.</small></li>
-                <li><b>Prodlužovačka</b> · <a href="https://sketchfab.com/alsoliman905" target="_blank" rel="noopener">ChoboiAssets</a>
+                <li><b>Skříň počítače</b> <span>GeniusPilot2016</span>
+                <a class="source" href="https://skfb.ly/oLMFq" target="_blank" rel="noopener">Desktop Computer</a>
+                <small>Ze sestavy jsem použila skříň a přidala bílý napájecí kabel.</small></li>
+                <li><b>Židle · předloha</b> <span>Vlad</span>
+                <a class="source" href="https://skfb.ly/oE8u7" target="_blank" rel="noopener">Gaming chair</a>
+                <small>Odkaz na předlohu. V pokoji je vlastní low-poly model židle.</small></li>
+                <li><b>Prodlužovačka</b> <a href="https://sketchfab.com/alsoliman905" target="_blank" rel="noopener">ChoboiAssets</a>
                 <a class="source" href="https://sketchfab.com/3d-models/european-power-strip-957f7edb60534e4589c97b46ad0db234" target="_blank" rel="noopener">european power strip</a>
-                <small>Úprava povrchu a doplnění přívodu a tří zástrček.</small></li>
-                <li><b>Zásuvka</b> · <a href="https://sketchfab.com/Kellot" target="_blank" rel="noopener">Kellot</a>
+                <small>Úprava povrchu a doplnění přívodu a čtyř zástrček.</small></li>
+                <li><b>Zásuvka</b> <a href="https://sketchfab.com/Kellot" target="_blank" rel="noopener">Kellot</a>
                 <a class="source" href="https://sketchfab.com/3d-models/outlet-762e66e4028c4ea1b6ae334f6e889a32" target="_blank" rel="noopener">outlet</a>
                 <small>Úprava materiálů a připojení prodlužovačky.</small></li>
               </ul>
+              <h2>Další zdroje</h2>
               <p>Stůl podle rozměrů UTESPELARE a bedýnka s deskami vznikly přímo pro tento pokoj.</p>
               <p>Další reference pro vinyly<br>
                 <a href="https://skfb.ly/oIZTS" target="_blank" rel="noopener">Scan of Vinyl records in box crate</a>
@@ -320,6 +318,6 @@
     </button>
     <button type="button" id="about" aria-label="Zpět ke stolu" aria-keyshortcuts="Escape"></button>
     <div class="bloom" aria-hidden="true"></div>
-    <a class="credits" href="./assets/room/credits.txt?v=shelf-4" target="_blank" rel="noopener">Autoři 3D modelů</a>
+    <a class="credits" href="./assets/room/credits.txt?v=studio-1" target="_blank" rel="noopener">Autoři 3D modelů</a>
   </body>
 </html>

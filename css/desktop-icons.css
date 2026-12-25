@@ -7,7 +7,7 @@
 
 /* Column flow reserves the top-left speaker and the desktop's safe insets. */
 .shortcuts {
-  --slot: clamp(86px, min(12dvh, (100dvh - var(--bar-height) - 78px) / 7), 132px);
+  --slot: clamp(86px, min(12dvh, (100dvh - var(--bar-height) - 78px) / 4), 132px);
   --size: clamp(50px, 7.2dvh, 84px);
   position: absolute;
   isolation: isolate;

@@ -8,6 +8,9 @@ Pro místní náhled spusť v kořeni projektu `python3 -m http.server 4173` a o
 
 ## Prohlídka pokoje
 
+Monitor a papír pulzují světle žlutě, dokud každý z nich poprvé neotevřeš.
+Při omezení pohybu je svit stálý. Po obnovení stránky se obě nápovědy vrátí.
+
 Pohnutím myši k okraji obrazovky se pohled nepatrně posune. Najeď na sklo monitoru
 a klikni, klepni na něj prstem nebo ho vyber tabulátorem a stiskni Enter.
 Přes Esc nebo tlačítko vpravo nahoře se vrátíš ke stolu. Monitor zůstane svítit
@@ -25,7 +28,8 @@ pokoj jedním voláním, jen při změně pohledu nebo světla. V souboru `light
 je v RGB osvětlení místnosti a v alfa kanálu příspěvek zapnuté obrazovky.
 `lamp.webp` obsahuje předpočítané stíny lampy pro otevřené a zavřené víko
 gramofonu. Drobnější předměty používají světlo uložené přímo ve vrcholech.
-Taška a obě lezečky sdílejí texturu `gear.webp` o rozměrech 256 × 192 px.
+Taška, lezečky bez nápisu, potisk první desky a barvy skříně počítače, kabelu
+a židle sdílejí texturu `gear.webp` o rozměrech 256 × 288 px.
 Figurky Killjoy a Cole ZX, tři svazky mangy na polici, osm karet Pokémon na zdi
 a plechovka Bloxy Cola vedle sluchátek využívají volné místo v textuře `surfaces.webp`.
 Bez WebGL 2 nebo podpory dekomprese se podle stavu vypínače prolínají
@@ -36,9 +40,9 @@ objektů použij třídu `.interaction-label` s písmem Tereza Hand z autorskéh
 
 ## Ovládání
 
-Na ploše je po zapnutí sedm ikon. **Hello World**, **Video**, **Školní projekty** a **Grafika** otevřou svá okna
+Na ploše jsou čtyři ikony. **Hello World**, **Video**, **Školní projekty** a **Grafika** otevřou svá okna
 jedním kliknutím, klepnutím nebo klávesou Enter. Stejně je obnovíš po minimalizaci.
-Ostatní ikony zatím slouží jako animované ukázky. Animaci spustíš najetím myší,
+Animaci spustíš najetím myší,
 přidržením prstu nebo přechodem tabulátorem. Při omezení pohybu v systému
 se zvýrazní jen obrázek. Popisek se při najetí nemění.
 
@@ -130,7 +134,6 @@ v `assets/player.svg`. Rozložení přehrávače uprav v `css/player.css`.
 - V `css/icon-animations.css` nastav `--cycle` pro konkrétní ikonu v sekundách,
   `--float-time` pro dobu levitace, `--lift` pro zdvih a `--return-ms` pro návrat
   v milisekundách. Procenta v `@keyframes` určují jednotlivé fáze.
-  U štětce měň čas tahu současně v `ink` i `stroke`.
 - V `css/desktop-icons.css` se nastavují rozměry mřížky (`--slot`) a obrázků
   (`--size`). Popisky v HTML používají místní písmo Pixelify Sans 600
   z balíčku @fontsource/pixelify-sans 5.3.1 s českými znaky ze sady latin-ext.
