@@ -155,11 +155,11 @@ body[data-view='desktop'] .gallery .reader {
   background: repeating-linear-gradient(var(--shadow) 0 25%, transparent 25% 37.5%);
 }
 
-/* Graphics projects keep their original cover ratio inside a desktop button. */
-#graphics .window-body {
+/* The window owns the shared controls. Each project supplies its own pages. */
+.gallery .window-body {
   position: relative;
 }
-#graphics [hidden] {
+.gallery [hidden] {
   display: none;
 }
 .project-grid {

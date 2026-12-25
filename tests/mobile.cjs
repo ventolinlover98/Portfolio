@@ -51,8 +51,10 @@ async function run() {
       () => innerWidth > innerHeight && document.querySelector('#project-reader').clientWidth > 600
     );
     await page.locator('#graphics .page-next').tap();
-    await page.waitForFunction(() => document.querySelector('.page-picker select').selectedIndex > 0);
-    await page.locator('.projects-back').tap();
+    await page.waitForFunction(
+      () => document.querySelector('#graphics .page-picker select').selectedIndex > 0
+    );
+    await page.locator('#graphics .projects-back').tap();
     await card.waitFor();
     await page.locator('#graphics .close').tap();
     await page.keyboard.press('Escape');

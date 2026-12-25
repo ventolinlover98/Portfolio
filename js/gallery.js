@@ -110,7 +110,7 @@ export function setupGalleries(screenElement) {
         !win.hasAttribute('data-active') ||
         document.body.dataset.view !== 'desktop' ||
         event.defaultPrevented ||
-        event.target.matches('select') ||
+        event.target.closest('select, input, textarea, .phone') ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey
@@ -136,10 +136,18 @@ export function setupGalleries(screenElement) {
     return follow;
   }
 
-  installScrollbar(document.getElementById('school'));
-  const gallery = document.getElementById('graphics');
   const crt = screenElement.querySelector('.crt');
-  const follow = installScrollbar(gallery);
+  const graphics = document.getElementById('graphics');
+  const school = document.getElementById('school');
+  const controls = graphics.querySelector('.reader-tools').cloneNode(true);
+  controls.setAttribute('aria-label', 'Ovládání projektu');
+  school.querySelector('.gallery-sheet').before(controls);
+  for (const gallery of [graphics, school]) {
+    setupReader(gallery, installScrollbar(gallery), screenElement, crt);
+  }
+}
+
+function setupReader(gallery, follow, screenElement, crt) {
   const grid = gallery.querySelector('.project-grid');
   const tools = gallery.querySelector('.reader-tools');
   const reader = gallery.querySelector('.reader');
@@ -152,6 +160,10 @@ export function setupGalleries(screenElement) {
   const larger = tools.querySelector('.zoom-in');
   const scales = [1, 1.25, 1.5, 2, 2.5, 3];
   const projects = {
+    'cestovni-denicek': {
+      pages: ['Cestovní deníček', 'První spuštění', 'Seznamy na cestu', 'Ilustrace'],
+      load: () => import('./travel-diary.js'),
+    },
     'classic-fitness': {
       revision: 2,
       pages: [
@@ -178,7 +190,13 @@ export function setupGalleries(screenElement) {
     },
   };
 
-  let opener, pages, zoom, current, previousScroll, jumpTop;
+  let opener, pages, zoom, current, previousScroll, jumpTop, interactive, pending;
+  gallery.addEventListener('windowopen', () => {
+    for (const image of grid.querySelectorAll('img[data-src]')) {
+      image.src = image.dataset.src;
+      delete image.dataset.src;
+    }
+  });
   const visibleVideos = new Set();
 
   function playback(video) {
@@ -223,6 +241,7 @@ export function setupGalleries(screenElement) {
   );
 
   function suspendReader() {
+    interactive?.pause();
     pageObserver.disconnect();
     pageObserver.takeRecords();
     visibleVideos.forEach((video) => video.pause());
@@ -231,7 +250,8 @@ export function setupGalleries(screenElement) {
 
   function observePages() {
     if (!pages || document.hidden || document.body.dataset.view !== 'desktop') return;
-    for (const page of pages.children) pageObserver.observe(page);
+    if (interactive) interactive.resume();
+    else for (const page of pages.children) pageObserver.observe(page);
   }
 
   window.addEventListener('desktop-leave', suspendReader);
@@ -272,7 +292,6 @@ export function setupGalleries(screenElement) {
     // The cover is always visible on entry. Start it before the first observer callback.
     if (number === 1) media.src = media.dataset.src;
     pages.append(page);
-    picker.add(new Option(number + '. ' + title));
   }
 
   function select(index) {
@@ -300,11 +319,22 @@ export function setupGalleries(screenElement) {
   reader.addEventListener('scroll', () => {
     if (!pages || reader.scrollTop === jumpTop) return;
     jumpTop = null;
-    const step = pages.children[1]?.offsetTop - pages.firstElementChild.offsetTop;
-    if (!step) return;
+    // Responsive project boards can have different heights. Also handle the
+    // last short page, where scrolling cannot align its top with the reader.
     const atEnd =
       reader.scrollTop > 0 && reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 1;
-    const index = atEnd ? pages.childElementCount - 1 : Math.round(reader.scrollTop / step);
+    let index = pages.childElementCount - 1;
+    if (!atEnd && index > 0) {
+      const first = pages.firstElementChild;
+      if (interactive) {
+        const midpoint = reader.scrollTop + Math.min(reader.clientHeight, first.offsetHeight) / 2;
+        while (index > 0 && pages.children[index].offsetTop - first.offsetTop > midpoint) index--;
+      } else {
+        const step = pages.children[1].offsetTop - first.offsetTop;
+        if (!step) return;
+        index = Math.round(reader.scrollTop / step);
+      }
+    }
     if (index !== current && pages.children[index]) select(index);
   });
   picker.addEventListener('change', () => {
@@ -316,17 +346,46 @@ export function setupGalleries(screenElement) {
   smaller.addEventListener('click', () => resize(zoom - 1));
   larger.addEventListener('click', () => resize(zoom + 1));
   gallery.addEventListener('keydown', (event) => {
-    if (!pages || event.target === picker || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (
+      !pages ||
+      event.target.closest('select, input, textarea, .phone') ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
+      return;
     const delta = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!delta) return;
     event.preventDefault();
     jump(current + delta);
   });
 
-  grid.addEventListener('click', (event) => {
+  grid.addEventListener('click', async (event) => {
     const card = event.target.closest('[data-project]');
-    if (!card || pages) return;
+    if (!card || pages || pending) return;
     const project = projects[card.dataset.project];
+    if (!project) return;
+    let module;
+    if (project.load) {
+      const request = (pending = {});
+      const caption = card.querySelector('small');
+      caption.dataset.original ??= caption.textContent;
+      caption.textContent = caption.dataset.original;
+      card.setAttribute('aria-busy', 'true');
+      try {
+        module = await project.load();
+        await module.loadStyles();
+      } catch {
+        if (request === pending) caption.textContent = 'Načtení se nezdařilo. Zkus to znovu.';
+        return;
+      } finally {
+        if (pending === request) {
+          pending = null;
+          card.removeAttribute('aria-busy');
+        } else module = null;
+      }
+      if (!module) return;
+    }
     previousScroll = grid.parentElement.scrollTop;
     opener = card;
     reader.setAttribute('aria-label', card.innerText.trim());
@@ -337,8 +396,13 @@ export function setupGalleries(screenElement) {
     pages = document.createElement('div');
     pages.className = 'reader-pages';
     reader.append(pages);
-    const path = './assets/graphics/' + card.dataset.project + '/';
-    project.pages.forEach((title, i) => addPage(path, i + 1, title, project));
+    project.pages.forEach((title, i) => picker.add(new Option(i + 1 + '. ' + title)));
+    if (module) {
+      interactive = module.mount(pages, reader, jump);
+    } else {
+      const path = './assets/graphics/' + card.dataset.project + '/';
+      project.pages.forEach((title, i) => addPage(path, i + 1, title, project));
+    }
     current = 0;
     resize(0);
     follow(reader);
@@ -347,9 +411,13 @@ export function setupGalleries(screenElement) {
   });
 
   function closeProject() {
+    pending = null;
+    grid.querySelector('[aria-busy]')?.removeAttribute('aria-busy');
     if (!pages) return;
     screenElement.append(crt);
     suspendReader();
+    interactive?.destroy();
+    interactive = null;
     for (const video of reader.querySelectorAll('video')) {
       video.removeAttribute('src');
       video.load();

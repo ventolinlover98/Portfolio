@@ -1,0 +1,767 @@
+@font-face {
+  font-family: 'Manrope Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(./manrope-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range:
+    U+D, U+20, U+A0, U+100-113, U+116-12B, U+12E-130, U+134-137, U+139-13E, U+141-148, U+14A-14D,
+    U+150-151, U+154-17E, U+192, U+1A0-1A1, U+1AF-1B0, U+218-21B, U+259, U+2C7, U+2DD, U+1E80-1E85,
+    U+1E9E, U+1EF2-1EF9, U+2020, U+20A3, U+20A9-20AB, U+20AE, U+20B1, U+20B4, U+20B9-20BA, U+20BD, U+20BF;
+}
+
+@font-face {
+  font-family: 'Manrope Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(./manrope-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range:
+    U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E,
+    U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+/* Each board is a responsive page in the existing desktop reader. */
+.diary-pages {
+  --forest: #153d2c;
+  --leaf: #21603e;
+  --sand: #fbf6e8;
+  --mint: #e4eed9;
+  width: calc(min(100%, max(830px, (100cqh - var(--gap) * 2) * 1.6 + var(--gap) * 2)) * var(--zoom, 1));
+  min-width: 0;
+  container-type: inline-size;
+  color: var(--forest);
+  font:
+    500 16px/1.5 'Manrope Variable',
+    Arial,
+    sans-serif;
+}
+.diary-pages > section {
+  position: relative;
+  display: grid;
+  min-height: 62.5cqw;
+  align-items: center;
+  padding: 4.7cqw 7cqw;
+  background: var(--sand);
+  box-shadow: 1px 2px 0 #27283499;
+}
+.diary-pages :is(h2, p, figure, ul) {
+  margin: 0;
+}
+.diary-pages img {
+  max-width: 100%;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+#school .diary-pages button {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+}
+.diary-pages :is(button, input):focus-visible {
+  outline: 3px solid #e5793f;
+  outline-offset: 2px;
+}
+.diary-pages h2 {
+  font-size: 4.9cqw;
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.042em;
+}
+.diary-pages h2 + p {
+  font-size: max(15px, 1.58cqw);
+  margin-top: 1.5cqw;
+  line-height: 1.5;
+}
+.diary-pages .trip-cover,
+.diary-pages .trip-lists {
+  grid-template-columns: 58% 42%;
+}
+.diary-pages .trip-cover {
+  background: var(--sand) url('./route.svg') center / 100% 100% no-repeat;
+}
+.trip-kicker,
+.trip-label,
+.trip-caption {
+  font-size: max(11px, 1.12cqw);
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.trip-kicker img {
+  width: 5.2cqw;
+  margin-left: -0.52cqw;
+}
+.trip-cover h2 {
+  margin: 2.4cqw 0;
+  font-size: 9.6cqw;
+  line-height: 0.97;
+  letter-spacing: -0.05em;
+}
+.trip-cover h2 + p {
+  width: 78%;
+  color: #355844;
+  font-size: max(16px, 1.84cqw);
+}
+.trip-cover .trip-text {
+  margin-top: -4.6cqw;
+}
+.trip-actions {
+  display: flex;
+  gap: 2.25cqw;
+  align-items: center;
+  margin-top: 3.3cqw;
+  font-weight: 800;
+  font-size: max(14px, 1.42cqw);
+}
+#school .trip-actions [data-demo] {
+  border-radius: 5em;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.95em 1.48em;
+  background: var(--forest);
+  color: white;
+  transition: background 0.15s;
+}
+#school .trip-actions [data-demo]:hover {
+  background: #256744;
+}
+.trip-arrow {
+  position: relative;
+  display: inline-block;
+  height: 0.14em;
+  width: 1.16em;
+  background: currentColor;
+}
+.trip-arrow::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 0.5em;
+  height: 0.5em;
+  border: solid currentColor;
+  border-width: 0.14em 0.14em 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+#school .trip-actions [data-start] {
+  font-size: 0.91em;
+  text-decoration: underline;
+  text-underline-offset: 0.32em;
+  min-height: 42px;
+}
+#school .trip-actions [data-start]:hover {
+  color: #b84316;
+}
+.trip-caption {
+  position: absolute;
+  left: 7cqw;
+  bottom: 4.5cqw;
+  letter-spacing: 0.05em;
+  font-size: max(11px, 1.14cqw);
+  color: #58705b;
+}
+.trip-caption i {
+  background: #ec7841;
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: 100%;
+}
+.diary-pages .trip-label {
+  margin-bottom: 1.7cqw;
+}
+.trip-label b {
+  display: grid;
+  place-items: center;
+  color: #26392b;
+  background: #ffa760;
+  width: 2.5em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  letter-spacing: 0;
+}
+.diary-pages .trip-intro,
+.diary-pages .trip-art {
+  display: block;
+  padding-inline: 5.4cqw;
+}
+.diary-pages .trip-intro {
+  background: var(--forest);
+  color: var(--sand);
+}
+.trip-intro h2 + p {
+  margin-top: 1cqw;
+  color: #e0eeda;
+}
+.trip-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.3cqw;
+  margin-top: 3cqw;
+}
+#school .trip-steps button {
+  aspect-ratio: 1/1.88;
+  background: #121212;
+  border: 0.38cqw solid #2e3430;
+  border-radius: 2.1cqw;
+  box-shadow: 0 1.3cqw 2.2cqw #071f1570;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 8% 7% 11%;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+#school .trip-steps button:is(:hover, :focus-visible) {
+  transform: translateY(-0.55cqw);
+  border-color: #ffa760;
+}
+.trip-steps img {
+  width: 100%;
+  align-self: center;
+  justify-self: center;
+}
+.trip-steps button:first-child img {
+  width: 78%;
+}
+.trip-steps span {
+  justify-self: end;
+  background: #317743;
+  color: white;
+  font-size: 0.96cqw;
+  padding: 0.5em 1.3em;
+  text-transform: uppercase;
+  border-radius: 0.35em;
+}
+.trip-lists h2 {
+  font-size: 4.5cqw;
+}
+.trip-lists h2 + p {
+  max-width: 42cqw;
+}
+.trip-icons {
+  display: grid;
+  gap: 0.76cqw;
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 2.7cqw;
+  width: 92%;
+}
+#school .trip-icons button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 1.1cqw;
+  font-size: max(12px, 1.3cqw);
+  color: var(--forest);
+  background: #fffdf6;
+  padding: 0.9cqw 1cqw;
+  font-weight: 750;
+  border: 1px solid #dfdfcd;
+  border-radius: 0.8cqw;
+}
+#school .trip-icons button:hover {
+  border-color: #317743;
+}
+#school .trip-icons [aria-pressed='true'] {
+  background: #e2efd2;
+  border-color: #68a277;
+}
+.trip-icons img {
+  width: 3.3cqw;
+}
+.diary-pages .trip-art {
+  background: #dceeee;
+}
+.trip-prints {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 37%;
+  grid-template-rows: 22cqw 17cqw;
+  gap: 1.6cqw;
+  margin-top: 3.1cqw;
+}
+.trip-prints figure {
+  grid-column: span 1;
+  background: #fffdf6;
+  padding: 1.2cqw;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  text-align: center;
+  border-radius: 1cqw;
+}
+.trip-prints figure:first-child {
+  grid-column: span 4;
+  grid-row: span 1;
+}
+.trip-prints figure:nth-child(2) {
+  grid-column: 5;
+  grid-row: 1 / 3;
+  background: #abcfc1;
+}
+.trip-prints figure:last-child {
+  background: #91d4f1;
+}
+.trip-prints img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+.trip-prints figure:nth-child(n + 4) img {
+  padding: 10%;
+}
+.trip-prints figcaption {
+  margin-top: 0.7cqw;
+  font-size: max(12px, 1.2cqw);
+  font-weight: 750;
+}
+/* The phone has its own sizing context, so controls also scale when zoomed. */
+.diary-pages .phone {
+  justify-self: center;
+  position: relative;
+  width: 26.3cqw;
+  aspect-ratio: 1/1.98;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #121212;
+  border: 0.72cqw solid #17191b;
+  border-radius: 3.1cqw;
+  box-shadow:
+    0 0 0 0.11cqw #676862,
+    0 0 0 0.24cqw #292d29,
+    1cqw 2cqw 3.2cqw #152f2030;
+  color: #fff;
+  font:
+    500 16px/1.25 Arial,
+    sans-serif;
+}
+.phone::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 2.6cqw;
+  width: 3.2cqw;
+  height: 3.2cqw;
+  transform: translateX(-50%);
+  background: #0b0c0f;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #ffffff18;
+  pointer-events: none;
+}
+.phone::after {
+  content: '';
+  position: absolute;
+  bottom: 2.3cqw;
+  background: #ffffffcf;
+  width: 30%;
+  left: 35%;
+  height: 1.04cqw;
+  border-radius: 1em;
+  pointer-events: none;
+}
+.trip-view,
+.trip-screen,
+.trip-home,
+.trip-list {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.trip-view {
+  position: relative;
+  font-size: 5.4cqw;
+}
+#school .phone button:focus-visible {
+  outline-offset: -3px;
+}
+#school .phone .trip-film {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.trip-film img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 48.2% 50%;
+}
+#school .phone .trip-toggle {
+  position: absolute;
+  inset: 5cqw 4cqw auto auto;
+  display: grid;
+  place-items: center;
+  width: max(32px, 12cqw);
+  aspect-ratio: 1;
+  background: #153d2ccb;
+  border-radius: 50%;
+  color: white;
+}
+.trip-toggle::before {
+  content: '';
+  width: 25%;
+  height: 34%;
+  box-sizing: border-box;
+  border-inline: max(2px, 0.85cqw) solid;
+}
+.trip-toggle[aria-pressed='false']::before {
+  width: 0;
+  height: 0;
+  border: 2.25cqw solid transparent;
+  border-left: 3.7cqw solid;
+  margin-left: 3cqw;
+}
+.trip-screen {
+  display: grid;
+  place-items: center;
+  padding: 12% 8% 10%;
+  grid-template-rows: 1fr auto;
+}
+.trip-screen img {
+  max-height: 100%;
+  width: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+.trip-screen img[src*='logo_intro'] {
+  width: 77%;
+}
+#school .trip-screen button {
+  text-transform: uppercase;
+  border-radius: 1.5cqw;
+  font-size: 4.15cqw;
+  padding: 3.7cqw 5.2cqw;
+  color: white;
+  min-height: 32px;
+}
+#school .trip-screen [data-next] {
+  background: #317743;
+  justify-self: end;
+}
+#school .trip-screen [data-skip] {
+  position: absolute;
+  left: 2cqw;
+  bottom: 10cqw;
+  color: #d5d5d5;
+}
+.trip-home,
+.trip-list {
+  display: flex;
+  flex-direction: column;
+}
+.trip-home > img {
+  width: 100%;
+  height: auto;
+  flex: none;
+}
+.trip-home {
+  padding-top: 5cqw;
+  background: linear-gradient(#5db9e4 0 7cqw, #121212 7cqw);
+}
+.trip-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: auto;
+  padding: 3cqw 3cqw 8cqw;
+}
+.trip-categories,
+.trip-list ul {
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+}
+#school .trip-categories button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3cqw;
+  font-size: max(12px, 4.85cqw);
+  font-weight: 700;
+  min-height: 36cqw;
+  padding: 4cqw 2cqw;
+  border-radius: 3cqw;
+}
+.trip-categories img {
+  width: 14.5cqw;
+}
+#school .trip-categories button:is(:hover, :focus-visible),
+#school .phone button[data-menu]:hover {
+  background: #25382b;
+}
+.trip-list {
+  padding-block: 7cqw 8cqw;
+}
+.trip-list header {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  background: #222;
+  font-size: max(15px, 6cqw);
+  padding: 2cqw 3cqw;
+}
+#school .trip-list [data-menu] {
+  width: 14cqw;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.trip-list .trip-arrow {
+  transform: rotate(180deg);
+  font-size: 5cqw;
+}
+.trip-list ul {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  list-style: none;
+  padding: 3cqw 1cqw;
+  font-size: max(13px, 5.1cqw);
+  text-align: center;
+}
+.trip-list li,
+.trip-list form,
+.trip-list label {
+  display: flex;
+  align-items: center;
+  padding: 3cqw;
+  gap: 3cqw;
+}
+.trip-list li {
+  border-radius: 1.3cqw;
+  min-height: 22cqw;
+}
+.trip-list li:has(:checked) {
+  background: #317743;
+}
+.trip-list label {
+  flex: 1;
+  min-width: 0;
+  cursor:
+    url('../../cursors/hand_pointer.png') 11 1,
+    pointer;
+  padding-inline: 0;
+}
+.trip-list span {
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.trip-list [type='checkbox'] {
+  flex: none;
+  width: 7.4cqw;
+  height: 7.4cqw;
+  margin: 0;
+  cursor:
+    url('../../cursors/hand_pointer.png') 11 1,
+    pointer;
+  color-scheme: dark;
+  accent-color: white;
+}
+#school .trip-list :is([data-delete], [type='submit']) {
+  display: grid;
+  place-items: center;
+  border-radius: 4cqw;
+  line-height: 1;
+  border: max(1px, 0.6cqw) solid #428756;
+  font-size: max(22px, 8cqw);
+  color: #64ae78;
+  width: max(32px, 14cqw);
+  aspect-ratio: 1;
+  background: #121212;
+}
+#school .trip-list :is([data-delete], [type='submit']):hover {
+  background: #233e2a;
+}
+.trip-list form {
+  margin-inline: 2cqw;
+}
+.trip-list [type='text'] {
+  width: 0;
+  flex: 1;
+  background: none;
+  border: 0;
+  padding: 3cqw 0.5cqw;
+  border-bottom: 2px solid #317743;
+  color: white;
+  font:
+    bold max(16px, 5cqw) Arial,
+    sans-serif;
+}
+.trip-list [type='text']::placeholder {
+  font-size: max(12px, 5cqw);
+  color: #72b683;
+}
+.trip-dialog {
+  position: absolute;
+  inset: 0;
+  padding: 5%;
+  background: #0009;
+  display: grid;
+  align-items: center;
+  overflow: auto;
+  font-size: max(14px, 5cqw);
+}
+.trip-dialog > div {
+  background: #292929;
+  border-radius: 4cqw;
+  padding: 7cqw;
+  overflow-wrap: anywhere;
+}
+.trip-dialog p {
+  color: #b4d7b6;
+  margin-block: 3cqw;
+}
+.trip-dialog > div > div {
+  display: flex;
+  justify-content: end;
+  gap: 3cqw;
+  margin-top: 3cqw;
+}
+#school .trip-dialog button {
+  color: #8ed898;
+  font-weight: bold;
+  padding: 3cqw;
+  min-height: 36px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trip-view {
+    animation: trip-open 0.32s ease-in-out;
+  }
+}
+@keyframes trip-open {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@container (max-width:740px) {
+  .diary-pages > section {
+    padding: 7cqw 6cqw;
+  }
+  .diary-pages .trip-cover,
+  .diary-pages .trip-lists {
+    grid-template-columns: 100%;
+    justify-items: center;
+    gap: 7cqw;
+  }
+  .diary-pages .trip-cover {
+    background-image: radial-gradient(ellipse at 120% 71%, #dce8cb 36%, transparent 36.2%);
+  }
+  .trip-kicker,
+  .trip-label,
+  .trip-caption {
+    gap: 2cqw;
+    font-size: max(10px, 2.4cqw);
+  }
+  .trip-kicker img {
+    width: max(32px, 9cqw);
+  }
+  .trip-caption {
+    position: static;
+  }
+  .trip-cover .trip-text {
+    margin: 0;
+  }
+  .trip-text {
+    width: 100%;
+  }
+  .trip-cover h2 {
+    margin-top: 4cqw;
+    font-size: 15cqw;
+  }
+  .diary-pages h2 + p {
+    margin-top: 3cqw;
+    font-size: max(14px, 3.8cqw);
+    width: 100%;
+    max-width: 33em;
+  }
+  .trip-actions {
+    margin-top: 4cqw;
+    gap: 3.3cqw;
+    flex-wrap: wrap;
+    font-size: max(13px, 3.3cqw);
+  }
+  #school .trip-actions [data-demo] {
+    padding: 0.95em 1.1em;
+  }
+  #school .trip-actions [data-start] {
+    font-size: max(12px, 3.1cqw);
+  }
+  .diary-pages .phone {
+    width: min(84cqw, 345px);
+    border-width: 5px;
+    border-radius: 30px;
+  }
+  .diary-pages :is(.trip-intro, .trip-art, .trip-lists) h2 {
+    font-size: 8cqw;
+  }
+  .diary-pages .trip-label {
+    margin-bottom: 4cqw;
+  }
+  .trip-steps {
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 6cqw;
+    gap: 4cqw;
+  }
+  .trip-steps span {
+    font-size: 2cqw;
+  }
+  #school .trip-steps button {
+    border-radius: 4cqw;
+  }
+  .trip-icons {
+    width: 100%;
+    gap: 1.4cqw;
+    margin-top: 5cqw;
+  }
+  #school .trip-icons button {
+    min-height: 48px;
+    gap: 2cqw;
+    font-size: max(11px, 3.1cqw);
+    padding: 2cqw;
+  }
+  .trip-icons img {
+    width: 7.4cqw;
+  }
+  .trip-prints {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: auto;
+    gap: 3cqw;
+    margin-top: 6cqw;
+  }
+  .diary-pages .trip-prints figure {
+    grid-column: span 1;
+    grid-row: auto;
+    height: 44cqw;
+    padding: 3cqw;
+    border-radius: 2cqw;
+  }
+  .diary-pages .trip-prints figure:first-child {
+    grid-column: span 2;
+    height: 48cqw;
+  }
+  .trip-prints figcaption {
+    font-size: max(10px, 2.6cqw);
+  }
+  .diary-pages .trip-prints figure:last-child {
+    grid-column: span 2;
+    height: 34cqw;
+  }
+  .trip-prints figure:last-child img {
+    padding: 1.5cqw;
+  }
+  .trip-cover .phone:has(.trip-film) {
+    width: min(63cqw, 290px);
+  }
+  .diary-pages .trip-art {
+    min-height: calc(100cqh - 2 * var(--gap));
+  }
+}

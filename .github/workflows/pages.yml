@@ -45,6 +45,7 @@ jobs:
           export CHROME_BIN="$(command -v google-chrome)"
           curl --retry 5 --retry-connrefused --fail --silent --output /dev/null http://127.0.0.1:4173/
           node tests/mobile.cjs http://127.0.0.1:4173/ ${{ matrix.engine }}
+          node tests/diary.cjs http://127.0.0.1:4173/ ${{ matrix.engine }}
           if [ "${{ matrix.engine }}" = "chromium" ]; then node tests/desktop.cjs; fi
 
   # A retry of the deploy job should reuse one completed upload.
@@ -100,4 +101,5 @@ jobs:
         run: |
           npm ci --ignore-scripts
           curl --retry 5 --retry-all-errors --retry-delay 4 --fail --silent --show-error --output /dev/null "$SITE"
+          node tests/diary.cjs "$SITE"
           node tests/desktop.cjs "$SITE"

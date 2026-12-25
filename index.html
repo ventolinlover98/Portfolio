@@ -78,7 +78,17 @@
               <button type="button" class="close" data-action="close" aria-label="Zavřít"></button>
             </header>
             <div class="gallery-sheet">
-              <div class="window-body" id="school-content"></div>
+              <div class="window-body" id="school-content">
+                <div class="project-grid">
+                  <button type="button" class="project" data-project="cestovni-denicek">
+                    <img loading="lazy" decoding="async" draggable="false" alt=""
+                         data-src="./assets/school/cestovni-denicek/splash.webp" width="1280" height="800">
+                    <span>Cestovní deníček</span>
+                    <small>Aplikace pro Android · Interaktivní ukázka</small>
+                  </button>
+                </div>
+                <div class="reader" id="school-reader" hidden tabindex="0" role="region"></div>
+              </div>
             </div>
           </section>
           <section class="window gallery" hidden data-maximized id="graphics" role="dialog"

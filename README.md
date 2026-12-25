@@ -89,6 +89,22 @@ Klávesy ↑ a ↓ posunou obsah po menších krocích, ← a → listují manu�
 Číslo stránky otevře seznam kapitol. Tlačítka − a + upraví přiblížení
 a tlačítko Zpět vrátí přehled projektů.
 
+### Cestovní deníček
+
+Ve Školních projektech otevři Cestovní deníček. Volbou **Vyzkoušet aplikaci**
+přejdeš rovnou na deset kategorií. Přes **Spustit od začátku** si projdeš
+animaci a úvodní obrazovky. Telefon na třetí straně pracuje se stejnými seznamy.
+Položky zůstávají jen v paměti do zavření projektu. Formulář nic neodesílá.
+
+Webovou ukázku podle původní aplikace pro Android řídí `js/travel-diary.js`.
+Modul, styly a animace se načítají až při otevření projektu. Ilustrace, ikony,
+úvodní animaci převedenou z Lottie do SVG a písmo Manrope s licencí najdeš
+v `assets/school/cestovni-denicek/`. APK a zdroje pro Android se nepublikují.
+Ovládání v místním náhledu ověříš příkazem
+`node tests/diary.cjs http://127.0.0.1:4173/ chromium`.
+
+### Classic Fitness
+
 Pro další manuál přidej kartu do `.project-grid` v `index.html` a pod stejným
 klíčem jako `data-project` doplň seznam stran do `projects` v `js/gallery.js`.
 Složka `assets/graphics/<klíč>/` obsahuje náhled `cover.webp` a číslované

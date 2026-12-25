@@ -1,0 +1,20 @@
+<svg viewBox="0 0 1000 625" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="loop" d="M629-27C827 184 329 287 642 462S871 351 1111 463" fill="none" stroke="#799e72" stroke-width="1.1"/>
+    <g id="range">
+      <use href="#loop"/><use href="#loop" x="12"/><use href="#loop" x="24"/><use href="#loop" x="36"/>
+      <use href="#loop" x="48"/><use href="#loop" x="60"/><use href="#loop" x="72"/><use href="#loop" x="84"/>
+    </g>
+  </defs>
+  <path d="M742-84C923 176 414 317 675 467S797 665 815 675L1103 673V-84Z" fill="#dce8cb"/>
+  <g opacity=".23" transform="translate(345 83) rotate(-17 680 280)">
+    <use href="#range"/><use href="#range" x="96"/><use href="#range" x="192"/>
+  </g>
+  <path d="M1034 517C850 493 998 289 758 326S619 552 504 483C439 444 522 420 542 471S560 570 393 682M671 167C587 157 535 114 489 131C444 151 497 194 516 154C534 117 487 74 442 68"
+    stroke="#497b61" stroke-width="2.1" opacity=".8" fill="none" stroke-dasharray="6 7" stroke-linecap="round"/>
+  <g transform="translate(446 69) rotate(-163)">
+    <path d="M-21-19 31 0-19 20-10 2Z" fill="#ef7542"/>
+    <path d="M-10 2 31 0-6 10-19 20Z" fill="#ad4224"/>
+    <path d="M-10 2 31 0-6 10Z" fill="#ffb571"/>
+  </g>
+</svg>
