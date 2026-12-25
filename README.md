@@ -32,6 +32,8 @@ Taška, lezečky bez nápisu, potisk první desky a barvy skříně počítače,
 a židle sdílejí texturu `gear.webp` o rozměrech 256 × 288 px.
 Figurky Killjoy a Cole ZX, tři svazky mangy na polici, osm karet Pokémon na zdi
 a plechovka Bloxy Cola vedle sluchátek využívají volné místo v textuře `surfaces.webp`.
+Ve stejné textuře je pět stylizovaných snímků pro polaroidy nad gramofonem.
+Každý zabírá 44 × 44 pixelů. Původní fotografie v repozitáři nejsou.
 Bez WebGL 2 nebo podpory dekomprese se podle stavu vypínače prolínají
 snímky stejné scény `desk.webp` a `desk-lit.webp`.
 Kamera a promítnutí plochy
