@@ -86,22 +86,22 @@ async function createRoomRenderer(canvas) {
     uniform float lamp, lidClosed;
     out vec4 pixel;
 
-    // Integer origins and square sizes of Blender's original surface maps.
-    const ivec3 slots[21] = ivec3[](
-      ivec3(512,512,256), ivec3(0,0,512), ivec3(768,512,128),
-      ivec3(512,0,512), ivec3(768,640,64), ivec3(832,640,64),
-      ivec3(616,792,1), ivec3(632,792,1), ivec3(0,512,512),
-      ivec3(664,792,1), ivec3(680,792,1), ivec3(696,792,1),
-      ivec3(896,512,128), ivec3(728,792,1), ivec3(744,792,1),
-      ivec3(512,0,256), ivec3(768,0,256), ivec3(512,256,256),
-      ivec3(768,256,128), ivec3(896,256,128), ivec3(768,384,128)
+    // Atlas rectangles (x, y, width, height). The two framed photos keep their aspect ratios.
+    const ivec4 slots[21] = ivec4[](
+      ivec4(512,512,256,256), ivec4(0,0,512,512), ivec4(768,512,128,128),
+      ivec4(512,0,512,512), ivec4(768,640,64,64), ivec4(832,640,64,64),
+      ivec4(616,792,1,1), ivec4(632,792,1,1), ivec4(0,512,512,512),
+      ivec4(664,792,1,1), ivec4(680,792,1,1), ivec4(696,792,1,1),
+      ivec4(896,512,128,128), ivec4(728,792,1,1), ivec4(744,792,1,1),
+      ivec4(512,0,256,256), ivec4(768,0,256,256), ivec4(512,256,256,256),
+      ivec4(768,256,128,128), ivec4(896,256,64,36), ivec4(768,384,44,64)
     );
     void main() {
       // Slots 21–50 use swatches. The decorations from slot 51 onward
       // already have UVs packed into the free space in the same atlas.
-      ivec3 tile = material < 21 ? slots[material] :
-                   material < 51 ? ivec3(520+16*(material-21),840,1) : ivec3(0,0,1024);
-      ivec2 at = tile.xy + ivec2(fract(tex * vec2(1., -1.)) * float(tile.z));
+      ivec4 tile = material < 21 ? slots[material] :
+                   material < 51 ? ivec4(520+16*(material-21),840,1,1) : ivec4(0,0,1024,1024);
+      ivec2 at = tile.xy + ivec2(fract(tex * vec2(1., -1.)) * vec2(tile.zw));
       vec3 albedo = texelFetch(surfaces, at, 0).rgb;
       if (material == 58) albedo = vec3(.982,.931,.826);
       if (material == 59) albedo = vec3(.55,.53,.52);
@@ -133,16 +133,6 @@ async function createRoomRenderer(canvas) {
         albedo = mix(albedo, blank, smoothstep(.015,.27,paperFocus));
       }
       if (material == 3) albedo = vec3(.183, .175, .195);
-      if (material == 19 || material == 20) {
-        // Soften the two prints by a couple of texels, leaving the frames sharp.
-        vec2 uv = clamp(tex*vec2(1.,-1.)+vec2(0.,1.),.03,.97);
-        vec2 centre = (vec2(tile.xy)+uv*float(tile.z))/1024.;
-        vec2 d = vec2(2.1, .9)/1024.;
-        vec2 e = vec2(-d.y,d.x);
-        albedo = .24*texture(surfaces,centre).rgb + .19*(
-          texture(surfaces,centre+d).rgb + texture(surfaces,centre-d).rgb +
-          texture(surfaces,centre+e).rgb + texture(surfaces,centre-e).rgb);
-      }
       vec4 irradiance = material < 15 ? texture(light, baked.xy) : baked;
       vec3 n = normalize(norm);
       vec3 eye = normalize(camera - pos);
@@ -299,7 +289,7 @@ async function createRoomRenderer(canvas) {
       if (!r.ok) throw new Error('Missing room geometry');
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),
-    image('./assets/room/surfaces.webp?v=prints-1'), image('./assets/room/light.webp?v=studio-1'),
+    image('./assets/room/surfaces.webp?v=puppy-1'), image('./assets/room/light.webp?v=studio-1'),
     image('./assets/room/lamp.webp?v=shelf-1'), image('./assets/room/gear.webp?v=studio-1')
   ]);
   const [vertices, count] = new Uint32Array(geometry, 0, 2);

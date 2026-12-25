@@ -290,7 +290,7 @@
     if (!lampPoster) {
       lampPoster = new Image();
       lampPoster.alt = '';
-      lampPoster.src = './assets/room/desk-lit.webp?v=prints-1';
+      lampPoster.src = './assets/room/desk-lit.webp?v=puppy-1';
       poster.append(lampPoster);
     }
     paint();
