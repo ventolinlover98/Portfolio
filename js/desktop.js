@@ -2,6 +2,7 @@ import { setupIcons } from './desktop-icons.js';
 import { setupGalleries } from './gallery.js';
 import { reducedMotion } from './motion.js';
 import { setupPlayer } from './player.js';
+import { setupSound } from './sound.js';
 import { setupStartMenu } from './start.js';
 import { WindowManager } from './window-manager.js';
 
@@ -29,6 +30,7 @@ export function setupDesktop() {
   let desktopReady;
   function prepareDesktop() {
     if (desktopReady) return desktopReady;
+    setupSound(screenElement);
     const wallpaper = screenElement.querySelector('.wallpaper');
     wallpaper.src = wallpaper.dataset.src;
     desktopReady = Promise.allSettled([

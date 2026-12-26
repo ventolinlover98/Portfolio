@@ -70,7 +70,8 @@ tlačítko. Nabídku lze ovládat také šipkami, Enterem a klávesou Esc.
 - **Restart** zavře okna, obnoví rozložení ikon a znovu zapne plochu.
 - **Credits** otevře okno s autory, zdroji, licencemi a přehledem úprav.
 
-Ikona reproduktoru vlevo nahoře vypíná a zapíná zvuk kliknutí.
+Kliknutí myší je slyšet jen uvnitř otevřeného monitoru. V pokoji a při prohlížení
+papíru je tiché. Ikona reproduktoru vlevo nahoře zvuk vypíná a zapíná.
 Při první návštěvě je zvuk zapnutý. Prohlížeč si volbu zapamatuje,
 pokud má web povolené místní úložiště.
 
@@ -146,7 +147,7 @@ v `assets/player.svg`. Rozložení přehrávače uprav v `css/player.css`.
   obsahuje optimalizované PNG. Písmo `assets/world.woff` obsahuje jen znaky
   z předlohy Hello world.svg. Pro delší české texty použij systémové písmo
   nebo doplň plnou znakovou sadu.
-- `js/main.js` propojuje pokoj, plochu a zvuk. `js/desktop.js` ovládá načtení
+- `js/main.js` propojuje pokoj a plochu. `js/desktop.js` ovládá načtení
   plochy, zapnutí, vypnutí a restart. `js/motion.js` sdílí funkce pro animace
   a nastavení omezeného pohybu. `js/window-manager.js`
   spravuje pozici, pořadí, tlačítka, přesouvání, změny rozměrů a dolní lištu.

@@ -1,5 +1,5 @@
-export function setupSound() {
-  const soundToggle = document.querySelector('.sound-toggle');
+export function setupSound(screenElement) {
+  const soundToggle = screenElement.querySelector('.sound-toggle');
   const muteKey = 'portfolio.clickMuted';
   let muted = false;
   let context;
@@ -55,6 +55,6 @@ export function setupSound() {
     }
   }
 
-  document.addEventListener('click', playClick);
-  document.addEventListener('auxclick', playClick);
+  screenElement.addEventListener('click', playClick);
+  screenElement.addEventListener('auxclick', playClick);
 }
